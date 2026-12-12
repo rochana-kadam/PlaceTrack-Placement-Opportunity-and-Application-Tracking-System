@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172d4b">
+    <title>Sign in | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/shared.css">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="js/data/auth-storage.js" defer></script>
+    <script src="js/app.js" defer></script>
+  </head>
+  <body>
+    <main class="login-layout">
+      <section class="brand-panel" aria-label="PlaceTrack">
+        <a class="brand" href="index.html" aria-label="PlaceTrack home">
+          <img class="brand__icon" src="assets/icons/graduation-cap.svg" alt="">
+          <span>PlaceTrack</span>
+        </a>
+
+        <div class="brand__message">
+          <h1>Your career journey<br>starts here.</h1>
+          <p>Connect. Apply. Track. Get placed.</p>
+        </div>
+
+        <img class="brand__illustration" src="assets/images/career-journey-student.svg" alt="A student using a laptop, with books, a briefcase, and a placement document">
+        <p class="brand__footer">One platform for students and placement teams.</p>
+      </section>
+
+      <section class="form-panel" aria-labelledby="welcome-heading">
+        <div class="sign-in">
+          <header class="sign-in__header">
+            <h2 id="welcome-heading">Welcome back!</h2>
+            <p>Sign in to continue to your PlaceTrack account.</p>
+          </header>
+
+          <form class="credentials" action="#" method="post">
+            <div class="field">
+              <label for="email">Email address</label>
+              <input id="email" name="email" type="email" placeholder="Enter your email" autocomplete="email" required>
+            </div>
+
+            <div class="field">
+              <label for="password">Password</label>
+              <div class="password-input">
+                <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+                <button class="password-toggle" type="button" aria-label="Show password" aria-pressed="false">
+                  <img src="assets/icons/eye.svg" alt="">
+                </button>
+              </div>
+            </div>
+
+            <a class="forgot-link" href="#forgot-password">Forgot password?</a>
+
+            <div class="form-actions">
+              <button class="submit-button" type="submit">Sign In</button>
+              <p class="register-prompt">Don't have an account? <a href="pages/student-registration.html">Register</a></p>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
