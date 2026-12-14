@@ -4,13 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#172d4b">
-    <title>Student registration | PlaceTrack</title>
+    <title>Personal information | PlaceTrack</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/shared.css">
     <link rel="stylesheet" href="../css/pages/student-registration.css">
-    <script src="../js/data/auth-storage.js" defer></script>
+    <link rel="stylesheet" href="../css/pages/student-registration-personal.css">
     <script src="../js/data/registration-storage.js" defer></script>
     <script src="../js/pages/student-registration.js" defer></script>
   </head>
@@ -22,66 +22,69 @@
           <span>PlaceTrack</span>
         </a>
         <div class="registration-brand__message">
-          <h1>Start Your Placement Journey</h1>
-          <p>Create your student account and take the next step towards your career.</p>
+          <h1>Take the first step<br>towards your future.</h1>
+          <p>Create your account and explore<br>opportunities waiting for you.</p>
         </div>
         <img class="registration-brand__illustration" src="../assets/registration-figma-career.svg" alt="A student exploring a career journey with a laptop, books, certificate, and briefcase">
+        <p class="registration-brand__footer">Your opportunities. Your progress. Your future.</p>
       </section>
 
       <section class="registration-panel" aria-labelledby="registration-heading">
-        <div class="registration-card">
+        <div class="registration-content">
           <header class="registration-intro">
-            <h2 id="registration-heading">Create Your Account</h2>
-            <p>Register to access placement opportunities and track your applications.</p>
+            <h2 id="registration-heading">Create your account</h2>
+            <p>Join PlaceTrack and get started with your placement journey.</p>
           </header>
+
+          <ol class="registration-steps" aria-label="Registration progress">
+            <li class="registration-step is-current" aria-current="step">
+              <span class="registration-step__number">1</span>
+              <span class="registration-step__label">Personal information</span>
+            </li>
+            <li class="registration-step">
+              <span class="registration-step__number">2</span>
+              <span class="registration-step__label">Academic information</span>
+            </li>
+            <li class="registration-step">
+              <span class="registration-step__number">3</span>
+              <span class="registration-step__label">Account security</span>
+            </li>
+          </ol>
+
+          <div class="registration-section-heading">
+            <h3>Personal information</h3>
+            <span>Step 1 of 3</span>
+          </div>
 
           <form class="registration-form" novalidate>
             <div class="registration-fields">
               <div class="field registration-field">
-                <label for="full-name">Full Name <span aria-hidden="true">*</span></label>
-                <input id="full-name" name="fullName" type="text" placeholder="Enter your full name" autocomplete="name" aria-describedby="full-name-error" minlength="2" maxlength="100" required>
+                <label for="full-name">Full name</label>
+                <input id="full-name" name="fullName" type="text" placeholder="Enter your full name" autocomplete="name" aria-describedby="full-name-error" maxlength="100" required>
                 <span class="field-error" id="full-name-error" aria-live="polite"></span>
               </div>
               <div class="field registration-field">
-                <label for="college-email">College Email Address <span aria-hidden="true">*</span></label>
+                <label for="college-email">College email address</label>
                 <input id="college-email" name="collegeEmail" type="email" placeholder="Enter your college email" autocomplete="email" aria-describedby="college-email-error" maxlength="254" required>
                 <span class="field-error" id="college-email-error" aria-live="polite"></span>
               </div>
               <div class="field registration-field">
-                <label for="contact-number">Contact Number <span aria-hidden="true">*</span></label>
-                <input id="contact-number" name="contactNumber" type="tel" placeholder="Enter your contact number" autocomplete="tel" inputmode="tel" pattern="[0-9()+ -]{7,20}" aria-describedby="contact-number-error" required>
+                <label for="contact-number">Contact number</label>
+                <input id="contact-number" name="contactNumber" type="tel" placeholder="Enter your contact number" autocomplete="tel" inputmode="numeric" aria-describedby="contact-number-error" maxlength="10" required>
                 <span class="field-error" id="contact-number-error" aria-live="polite"></span>
               </div>
               <div class="field registration-field">
-                <label for="password">Password <span aria-hidden="true">*</span></label>
-                <div class="password-input">
-                  <input id="password" name="password" type="password" placeholder="Create a password" autocomplete="new-password" aria-describedby="password-guidance password-error" maxlength="128" required>
-                  <button class="password-toggle" type="button" data-password-target="password" aria-label="Show password" aria-pressed="false"><img src="../assets/registration-figma-eye.svg" alt=""></button>
-                </div>
-                <small class="password-guidance" id="password-guidance">Use at least 8 characters, including a letter and a number.</small>
-                <span class="field-error" id="password-error" aria-live="polite"></span>
-              </div>
-              <div class="field registration-field">
-                <label for="confirm-password">Confirm Password <span aria-hidden="true">*</span></label>
-                <div class="password-input">
-                  <input id="confirm-password" name="confirmPassword" type="password" placeholder="Re-enter your password" autocomplete="new-password" aria-describedby="confirm-password-error" maxlength="128" required>
-                  <button class="password-toggle" type="button" data-password-target="confirm-password" aria-label="Show password" aria-pressed="false"><img src="../assets/registration-figma-eye.svg" alt=""></button>
-                </div>
-                <span class="field-error" id="confirm-password-error" aria-live="polite"></span>
+                <label for="student-id">Student ID / Roll number</label>
+                <input id="student-id" name="studentId" type="text" placeholder="Enter your student ID" autocomplete="off" aria-describedby="student-id-error" maxlength="50" required>
+                <span class="field-error" id="student-id-error" aria-live="polite"></span>
               </div>
             </div>
 
-            <div class="registration-actions">
-              <div class="registration-terms">
-                <input id="terms" name="terms" type="checkbox" aria-describedby="terms-error" required>
-                <label for="terms">I agree to the <span class="text-link">Terms &amp; Conditions</span> and <span class="text-link">Privacy Policy</span>.</label>
-              </div>
-              <span class="field-error terms-error" id="terms-error" aria-live="polite"></span>
-              <button class="submit-button" type="submit">Create Account</button>
-              <p class="registration-status" role="status" aria-live="polite"></p>
-              <p class="registration-signin">Already have an account? <a href="../index.html">Log in</a></p>
-            </div>
+            <button class="submit-button registration-continue" type="submit">Continue</button>
+            <p class="registration-status" role="status" aria-live="polite"></p>
           </form>
+
+          <p class="registration-signin">Already have an account? <a href="../index.html">Sign in</a></p>
         </div>
       </section>
     </main>
