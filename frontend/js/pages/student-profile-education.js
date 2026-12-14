@@ -1,0 +1,181 @@
+const educationForm = document.querySelector(".education-form");
+const educationStatus = document.querySelector(".education-status");
+const educationFields = [...document.querySelectorAll(".education-field input")].map((input) => ({
+  input,
+  error: document.querySelector(`#${input.id}-error`),
+}));
+
+function readEducationDetails() {
+  return Object.fromEntries(
+    educationFields.map(({ input }) => [input.name, input.value.trim()]),
+  );
+}
+
+function renderCompletion() {
+  const savedSections = window.PlaceTrackProfile.read().savedSections || [];
+  const savedCount = Math.max(1, savedSections.length);
+  const percent = Math.round((savedCount / 4) * 100);
+  const progressBar = document.querySelector(".completion-track");
+
+  document.querySelector("#completion-percent").textContent = `${percent}%`;
+  document.querySelector("#completion-sections").textContent = `${savedCount} of 4 sections saved`;
+  document.querySelector("#completion-fill").style.width = `${percent}%`;
+  progressBar.setAttribute("aria-valuenow", String(percent));
+}
+
+function saveEducation(markSaved = false) {
+  window.PlaceTrackProfile.save("educationalDetails", readEducationDetails());
+  if (markSaved) window.PlaceTrackProfile.markSectionSaved("educationalDetails");
+  renderCompletion();
+}
+
+function clearFieldError(field) {
+  field.input.removeAttribute("aria-invalid");
+  field.input.closest(".education-field").classList.remove("has-error");
+  field.error.textContent = "";
+}
+
+function setFieldError(field, message) {
+  field.input.setAttribute("aria-invalid", "true");
+  field.input.closest(".education-field").classList.add("has-error");
+  field.error.textContent = message;
+}
+
+function validateField(field) {
+  const { input } = field;
+  const value = input.value.trim();
+  input.value = value;
+
+  if (!value) return `Enter ${input.labels[0].textContent.toLowerCase()}.`;
+
+  if (input.dataset.validation === "year") {
+    const year = Number(value);
+    if (!/^\d{4}$/.test(value) || year < 1900 || year > 2100) {
+      return "Enter a valid four-digit year.";
+    }
+  }
+
+  if (input.dataset.validation === "percentage") {
+    const percentage = Number(value.replace(/%/g, "").trim());
+    if (!Number.isFinite(percentage) || percentage < 0 || percentage > 100) {
+      return "Enter a percentage from 0 to 100.";
+    }
+  }
+
+  if (input.dataset.validation === "cgpa") {
+    const match = value.match(/^\s*(\d+(?:\.\d+)?)\s*(?:\/\s*10)?\s*$/);
+    const cgpa = match ? Number(match[1]) : Number.NaN;
+    if (!Number.isFinite(cgpa) || cgpa < 0 || cgpa > 10) {
+      return "Enter a CGPA from 0 to 10.";
+    }
+  }
+
+  return "";
+}
+
+function showStatus(message, isError = false) {
+  educationStatus.textContent = message;
+  educationStatus.classList.add("is-visible");
+  educationStatus.classList.toggle("is-error", isError);
+}
+
+const savedEducation = window.PlaceTrackProfile.read().educationalDetails || {};
+educationFields.forEach((field) => {
+  if (savedEducation[field.input.name] !== undefined) {
+    field.input.value = savedEducation[field.input.name];
+  }
+
+  field.input.addEventListener("input", () => {
+    clearFieldError(field);
+    educationStatus.classList.remove("is-visible");
+    window.PlaceTrackProfile.save("educationalDetails", readEducationDetails());
+  });
+
+  field.input.addEventListener("change", () => {
+    clearFieldError(field);
+    educationStatus.classList.remove("is-visible");
+    window.PlaceTrackProfile.save("educationalDetails", readEducationDetails());
+  });
+});
+
+document.querySelector(".profile-back-button").addEventListener("click", () => {
+  saveEducation();
+  window.location.href = "student-profile-personal.html";
+});
+
+document.querySelector(".skip-button").addEventListener("click", () => {
+  saveEducation();
+  showStatus("Your changes are saved. You can finish this section later.");
+});
+
+document.querySelector(".draft-button").addEventListener("click", () => {
+  saveEducation(true);
+  showStatus("Educational details saved as a draft.");
+});
+
+educationForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  educationStatus.classList.remove("is-visible");
+
+  let firstInvalid = null;
+
+  educationFields.forEach((field) => {
+    const message = validateField(field);
+    if (message) {
+      setFieldError(field, message);
+      firstInvalid ||= field.input;
+    } else {
+      clearFieldError(field);
+    }
+  });
+
+  if (firstInvalid) {
+    firstInvalid.focus();
+    showStatus("Check the highlighted fields before continuing.", true);
+    return;
+  }
+
+  saveEducation(true);
+  window.location.href = "student-profile-skills.html";
+});
+
+const notificationButton = document.querySelector(".notification-button");
+const notificationPopover = document.querySelector(".notification-popover");
+const accountButton = document.querySelector(".account-button");
+const accountPopover = document.querySelector(".account-popover");
+
+notificationButton.addEventListener("click", () => {
+  const willOpen = notificationPopover.hidden;
+  notificationPopover.hidden = !willOpen;
+  notificationButton.setAttribute("aria-expanded", String(willOpen));
+  accountPopover.hidden = true;
+  accountButton.setAttribute("aria-expanded", "false");
+});
+
+accountButton.addEventListener("click", () => {
+  const willOpen = accountPopover.hidden;
+  accountPopover.hidden = !willOpen;
+  accountButton.setAttribute("aria-expanded", String(willOpen));
+  notificationPopover.hidden = true;
+  notificationButton.setAttribute("aria-expanded", "false");
+});
+
+document.addEventListener("click", (event) => {
+  if (!event.target.closest(".notification-control")) {
+    notificationPopover.hidden = true;
+    notificationButton.setAttribute("aria-expanded", "false");
+  }
+  if (!event.target.closest(".account-button") && !event.target.closest(".account-popover")) {
+    accountPopover.hidden = true;
+    accountButton.setAttribute("aria-expanded", "false");
+  }
+});
+
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    notificationPopover.hidden = true;
+    accountPopover.hidden = true;
+    notificationButton.setAttribute("aria-expanded", "false");
+    accountButton.setAttribute("aria-expanded", "false");
+  }
+});
