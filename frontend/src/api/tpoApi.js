@@ -7,5 +7,17 @@ export const authApi = {
 };
 
 export const tpoApi = {
+  getDashboard: () => apiClient.get("/tpo/dashboard").then((r) => r.data),
+  globalSearch: (q) => apiClient.get("/tpo/search", { params: { q } }).then((r) => r.data),
+
+  // Campus Drives
+  listDrives: () => apiClient.get("/tpo/drives").then((r) => r.data),
+  createDrive: (payload) => apiClient.post("/tpo/drives", payload).then((r) => r.data),
+  updateDrive: (id, payload) => apiClient.put(`/tpo/drives/${id}`, payload).then((r) => r.data),
+  deleteDrive: (id) => apiClient.delete(`/tpo/drives/${id}`).then((r) => r.data),
+
+  // Notifications & Settings
+  listNotifications: (params) =>
+    apiClient.get("/tpo/notifications", { params }).then((r) => r.data),
   getSettings: () => apiClient.get("/tpo/settings").then((r) => r.data),
 };
