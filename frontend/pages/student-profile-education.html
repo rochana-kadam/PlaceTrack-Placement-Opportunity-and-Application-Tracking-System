@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172d4b">
+    <title>Educational details | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/pages/student-profile-personal.css">
+    <link rel="stylesheet" href="../css/pages/student-profile-education.css">
+    <script src="../js/data/profile-storage.js" defer></script>
+    <script src="../js/pages/student-profile-education.js" defer></script>
+  </head>
+  <body>
+    <div class="profile-app">
+      <aside class="profile-sidebar">
+        <a class="sidebar-brand" href="../index.html" aria-label="PlaceTrack home">
+          <span class="sidebar-brand__icon"><img src="../assets/icons/profile-graduation-cap.svg" alt=""></span>
+          <span>PlaceTrack</span>
+        </a>
+
+        <p class="sidebar-caption">STUDENT WORKSPACE</p>
+        <nav class="sidebar-navigation" aria-label="Student workspace">
+          <a class="sidebar-link" href="student-dashboard.html"><span class="sidebar-link__icon"><img src="../assets/icons/dashboard.svg" alt=""></span><span>Dashboard</span></a>
+          <a class="sidebar-link is-active" href="student-profile-personal.html" aria-current="page"><span class="sidebar-link__icon"><img src="../assets/icons/my-profile.svg" alt=""></span><span>My Profile</span></a>
+          <a class="sidebar-link" href="student-opportunities.html"><span class="sidebar-link__icon"><img src="../assets/icons/opportunities.svg" alt=""></span><span>Opportunities</span></a>
+          <a class="sidebar-link" href="student-applications.html"><span class="sidebar-link__icon"><img src="../assets/icons/applications.svg" alt=""></span><span>My Applications</span></a>
+          <a class="sidebar-link" href="student-notifications.html"><span class="sidebar-link__icon"><img src="../assets/icons/notifications.svg" alt=""></span><span>Notifications</span></a>
+          <a class="sidebar-link" href="student-settings.html"><span class="sidebar-link__icon"><img src="../assets/icons/settings.svg" alt=""></span><span>Settings</span></a>
+        </nav>
+
+        <aside class="placement-support" aria-label="Placement support">
+          <span class="support-icon"><img src="../assets/icons/support.svg" alt=""></span>
+          <h2>Need a hand?</h2>
+          <p>Your placement team<br>is here to help.</p>
+        </aside>
+        <p class="sidebar-footer">PlaceTrack Student Portal</p>
+      </aside>
+
+      <div class="profile-main">
+        <header class="top-navigation">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="student-profile-personal.html">My Profile</a>
+            <span class="breadcrumb-chevron"><img src="../assets/icons/chevron-right.svg" alt=""></span>
+            <span aria-current="page">Profile setup</span>
+          </nav>
+
+          <div class="top-navigation__actions">
+            <div class="notification-control">
+              <button class="icon-button notification-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notification-popover">
+                <span class="notification-icon"><img src="../assets/icons/notification-bell.svg" alt=""></span>
+                <span class="notification-dot"><img src="../assets/icons/notification-unread.svg" alt=""></span>
+              </button>
+              <div class="header-popover notification-popover" id="notification-popover" hidden>You’re all caught up.</div>
+            </div>
+            <span class="header-divider" aria-hidden="true"></span>
+            <img class="top-avatar" src="../assets/images/student-avatar-profile.png" alt="">
+            <button class="account-button" type="button" aria-expanded="false" aria-controls="account-popover">
+              <span class="account-button__text"><strong>Aarav Sharma</strong><small>Student</small></span>
+              <span class="account-chevron"><img src="../assets/icons/account-chevron.svg" alt=""></span>
+            </button>
+            <div class="header-popover account-popover" id="account-popover" hidden>
+              <a href="student-profile-personal.html">My Profile</a>
+              <a href="../index.html">Sign out</a>
+            </div>
+          </div>
+        </header>
+
+        <main class="profile-workspace">
+          <section class="profile-overview" aria-labelledby="page-heading">
+            <div>
+              <h1 id="page-heading">Complete your profile</h1>
+              <p>Help placement teams understand your qualifications and skills.</p>
+            </div>
+            <div class="completion-summary" aria-live="polite">
+              <div class="completion-summary__label"><span>Profile completion</span><strong id="completion-percent">25%</strong></div>
+              <div class="completion-track" role="progressbar" aria-label="Profile completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="25"><span id="completion-fill" style="width:25%"></span></div>
+              <p id="completion-sections">1 of 4 sections saved</p>
+            </div>
+          </section>
+
+          <nav class="profile-steps" aria-label="Profile sections">
+            <a class="profile-step is-complete" href="student-profile-personal.html">
+              <span class="profile-step__number"><span class="education-step-check"><img src="../assets/icons/profile-step-check.svg" alt=""></span></span>
+              <span class="profile-step__copy"><strong>Personal details</strong><small>Completed</small></span>
+            </a>
+            <a class="profile-step is-current" href="student-profile-education.html" aria-current="step">
+              <span class="profile-step__number">2</span><span class="profile-step__copy"><strong>Educational details</strong><small>In progress</small></span>
+            </a>
+            <a class="profile-step" href="student-profile-skills.html">
+              <span class="profile-step__number">3</span><span class="profile-step__copy"><strong>Skills &amp; certifications</strong><small>Not started</small></span>
+            </a>
+            <a class="profile-step" href="#resume">
+              <span class="profile-step__number">4</span><span class="profile-step__copy"><strong>Resume</strong><small>Not started</small></span>
+            </a>
+          </nav>
+
+          <form class="education-form" novalidate>
+            <div class="education-card-grid">
+              <section class="education-card" aria-labelledby="tenth-heading">
+                <h2 id="tenth-heading">10th Standard</h2>
+                <span class="education-badge">Completed</span>
+                <div class="education-card__fields education-card__fields--top">
+                  <div class="education-field">
+                    <label for="tenth-institution">Institution name</label>
+                    <input id="tenth-institution" name="tenthInstitution" type="text" value="Kendriya Vidyalaya, Pune" required maxlength="120" aria-describedby="tenth-institution-error">
+                    <span class="education-field__error" id="tenth-institution-error"></span>
+                  </div>
+                  <div class="education-field">
+                    <label for="tenth-board">Board</label>
+                    <input id="tenth-board" name="tenthBoard" type="text" value="CBSE" required maxlength="60" aria-describedby="tenth-board-error">
+                    <span class="education-field__error" id="tenth-board-error"></span>
+                  </div>
+                </div>
+                <div class="education-card__fields education-card__fields--bottom">
+                  <div class="education-field">
+                    <label for="tenth-course">Course / Qualification</label>
+                    <input id="tenth-course" name="tenthCourse" type="text" value="Secondary school" required maxlength="80" aria-describedby="tenth-course-error">
+                    <span class="education-field__error" id="tenth-course-error"></span>
+                  </div>
+                  <div class="education-field education-field--numeric">
+                    <label for="tenth-year">Passing year</label>
+                    <input id="tenth-year" name="tenthYear" type="text" inputmode="numeric" value="2019" data-validation="year" required aria-describedby="tenth-year-error">
+                    <span class="education-field__error" id="tenth-year-error"></span>
+                  </div>
+                  <div class="education-field education-field--numeric">
+                    <label for="tenth-percentage">Percentage</label>
+                    <input id="tenth-percentage" name="tenthPercentage" type="text" inputmode="decimal" value="92.4%" data-validation="percentage" required aria-describedby="tenth-percentage-error">
+                    <span class="education-field__error" id="tenth-percentage-error"></span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="education-card" aria-labelledby="twelfth-heading">
+                <h2 id="twelfth-heading">12th Standard / Diploma</h2>
+                <span class="education-badge">Completed</span>
+                <div class="education-card__fields education-card__fields--top">
+                  <div class="education-field">
+                    <label for="twelfth-institution">Institution name</label>
+                    <input id="twelfth-institution" name="twelfthInstitution" type="text" value="Fergusson Junior College" required maxlength="120" aria-describedby="twelfth-institution-error">
+                    <span class="education-field__error" id="twelfth-institution-error"></span>
+                  </div>
+                  <div class="education-field">
+                    <label for="twelfth-board">Board</label>
+                    <input id="twelfth-board" name="twelfthBoard" type="text" value="MSBSHSE" required maxlength="60" aria-describedby="twelfth-board-error">
+                    <span class="education-field__error" id="twelfth-board-error"></span>
+                  </div>
+                </div>
+                <div class="education-card__fields education-card__fields--bottom">
+                  <div class="education-field">
+                    <label for="twelfth-course">Course / Qualification</label>
+                    <input id="twelfth-course" name="twelfthCourse" type="text" value="Science (PCM)" required maxlength="80" aria-describedby="twelfth-course-error">
+                    <span class="education-field__error" id="twelfth-course-error"></span>
+                  </div>
+                  <div class="education-field education-field--numeric">
+                    <label for="twelfth-year">Passing year</label>
+                    <input id="twelfth-year" name="twelfthYear" type="text" inputmode="numeric" value="2021" data-validation="year" required aria-describedby="twelfth-year-error">
+                    <span class="education-field__error" id="twelfth-year-error"></span>
+                  </div>
+                  <div class="education-field education-field--numeric">
+                    <label for="twelfth-percentage">Percentage</label>
+                    <input id="twelfth-percentage" name="twelfthPercentage" type="text" inputmode="decimal" value="89.2%" data-validation="percentage" required aria-describedby="twelfth-percentage-error">
+                    <span class="education-field__error" id="twelfth-percentage-error"></span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="education-card" aria-labelledby="graduation-heading">
+                <h2 id="graduation-heading">Graduation</h2>
+                <span class="education-badge">Completed</span>
+                <div class="education-card__fields education-card__fields--top">
+                  <div class="education-field">
+                    <label for="graduation-institution">Institution name</label>
+                    <input id="graduation-institution" name="graduationInstitution" type="text" value="Fergusson College, Pune" required maxlength="120" aria-describedby="graduation-institution-error">
+                    <span class="education-field__error" id="graduation-institution-error"></span>
+                  </div>
+                  <div class="education-field">
+                    <label for="graduation-university">University</label>
+                    <input id="graduation-university" name="graduationUniversity" type="text" value="SPPU" required maxlength="80" aria-describedby="graduation-university-error">
+                    <span class="education-field__error" id="graduation-university-error"></span>
+                  </div>
+                </div>
+                <div class="education-card__fields education-card__fields--bottom">
+                  <div class="education-field">
+                    <label for="graduation-course">Course / Qualification</label>
+                    <input id="graduation-course" name="graduationCourse" type="text" value="B.Sc. Computer Sci." required maxlength="80" aria-describedby="graduation-course-error">
+                    <span class="education-field__error" id="graduation-course-error"></span>
+                  </div>
+                  <div class="education-field education-field--numeric">
+                    <label for="graduation-year">Passing year</label>
+                    <input id="graduation-year" name="graduationYear" type="text" inputmode="numeric" value="2024" data-validation="year" required aria-describedby="graduation-year-error">
+                    <span class="education-field__error" id="graduation-year-error"></span>
+                  </div>
+                  <div class="education-field education-field--numeric">
+                    <label for="graduation-cgpa">CGPA</label>
+                    <input id="graduation-cgpa" name="graduationCgpa" type="text" inputmode="decimal" value="8.7 / 10" data-validation="cgpa" required aria-describedby="graduation-cgpa-error">
+                    <span class="education-field__error" id="graduation-cgpa-error"></span>
+                  </div>
+                </div>
+              </section>
+
+              <section class="education-card" aria-labelledby="current-education-heading">
+                <h2 id="current-education-heading">Current Education</h2>
+                <span class="education-badge education-badge--pursuing">Pursuing</span>
+                <div class="education-card__fields education-card__fields--top">
+                  <div class="education-field">
+                    <label for="current-institution">Institution name</label>
+                    <input id="current-institution" name="currentInstitution" type="text" value="Modern College, Pune" required maxlength="120" aria-describedby="current-institution-error">
+                    <span class="education-field__error" id="current-institution-error"></span>
+                  </div>
+                  <div class="education-field">
+                    <label for="current-university">University</label>
+                    <input id="current-university" name="currentUniversity" type="text" value="SPPU" required maxlength="80" aria-describedby="current-university-error">
+                    <span class="education-field__error" id="current-university-error"></span>
+                  </div>
+                </div>
+                <div class="education-card__fields education-card__fields--bottom">
+                  <div class="education-field">
+                    <label for="current-course">Course / Qualification</label>
+                    <input id="current-course" name="currentCourse" type="text" value="MCA" required maxlength="80" aria-describedby="current-course-error">
+                    <span class="education-field__error" id="current-course-error"></span>
+                  </div>
+                  <div class="education-field">
+                    <label for="current-year">Expected passing year</label>
+                    <input id="current-year" name="currentYear" type="text" inputmode="numeric" value="2026" data-validation="year" required aria-describedby="current-year-error">
+                    <span class="education-field__error" id="current-year-error"></span>
+                  </div>
+                  <div class="education-field education-field--numeric">
+                    <label for="current-cgpa">CGPA</label>
+                    <input id="current-cgpa" name="currentCgpa" type="text" inputmode="decimal" value="8.6 / 10" data-validation="cgpa" required aria-describedby="current-cgpa-error">
+                    <span class="education-field__error" id="current-cgpa-error"></span>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <footer class="profile-actions">
+              <button class="profile-back-button" type="button">Back</button>
+              <button class="skip-button" type="button">Skip for now</button>
+              <div class="profile-actions__right">
+                <button class="draft-button" type="button">Save as Draft</button>
+                <button class="save-continue-button" type="submit">Save &amp; Continue</button>
+              </div>
+            </footer>
+            <p class="education-status" aria-live="polite"></p>
+          </form>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
