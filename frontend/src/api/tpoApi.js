@@ -10,6 +10,13 @@ export const tpoApi = {
   getDashboard: () => apiClient.get("/tpo/dashboard").then((r) => r.data),
   globalSearch: (q) => apiClient.get("/tpo/search", { params: { q } }).then((r) => r.data),
 
+  // Companies
+  listCompanies: () => apiClient.get("/tpo/companies").then((r) => r.data),
+  createCompany: (payload) => apiClient.post("/tpo/companies", payload).then((r) => r.data),
+  updateCompany: (id, payload) =>
+    apiClient.put(`/tpo/companies/${id}`, payload).then((r) => r.data),
+  deleteCompany: (id) => apiClient.delete(`/tpo/companies/${id}`).then((r) => r.data),
+
   // Campus Drives
   listDrives: () => apiClient.get("/tpo/drives").then((r) => r.data),
   createDrive: (payload) => apiClient.post("/tpo/drives", payload).then((r) => r.data),
