@@ -6,6 +6,9 @@
   const toggleBtn = document.querySelector("#tpo-password-toggle");
   const submitBtn = document.querySelector("#tpo-login-submit");
   const errorBox = document.querySelector("#tpo-login-error");
+  const forgotLink = document.querySelector("#tpo-forgot-link");
+  const forgotModal = document.querySelector("#tpo-forgot-modal");
+  const closeForgotBtn = document.querySelector("#close-forgot-modal");
 
   function showError(msg) {
     if (!errorBox) return;
@@ -18,6 +21,24 @@
     passwordInput.type = show ? "text" : "password";
     toggleBtn.setAttribute("aria-pressed", String(show));
     toggleBtn.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  });
+
+  forgotLink?.addEventListener("click", () => {
+    if (forgotModal) forgotModal.hidden = false;
+  });
+
+  closeForgotBtn?.addEventListener("click", () => {
+    if (forgotModal) forgotModal.hidden = true;
+  });
+
+  forgotModal?.addEventListener("click", (event) => {
+    if (event.target === forgotModal) forgotModal.hidden = true;
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && forgotModal && !forgotModal.hidden) {
+      forgotModal.hidden = true;
+    }
   });
 
   document.querySelectorAll("[data-demo-email]").forEach((btn) => {
@@ -35,7 +56,7 @@
     const email = emailInput.value.trim();
     const password = passwordInput.value;
     if (!email || !password) {
-      showError("Please enter your email address and password.");
+      showError("Please enter your institute email and password.");
       return;
     }
 
@@ -44,7 +65,7 @@
     try {
       const res = await api.login(email, password);
       if (res.user?.role !== "tpo") {
-        showError("Please sign in with a Training & Placement Officer account.");
+        showError("Student accounts use Student Sign In. Please use a TPO account.");
         return;
       }
       api.saveSession(res.access_token, res.user);
