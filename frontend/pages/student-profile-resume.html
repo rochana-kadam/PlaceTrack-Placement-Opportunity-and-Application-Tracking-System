@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172d4b">
+    <title>Resume | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/pages/student-profile-personal.css">
+    <link rel="stylesheet" href="../css/pages/student-profile-resume.css">
+    <script src="../js/data/profile-storage.js" defer></script>
+    <script src="../js/pages/student-profile-resume.js" defer></script>
+  </head>
+  <body>
+    <div class="profile-app">
+      <aside class="profile-sidebar">
+        <a class="sidebar-brand" href="../index.html" aria-label="PlaceTrack home"><span class="sidebar-brand__icon"><img src="../assets/icons/profile-graduation-cap.svg" alt=""></span><span>PlaceTrack</span></a>
+        <p class="sidebar-caption">STUDENT WORKSPACE</p>
+        <nav class="sidebar-navigation" aria-label="Student workspace">
+          <a class="sidebar-link" href="student-dashboard.html"><span class="sidebar-link__icon"><img src="../assets/icons/dashboard.svg" alt=""></span><span>Dashboard</span></a>
+          <a class="sidebar-link is-active" href="student-profile-personal.html" aria-current="page"><span class="sidebar-link__icon"><img src="../assets/icons/my-profile.svg" alt=""></span><span>My Profile</span></a>
+          <a class="sidebar-link" href="student-opportunities.html"><span class="sidebar-link__icon"><img src="../assets/icons/opportunities.svg" alt=""></span><span>Opportunities</span></a>
+          <a class="sidebar-link" href="student-applications.html"><span class="sidebar-link__icon"><img src="../assets/icons/applications.svg" alt=""></span><span>My Applications</span></a>
+          <a class="sidebar-link" href="student-notifications.html"><span class="sidebar-link__icon"><img src="../assets/icons/notifications.svg" alt=""></span><span>Notifications</span></a>
+          <a class="sidebar-link" href="student-settings.html"><span class="sidebar-link__icon"><img src="../assets/icons/settings.svg" alt=""></span><span>Settings</span></a>
+        </nav>
+        <aside class="placement-support" aria-label="Placement support"><span class="support-icon"><img src="../assets/icons/support.svg" alt=""></span><h2>Need a hand?</h2><p>Your placement team<br>is here to help.</p></aside>
+        <p class="sidebar-footer">PlaceTrack Student Portal</p>
+      </aside>
+
+      <div class="profile-main">
+        <header class="top-navigation">
+          <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="student-profile-personal.html">My Profile</a><span class="breadcrumb-chevron"><img src="../assets/icons/chevron-right.svg" alt=""></span><span aria-current="page">Profile setup</span></nav>
+          <div class="top-navigation__actions">
+            <div class="notification-control"><button class="icon-button notification-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notification-popover"><span class="notification-icon"><img src="../assets/icons/notification-bell.svg" alt=""></span><span class="notification-dot"><img src="../assets/icons/notification-unread.svg" alt=""></span></button><div class="header-popover notification-popover" id="notification-popover" hidden>You're all caught up.</div></div>
+            <span class="header-divider" aria-hidden="true"></span><img class="top-avatar" src="../assets/images/student-avatar-profile.png" alt="">
+            <button class="account-button" type="button" aria-expanded="false" aria-controls="account-popover"><span class="account-button__text"><strong>Aarav Sharma</strong><small>Student</small></span><span class="account-chevron"><img src="../assets/icons/account-chevron.svg" alt=""></span></button>
+            <div class="header-popover account-popover" id="account-popover" hidden><a href="student-profile-personal.html">My Profile</a><a href="../index.html">Sign out</a></div>
+          </div>
+        </header>
+
+        <main class="profile-workspace">
+          <section class="profile-overview" aria-labelledby="page-heading"><div><h1 id="page-heading">Complete your profile</h1><p>Help placement teams understand your qualifications and skills.</p></div>
+            <div class="completion-summary" aria-live="polite"><div class="completion-summary__label"><span>Profile completion</span><strong id="completion-percent">75%</strong></div><div class="completion-track" role="progressbar" aria-label="Profile completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75"><span id="completion-fill" style="width:75%"></span></div><p id="completion-sections">3 of 4 sections saved</p></div>
+          </section>
+          <nav class="profile-steps" aria-label="Profile sections">
+            <a class="profile-step is-complete" href="student-profile-personal.html"><span class="profile-step__number"><span class="resume-step-check"><img src="../assets/icons/profile-step-check.svg" alt=""></span></span><span class="profile-step__copy"><strong>Personal details</strong><small>Completed</small></span></a>
+            <a class="profile-step is-complete" href="student-profile-education.html"><span class="profile-step__number"><span class="resume-step-check"><img src="../assets/icons/profile-step-check.svg" alt=""></span></span><span class="profile-step__copy"><strong>Educational details</strong><small>Completed</small></span></a>
+            <a class="profile-step is-complete" href="student-profile-skills.html"><span class="profile-step__number"><span class="resume-step-check"><img src="../assets/icons/profile-step-check.svg" alt=""></span></span><span class="profile-step__copy"><strong>Skills &amp; certifications</strong><small>Completed</small></span></a>
+            <a class="profile-step is-current" href="student-profile-resume.html" aria-current="step"><span class="profile-step__number">4</span><span class="profile-step__copy"><strong>Resume</strong><small>In progress</small></span></a>
+          </nav>
+
+          <form class="resume-form" novalidate>
+            <section class="resume-card" aria-labelledby="resume-heading">
+              <div class="resume-card__heading"><div><h2 id="resume-heading">Resume</h2><p>Add an up-to-date resume to put your best foot forward.</p></div><span class="resume-badge" id="resume-badge"><span aria-hidden="true">✓</span> Ready to save</span></div>
+              <div class="resume-dropzone" id="resume-dropzone" tabindex="0" role="button" aria-label="Choose a PDF resume, maximum 5 megabytes">
+                <input class="visually-hidden" id="resume-file" type="file" accept="application/pdf,.pdf" aria-describedby="resume-rules resume-error">
+                <span class="resume-upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg></span>
+                <strong>Drag &amp; drop your resume here</strong>
+                <span class="resume-browse">or <button type="button" id="browse-resume">browse files</button></span>
+                <small id="resume-rules">PDF only · Maximum file size 5 MB</small>
+              </div>
+              <p class="resume-error" id="resume-error" aria-live="polite"></p>
+              <div class="resume-file-row" id="resume-file-row" hidden>
+                <span class="resume-file-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h7M9 16h5"/><text x="7" y="20" font-size="5" fill="currentColor" stroke="none">PDF</text></svg></span>
+                <span class="resume-file-copy"><strong id="resume-file-name"></strong><small id="resume-file-info"></small></span>
+                <div class="resume-file-actions"><button class="resume-remove-button" id="remove-resume" type="button">Remove</button><button class="resume-replace-button" id="replace-resume" type="button"><span aria-hidden="true">↻</span> Replace resume</button></div>
+              </div>
+              <p class="resume-privacy"><span aria-hidden="true"><svg viewBox="0 0 20 20"><path d="m10 2 6 2v4c0 4-2.5 7-6 9-3.5-2-6-5-6-9V4z"/><path d="m7 9 2 2 4-4"/></svg></span>Your resume is shared with placement teams when you apply.</p>
+              <p class="resume-completion-message" id="resume-success" role="status" hidden></p>
+            </section>
+            <footer class="profile-actions"><button class="profile-back-button" type="button">Back</button><button class="skip-button" type="button">Skip for now</button><div class="profile-actions__right"><button class="draft-button" type="button">Save as Draft</button><button class="save-continue-button" type="submit">Save profile</button></div></footer>
+            <p class="resume-status" aria-live="polite"></p>
+          </form>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
