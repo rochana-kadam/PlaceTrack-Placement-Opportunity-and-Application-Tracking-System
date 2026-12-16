@@ -77,6 +77,11 @@
   margin-top: 22px;
 }
 
+.education-card__fields--backlogs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 16px;
+}
+
 .education-field {
   display: flex;
   min-width: 0;

@@ -70,6 +70,23 @@ function validateField(field) {
     }
   }
 
+  if (input.dataset.validation === "cgpa-or-percentage") {
+    const percentageMatch = value.match(/^\s*(\d+(?:\.\d+)?)\s*%\s*$/);
+    const cgpaMatch = value.match(/^\s*(\d+(?:\.\d+)?)\s*(?:\/\s*10)?\s*$/);
+    const score = percentageMatch ? Number(percentageMatch[1]) : Number(cgpaMatch?.[1]);
+    const maximum = percentageMatch ? 100 : 10;
+    if (!Number.isFinite(score) || score < 0 || score > maximum) {
+      return "Enter a CGPA from 0 to 10 or a percentage from 0 to 100.";
+    }
+  }
+
+  if (input.dataset.validation === "backlog-count") {
+    const count = Number(value);
+    if (!/^\d+$/.test(value) || !Number.isSafeInteger(count)) {
+      return "Enter a whole number of backlogs (0 or more).";
+    }
+  }
+
   return "";
 }
 

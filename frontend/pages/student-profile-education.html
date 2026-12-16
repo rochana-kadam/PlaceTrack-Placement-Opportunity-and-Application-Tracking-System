@@ -195,9 +195,20 @@
                     <span class="education-field__error" id="graduation-year-error"></span>
                   </div>
                   <div class="education-field education-field--numeric">
-                    <label for="graduation-cgpa">CGPA</label>
-                    <input id="graduation-cgpa" name="graduationCgpa" type="text" inputmode="decimal" value="8.7 / 10" data-validation="cgpa" required aria-describedby="graduation-cgpa-error">
-                    <span class="education-field__error" id="graduation-cgpa-error"></span>
+                    <label for="graduation-score">CGPA / Percentage</label>
+                    <input id="graduation-score" name="graduationScore" type="text" inputmode="decimal" placeholder="e.g. 8.7 / 10 or 87%" data-validation="cgpa-or-percentage" required aria-describedby="graduation-score-error">
+                    <span class="education-field__error" id="graduation-score-error"></span>
+                  </div>
+                </div>
+                <div class="education-card__fields education-card__fields--backlogs">
+                  <div class="education-field">
+                    <label for="graduation-active-backlogs">Active backlogs (number)</label>
+                    <input id="graduation-active-backlogs" name="graduationActiveBacklogs" type="number" inputmode="numeric" min="0" step="1" value="0" data-validation="backlog-count" required aria-describedby="graduation-active-backlogs-error">
+                    <span class="education-field__error" id="graduation-active-backlogs-error"></span>
+                  </div>
+                  <div class="education-field">
+                    <label for="graduation-past-backlogs">Past backlogs (cleared)</label>
+                    <input id="graduation-past-backlogs" name="graduationPastBacklogs" type="number" inputmode="numeric" min="0" step="1" value="0" data-validation="backlog-count" required aria-describedby="graduation-past-backlogs-error">
                   </div>
                 </div>
               </section>
@@ -229,9 +240,21 @@
                     <span class="education-field__error" id="current-year-error"></span>
                   </div>
                   <div class="education-field education-field--numeric">
-                    <label for="current-cgpa">CGPA</label>
-                    <input id="current-cgpa" name="currentCgpa" type="text" inputmode="decimal" value="8.6 / 10" data-validation="cgpa" required aria-describedby="current-cgpa-error">
-                    <span class="education-field__error" id="current-cgpa-error"></span>
+                    <label for="current-score">CGPA / Percentage</label>
+                    <input id="current-score" name="currentScore" type="text" inputmode="decimal" placeholder="e.g. 8.6 / 10 or 86%" data-validation="cgpa-or-percentage" required aria-describedby="current-score-error">
+                    <span class="education-field__error" id="current-score-error"></span>
+                  </div>
+                </div>
+                <div class="education-card__fields education-card__fields--backlogs">
+                  <div class="education-field">
+                    <label for="current-active-backlogs">Active backlogs (number)</label>
+                    <input id="current-active-backlogs" name="currentActiveBacklogs" type="number" inputmode="numeric" min="0" step="1" value="0" data-validation="backlog-count" required aria-describedby="current-active-backlogs-error">
+                    <span class="education-field__error" id="current-active-backlogs-error"></span>
+                  </div>
+                  <div class="education-field">
+                    <label for="current-past-backlogs">Past backlogs (cleared)</label>
+                    <input id="current-past-backlogs" name="currentPastBacklogs" type="number" inputmode="numeric" min="0" step="1" value="0" data-validation="backlog-count" required aria-describedby="current-past-backlogs-error">
+                    <span class="education-field__error" id="current-past-backlogs-error"></span>
                   </div>
                 </div>
               </section>
