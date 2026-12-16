@@ -41,14 +41,14 @@
       <section class="form-panel" aria-labelledby="tpo-welcome-heading">
         <div class="sign-in">
           <header class="sign-in__header">
-            <span class="tpo-role-tag">Training &amp; Placement Cell</span>
+            <span class="tpo-role-tag">Training &amp; Placement Cell · Admin Access</span>
             <h2 id="tpo-welcome-heading">Welcome back!</h2>
-            <p>Sign in to continue to your PlaceTrack TPO account.</p>
+            <p>Sign in with your institute-issued TPO credentials.</p>
           </header>
 
           <form class="credentials" id="tpo-login-form" novalidate>
             <div class="field">
-              <label for="email">Email address</label>
+              <label for="email">Institute email address</label>
               <input
                 id="email"
                 name="email"
@@ -82,13 +82,18 @@
               </div>
             </div>
 
-            <div class="tpo-demo-bar">
-              <span>Quick fill:</span>
-              <button type="button" class="tpo-demo-chip" data-demo-email="abhilasha@placetrack.edu">
-                Demo: Abhilasha
-              </button>
-              <button type="button" class="tpo-demo-chip" data-demo-email="alex.johnson@example.com">
-                Demo: Alex
+            <div class="tpo-aux-row">
+              <div class="tpo-demo-bar">
+                <span>Quick fill:</span>
+                <button type="button" class="tpo-demo-chip" data-demo-email="abhilasha@placetrack.edu">
+                  Abhilasha
+                </button>
+                <button type="button" class="tpo-demo-chip" data-demo-email="alex.johnson@example.com">
+                  Alex
+                </button>
+              </div>
+              <button class="forgot-link tpo-forgot-btn" id="tpo-forgot-link" type="button">
+                Forgot password?
               </button>
             </div>
 
@@ -96,13 +101,34 @@
 
             <div class="form-actions">
               <button class="submit-button" id="tpo-login-submit" type="submit">Sign In</button>
+              <p class="tpo-institute-note">
+                TPO accounts are provisioned by the institute (self-registration is for students only).
+              </p>
               <p class="register-prompt">
-                Student? <a href="../index.html">Go to Student Sign In</a>
+                Student? <a href="../index.html">Sign in</a> or
+                <a href="student-registration.html">Register here</a>
               </p>
             </div>
           </form>
         </div>
       </section>
     </main>
+
+    <!-- Institutional Password Help Modal -->
+    <div class="tpo-login-modal-backdrop" id="tpo-forgot-modal" hidden>
+      <div class="tpo-login-modal" role="dialog" aria-modal="true" aria-labelledby="tpo-forgot-title">
+        <h3 id="tpo-forgot-title">Institutional Credential Support</h3>
+        <p>
+          Training &amp; Placement Officer accounts are issued and managed directly by your
+          institution&apos;s administrator. Contact your college IT cell or Placement Coordinator
+          if you need a password reset.
+        </p>
+        <div class="tpo-login-modal__actions">
+          <button class="submit-button tpo-modal-ok" id="close-forgot-modal" type="button">
+            Understood
+          </button>
+        </div>
+      </div>
+    </div>
   </body>
 </html>
