@@ -114,6 +114,5 @@ securityForm.addEventListener("submit", (event) => {
   }
 
   // Passwords are intentionally not stored in session storage or sent to a backend.
-  securityStatus.textContent = "Your registration details are valid and ready for account creation.";
-  securityStatus.classList.add("is-visible");
+  window.location.href = "student-profile-personal.html";
 });
