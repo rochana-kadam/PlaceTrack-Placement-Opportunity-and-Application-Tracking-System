@@ -1,0 +1,118 @@
+const securityForm = document.querySelector(".security-form");
+const securityStatus = document.querySelector(".security-status");
+const backButton = document.querySelector(".security-back");
+const passwordInput = document.querySelector("#password");
+const confirmPasswordInput = document.querySelector("#confirm-password");
+const termsInput = document.querySelector("#terms");
+
+const securityFields = [
+  {
+    input: passwordInput,
+    error: document.querySelector("#password-error"),
+    validate() {
+      if (!passwordInput.value) return "Create a password.";
+      if (passwordInput.value.length < 8) return "Use at least 8 characters.";
+      if (passwordInput.value.length > 128) return "Use no more than 128 characters.";
+      return "";
+    },
+  },
+  {
+    input: confirmPasswordInput,
+    error: document.querySelector("#confirm-password-error"),
+    validate() {
+      if (!confirmPasswordInput.value) return "Re-enter your password.";
+      if (confirmPasswordInput.value !== passwordInput.value) {
+        return "Passwords do not match.";
+      }
+      return "";
+    },
+  },
+];
+
+function clearFieldError(field) {
+  field.input.removeAttribute("aria-invalid");
+  field.input.closest(".field").classList.remove("has-error");
+  field.error.textContent = "";
+}
+
+function setFieldError(field, message) {
+  field.input.setAttribute("aria-invalid", "true");
+  field.input.closest(".field").classList.add("has-error");
+  field.error.textContent = message;
+}
+
+document.querySelectorAll(".password-toggle").forEach((toggle) => {
+  toggle.addEventListener("click", () => {
+    const target = document.getElementById(toggle.dataset.passwordTarget);
+    const shouldShowPassword = target.type === "password";
+
+    target.type = shouldShowPassword ? "text" : "password";
+    toggle.setAttribute("aria-pressed", String(shouldShowPassword));
+    toggle.setAttribute(
+      "aria-label",
+      shouldShowPassword ? "Hide password" : "Show password",
+    );
+  });
+});
+
+securityFields.forEach((field) => {
+  field.input.addEventListener("input", () => {
+    clearFieldError(field);
+    securityStatus.classList.remove("is-visible");
+    securityStatus.textContent = "";
+
+    if (field.input === passwordInput && confirmPasswordInput.value) {
+      clearFieldError(securityFields[1]);
+    }
+  });
+});
+
+termsInput.addEventListener("change", () => {
+  document.querySelector(".security-terms").classList.remove("has-error");
+  termsInput.removeAttribute("aria-invalid");
+  document.querySelector("#terms-error").textContent = "";
+  securityStatus.classList.remove("is-visible");
+  securityStatus.textContent = "";
+});
+
+backButton.addEventListener("click", () => {
+  window.location.href = "student-academic.html";
+});
+
+securityForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+  securityStatus.classList.remove("is-visible");
+  securityStatus.textContent = "";
+
+  let firstInvalidControl = null;
+
+  securityFields.forEach((field) => {
+    const errorMessage = field.validate();
+    if (errorMessage) {
+      setFieldError(field, errorMessage);
+      firstInvalidControl ??= field.input;
+    } else {
+      clearFieldError(field);
+    }
+  });
+
+  const termsField = document.querySelector(".security-terms");
+  if (!termsInput.checked) {
+    termsField.classList.add("has-error");
+    termsInput.setAttribute("aria-invalid", "true");
+    document.querySelector("#terms-error").textContent = "Please agree to the Terms and Conditions.";
+    firstInvalidControl ??= termsInput;
+  } else {
+    termsField.classList.remove("has-error");
+    termsInput.removeAttribute("aria-invalid");
+    document.querySelector("#terms-error").textContent = "";
+  }
+
+  if (firstInvalidControl) {
+    firstInvalidControl.focus();
+    return;
+  }
+
+  // Passwords are intentionally not stored in session storage or sent to a backend.
+  window.location.href = "student-profile-personal.html";
+});

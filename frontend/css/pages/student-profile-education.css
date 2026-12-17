@@ -1,0 +1,226 @@
+.profile-step.is-complete {
+  background: #fff;
+  color: var(--blue);
+}
+
+.profile-step.is-complete .profile-step__number {
+  background: var(--blue);
+}
+
+.education-step-check {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+}
+
+.education-card-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-top: 20px;
+}
+
+.education-card {
+  position: relative;
+  min-width: 0;
+  min-height: 233px;
+  padding: 16px 19px 27px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 3px 10px rgb(23 45 75 / 3%);
+  background: #fff;
+}
+
+.education-card h2 {
+  margin: 0;
+  color: var(--navy);
+  font-family: "Poppins", Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+
+.education-badge {
+  position: absolute;
+  top: 16px;
+  right: 20px;
+  display: flex;
+  width: 84px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #eff4fa;
+  color: var(--blue);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 16px;
+}
+
+.education-badge--pursuing {
+  width: 72px;
+}
+
+.education-card__fields {
+  display: grid;
+  gap: 16px;
+}
+
+.education-card__fields--top {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  margin-top: 18px;
+}
+
+.education-card__fields--bottom {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 22px;
+}
+
+.education-card__fields--backlogs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 16px;
+}
+
+.education-field {
+  display: flex;
+  min-width: 0;
+  min-height: 62px;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.education-field label {
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.education-field input {
+  display: block;
+  width: 100%;
+  height: 38px;
+  min-width: 0;
+  padding: 0 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.education-field input:focus {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px rgb(49 94 145 / 12%);
+}
+
+.education-field input::placeholder {
+  color: var(--muted);
+}
+
+.education-field__error {
+  display: none;
+  margin-top: -4px;
+  color: #b42318;
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.education-field.has-error input {
+  border-color: #b42318;
+}
+
+.education-field.has-error .education-field__error {
+  display: block;
+}
+
+.profile-back-button {
+  opacity: 1;
+  cursor: pointer;
+}
+
+.profile-back-button:hover,
+.draft-button:hover {
+  background: #f8fafc;
+}
+
+.education-status {
+  display: none;
+  margin: 4px 0 0 154px;
+  color: var(--blue);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.education-status.is-visible {
+  display: block;
+}
+
+.education-status.is-error {
+  color: #b42318;
+}
+
+@media (max-width: 900px) {
+  .education-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 680px) {
+  .education-card {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .education-card__fields--top {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .education-card__fields--bottom {
+    gap: 10px;
+  }
+
+  .education-field input {
+    padding: 0 7px;
+    font-size: 11px;
+  }
+
+  .education-field label {
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 420px) {
+  .education-card__fields--top,
+  .education-card__fields--bottom {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .education-card {
+    padding-bottom: 19px;
+  }
+
+  .education-card h2 {
+    max-width: calc(100% - 94px);
+    font-size: 14px;
+    line-height: 20px;
+  }
+
+  .education-badge {
+    top: 15px;
+  }
+
+  .education-card__fields--bottom {
+    margin-top: 16px;
+  }
+
+}

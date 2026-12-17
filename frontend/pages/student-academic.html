@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172d4b">
+    <title>Academic information | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/pages/student-registration.css">
+    <link rel="stylesheet" href="../css/pages/student-academic.css">
+    <script src="../js/data/registration-storage.js" defer></script>
+    <script src="../js/pages/student-academic.js" defer></script>
+  </head>
+  <body>
+    <main class="registration-layout">
+      <section class="registration-brand" aria-label="PlaceTrack registration">
+        <a class="registration-brand__logo" href="../index.html" aria-label="PlaceTrack home">
+          <img src="../assets/icons/graduation-cap.svg" alt="">
+          <span>PlaceTrack</span>
+        </a>
+
+        <div class="registration-brand__message">
+          <h1>Take the first step<br>towards your future.</h1>
+          <p>Create your account and explore<br>opportunities waiting for you.</p>
+        </div>
+
+        <img class="registration-brand__illustration" src="../assets/images/registration-academic-student.svg" alt="A student with a laptop, books, a certificate, and a briefcase">
+        <p class="registration-brand__footer">Your opportunities. Your progress. Your future.</p>
+      </section>
+
+      <section class="registration-panel" aria-labelledby="registration-heading">
+        <div class="registration-content">
+          <header class="registration-intro">
+            <h2 id="registration-heading">Create your account</h2>
+            <p>Join PlaceTrack and get started with your placement journey.</p>
+          </header>
+
+          <ol class="registration-steps" aria-label="Registration progress">
+            <li class="registration-step is-complete">
+              <span class="registration-step__number"><span class="academic-step-check"><img src="../assets/icons/step-check.svg" alt=""></span></span>
+              <span class="registration-step__label">Personal information</span>
+            </li>
+            <li class="registration-step is-current" aria-current="step">
+              <span class="registration-step__number">2</span>
+              <span class="registration-step__label">Academic information</span>
+            </li>
+            <li class="registration-step">
+              <span class="registration-step__number">3</span>
+              <span class="registration-step__label">Account security</span>
+            </li>
+          </ol>
+
+          <div class="registration-section-heading">
+            <h3>Academic information</h3>
+            <span>Step 2 of 3</span>
+          </div>
+
+          <form class="academic-form" novalidate>
+            <div class="registration-fields">
+              <div class="field">
+                <label for="course">Course</label>
+                <div class="academic-select-wrap">
+                  <select id="course" name="course" required aria-describedby="course-error">
+                    <option value="" selected disabled>Select your course</option>
+                    <option>B.A.</option><option>B.Sc.</option><option>B.Com.</option>
+                    <option>BBA</option><option>BCA</option><option>B.E.</option>
+                    <option>B.Tech.</option><option>M.A.</option><option>M.Sc.</option>
+                    <option>M.Com.</option><option>MBA</option><option>MCA</option>
+                    <option>M.E.</option><option>M.Tech.</option><option>Other</option>
+                  </select>
+                  <span class="academic-select-chevron"><img src="../assets/icons/select-chevron.svg" alt=""></span>
+                </div>
+                <span class="field-error" id="course-error"></span>
+              </div>
+
+              <div class="field">
+                <label for="academic-year">Current academic year</label>
+                <div class="academic-select-wrap">
+                  <select id="academic-year" name="academicYear" required aria-describedby="academic-year-error">
+                    <option value="" selected disabled>Select your academic year</option>
+                    <option>First year</option><option>Second year</option>
+                    <option>Third year</option><option>Fourth year</option>
+                    <option>Fifth year</option><option>Final year</option>
+                  </select>
+                  <span class="academic-select-chevron"><img src="../assets/icons/select-chevron.svg" alt=""></span>
+                </div>
+                <span class="field-error" id="academic-year-error"></span>
+              </div>
+
+              <div class="field">
+                <label for="division">Division / Class</label>
+                <div class="academic-select-wrap">
+                  <select id="division" name="division" required aria-describedby="division-error">
+                    <option value="" selected disabled>Select your division or class</option>
+                    <option>A</option><option>B</option><option>C</option><option>D</option><option>Other</option>
+                  </select>
+                  <span class="academic-select-chevron"><img src="../assets/icons/select-chevron.svg" alt=""></span>
+                </div>
+                <span class="field-error" id="division-error"></span>
+              </div>
+
+              <div class="field">
+                <label for="department">Department</label>
+                <div class="academic-select-wrap">
+                  <select id="department" name="department" required aria-describedby="department-error">
+                    <option value="" selected disabled>Select your department</option>
+                    <option>Computer Science</option><option>Information Technology</option>
+                    <option>Electronics and Communication</option><option>Electrical Engineering</option>
+                    <option>Mechanical Engineering</option><option>Civil Engineering</option>
+                    <option>Commerce</option><option>Arts and Humanities</option>
+                    <option>Management</option><option>Other</option>
+                  </select>
+                  <span class="academic-select-chevron"><img src="../assets/icons/select-chevron.svg" alt=""></span>
+                </div>
+                <span class="field-error" id="department-error"></span>
+              </div>
+            </div>
+
+            <div class="academic-navigation">
+              <button class="academic-back" type="button">Back</button>
+              <button class="submit-button academic-next" type="submit">Continue</button>
+            </div>
+            <p class="academic-status" aria-live="polite"></p>
+          </form>
+
+          <p class="registration-signin">Already have an account? <a href="../index.html">Sign in</a></p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172d4b">
+    <title>Student Dashboard | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/pages/student-dashboard.css">
+    <script src="../js/data/auth-storage.js" defer></script>
+    <script src="../js/data/registration-storage.js" defer></script>
+    <script src="../js/data/profile-storage.js" defer></script>
+    <script src="../js/data/dashboard-sample-data.js" defer></script>
+    <script src="../js/data/notifications-data.js" defer></script>
+    <script src="../js/pages/student-shell.js" defer></script>
+    <script src="../js/pages/student-dashboard.js" defer></script>
+  </head>
+  <body>
+    <div class="dashboard-app" data-page="dashboard">
+      <aside class="dashboard-sidebar" id="student-sidebar"></aside>
+
+      <div class="dashboard-main">
+        <header class="dashboard-header" id="student-header"></header>
+
+        <main class="dashboard-content">
+          <section class="dashboard-welcome" aria-labelledby="welcome-heading">
+            <div class="welcome-banner"><span class="welcome-badge">Student</span><h2 id="welcome-heading">Good morning, <span id="welcome-name">Rochana</span>!</h2><p>Ready to take the next step in your career journey?</p><div class="welcome-orbit" aria-hidden="true"><span class="welcome-orbit__inner"><img src="../assets/icons/profile-graduation-cap.svg" alt=""></span></div></div>
+            <article class="profile-progress-card"><div class="progress-card__heading"><h2>Complete Your Profile</h2><strong id="profile-percent">75%</strong></div><p id="profile-message">Add your remaining details to make your profile placement-ready.</p><div class="profile-progress-track" role="progressbar" aria-label="Profile completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="75"><span id="profile-progress-fill" style="width:75%"></span></div><a class="complete-profile-link" id="complete-profile-link" href="student-profile-resume.html">Complete Profile <span aria-hidden="true">→</span></a></article>
+          </section>
+
+          <section class="dashboard-stats" id="dashboard-stats" aria-label="Placement statistics"></section>
+
+          <div class="dashboard-columns">
+            <div class="dashboard-primary-column">
+              <section class="dashboard-section opportunities-section" id="opportunities" aria-labelledby="opportunities-heading">
+                <div class="section-heading"><h2 id="opportunities-heading">Recent Opportunities</h2><a href="#opportunities" class="section-link">View all opportunities <span aria-hidden="true">→</span></a></div>
+                <div class="opportunity-grid" id="opportunity-list"></div>
+                <p class="empty-search" id="empty-search" hidden>No opportunities match your search.</p>
+              </section>
+
+              <section class="dashboard-section applications-section" id="applications" aria-labelledby="applications-heading">
+                <div class="section-heading"><h2 id="applications-heading">Recent Applications</h2><a href="#applications" class="section-link">View all applications <span aria-hidden="true">→</span></a></div>
+                <div class="applications-table-wrap"><table class="applications-table"><thead><tr><th scope="col">Company Name</th><th scope="col">Position</th><th scope="col">Date Applied</th><th scope="col">Application Status</th></tr></thead><tbody id="applications-list"></tbody></table></div>
+              </section>
+            </div>
+
+            <aside class="events-card" id="events" aria-labelledby="events-heading">
+              <div class="section-heading"><h2 id="events-heading">Upcoming Events</h2><a href="#events" class="section-link">View all <span aria-hidden="true">→</span></a></div>
+              <div class="events-list" id="events-list"></div>
+              <article class="placement-announcement"><div class="announcement-label"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8v4h3l7 4V4L6 8H3Zm3 4 1.5 4h2L8 13m8-6a4 4 0 0 1 0 6"/></svg><span>PLACEMENT ANNOUNCEMENT</span></div><h3 id="announcement-message">Infosys campus drive is open.</h3><a href="#opportunities" id="announcement-link">Applications close 24 Aug. View details →</a></article>
+            </aside>
+          </div>
+          <p class="dashboard-toast" id="dashboard-toast" role="status" aria-live="polite" hidden></p>
+        </main>
+      </div>
+    </div>
+
+    <dialog class="opportunity-dialog" id="opportunity-dialog" aria-labelledby="dialog-title"><form method="dialog"><button class="dialog-close" aria-label="Close details">×</button></form><p class="dialog-company" id="dialog-company"></p><h2 id="dialog-title"></h2><p id="dialog-meta"></p><div class="dialog-skills" id="dialog-skills"></div><p class="dialog-deadline" id="dialog-deadline"></p><button type="button" class="dialog-apply" id="dialog-apply">Apply for this opportunity</button></dialog>
+  </body>
+</html>

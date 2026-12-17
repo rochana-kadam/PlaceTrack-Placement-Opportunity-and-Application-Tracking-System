@@ -1,0 +1,62 @@
+.resume-step-check { display:grid; width:20px; height:20px; place-items:center; }
+.profile-step.is-complete { background:#fff; color:var(--blue); }
+.profile-step.is-complete .profile-step__number { background:var(--blue); }
+.resume-form { margin-top:14px; }
+.resume-card { min-height:348px; padding:14px 16px 14px; border:1px solid var(--border); border-radius:14px; background:#fff; box-shadow:0 3px 10px rgb(23 45 75 / 3%); }
+.resume-card__heading { display:flex; align-items:flex-start; justify-content:space-between; gap:16px; }
+.resume-card__heading h2 { margin:0; color:var(--navy); font-family:"Poppins",Arial,sans-serif; font-size:16px; font-weight:600; line-height:24px; }
+.resume-card__heading p { margin:2px 0 0; color:var(--muted); font-size:11px; line-height:18px; }
+.resume-badge { display:inline-flex; min-width:126px; height:28px; align-items:center; justify-content:center; gap:8px; margin-top:2px; padding:0 10px; border-radius:14px; background:#edf3fa; color:#315e91; font-size:9px; line-height:16px; white-space:nowrap; }
+.resume-badge span { font-size:12px; font-weight:500; }
+.resume-badge.is-complete { background:#e9f5ed; color:#287347; }
+.resume-dropzone { display:flex; min-height:220px; flex-direction:column; align-items:center; justify-content:center; margin-top:14px; border:1.3px dashed #b9cde3; border-radius:12px; background:#f8fafd; cursor:pointer; transition:border-color 120ms ease, background 120ms ease; }
+.resume-dropzone:hover, .resume-dropzone.is-dragging { border-color:#315e91; background:#f1f6fc; }
+.resume-dropzone:focus-visible { outline:3px solid rgb(49 94 145 / 30%); outline-offset:2px; }
+.resume-upload-icon { display:grid; width:40px; height:40px; place-items:center; margin-bottom:9px; border-radius:11px; background:#eaf1f8; color:#315e91; }
+.resume-upload-icon svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+.resume-dropzone > strong { color:var(--navy); font-size:13px; font-weight:500; line-height:22px; }
+.resume-browse { margin-top:2px; color:var(--muted); font-size:10px; line-height:20px; }
+.resume-browse button { padding:0; border:0; background:transparent; color:#315e91; font:inherit; cursor:pointer; }
+.resume-browse button:hover { text-decoration:underline; }
+.resume-dropzone > small { margin-top:10px; color:#71849d; font-size:9px; line-height:16px; }
+.resume-error { display:none; margin:6px 0 -7px; color:#b42318; font-size:11px; line-height:16px; }
+.resume-error.is-visible { display:block; }
+.resume-file-row { display:flex; min-height:62px; align-items:center; gap:10px; margin-top:14px; padding:9px 13px; border:1px solid var(--border); border-radius:10px; background:#fff; }
+.resume-file-row[hidden] { display:none; }
+.resume-file-icon { display:grid; width:34px; height:38px; flex:0 0 auto; place-items:center; border-radius:7px; background:#edf3fa; color:#315e91; }
+.resume-file-icon svg { width:19px; height:22px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; }
+.resume-file-copy { display:flex; min-width:0; flex:1; flex-direction:column; gap:2px; }
+.resume-file-copy strong { overflow:hidden; color:var(--navy); font-size:10px; font-weight:500; line-height:16px; text-overflow:ellipsis; white-space:nowrap; }
+.resume-file-copy small { color:#71849d; font-size:9px; line-height:15px; }
+.resume-file-actions { display:flex; flex:0 0 auto; align-items:center; gap:12px; }
+.resume-remove-button { padding:5px 0; border:0; background:transparent; color:#64748b; font-size:10px; cursor:pointer; }
+.resume-remove-button:hover { color:#b42318; text-decoration:underline; }
+.resume-replace-button { display:flex; height:40px; align-items:center; justify-content:center; gap:7px; padding:0 12px; border:1px solid var(--border); border-radius:9px; background:#fff; color:var(--navy); font-size:10px; cursor:pointer; }
+.resume-replace-button:hover, .resume-remove-button:hover { background:#f8fafc; }
+.resume-replace-button span { color:#315e91; font-size:13px; }
+.resume-privacy { display:flex; align-items:center; gap:8px; margin:17px 0 0; color:#71849d; font-size:9px; line-height:16px; }
+.resume-privacy > span { display:grid; width:12px; height:14px; place-items:center; color:#526b88; }
+.resume-privacy svg { width:13px; height:14px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+.resume-completion-message { margin:13px 0 0; padding:10px 12px; border-radius:8px; background:#e9f5ed; color:#287347; font-size:12px; line-height:18px; }
+.resume-completion-message[hidden] { display:none; }
+.resume-status { display:none; margin:4px 0 0 114px; color:var(--blue); font-size:13px; line-height:20px; }
+.resume-status.is-visible { display:block; }
+.resume-status.is-error { color:#b42318; }
+.resume-form .profile-back-button { opacity:1; cursor:pointer; }
+.resume-form .profile-back-button:hover, .resume-form .draft-button:hover { background:#f8fafc; }
+.resume-form .save-continue-button { text-transform:none; }
+@media (max-width:680px) {
+  .resume-card { padding:13px; }
+  .resume-card__heading { flex-wrap:wrap; }
+  .resume-badge { margin-top:0; }
+  .resume-dropzone { min-height:190px; padding:16px 8px; text-align:center; }
+  .resume-file-row { flex-wrap:wrap; }
+  .resume-file-actions { width:100%; justify-content:flex-end; }
+  .resume-status { margin-left:0; }
+}
+@media (max-width:420px) {
+  .resume-card__heading h2 { font-size:14px; }
+  .resume-dropzone > strong { font-size:12px; }
+  .resume-file-actions { gap:8px; }
+  .resume-replace-button { height:36px; padding:0 8px; }
+}

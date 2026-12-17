@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172d4b">
+    <title>Personal details | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/pages/student-profile-personal.css">
+    <script src="../js/data/auth-storage.js" defer></script>
+    <script src="../js/data/registration-storage.js" defer></script>
+    <script src="../js/data/profile-storage.js" defer></script>
+    <script src="../js/pages/student-profile-personal.js" defer></script>
+  </head>
+  <body>
+    <div class="profile-app">
+      <aside class="profile-sidebar">
+        <a class="sidebar-brand" href="../index.html" aria-label="PlaceTrack home">
+          <span class="sidebar-brand__icon"><img src="../assets/icons/profile-graduation-cap.svg" alt=""></span>
+          <span>PlaceTrack</span>
+        </a>
+
+        <p class="sidebar-caption">STUDENT WORKSPACE</p>
+        <nav class="sidebar-navigation" aria-label="Student workspace">
+          <a class="sidebar-link" href="student-dashboard.html">
+            <span class="sidebar-link__icon"><img src="../assets/icons/dashboard.svg" alt=""></span><span>Dashboard</span>
+          </a>
+          <a class="sidebar-link is-active" href="student-profile-personal.html" aria-current="page">
+            <span class="sidebar-link__icon"><img src="../assets/icons/my-profile.svg" alt=""></span><span>My Profile</span>
+          </a>
+          <a class="sidebar-link" href="student-opportunities.html">
+            <span class="sidebar-link__icon"><img src="../assets/icons/opportunities.svg" alt=""></span><span>Opportunities</span>
+          </a>
+          <a class="sidebar-link" href="student-applications.html">
+            <span class="sidebar-link__icon"><img src="../assets/icons/applications.svg" alt=""></span><span>My Applications</span>
+          </a>
+          <a class="sidebar-link" href="student-notifications.html">
+            <span class="sidebar-link__icon"><img src="../assets/icons/notifications.svg" alt=""></span><span>Notifications</span>
+          </a>
+          <a class="sidebar-link" href="student-settings.html">
+            <span class="sidebar-link__icon"><img src="../assets/icons/settings.svg" alt=""></span><span>Settings</span>
+          </a>
+        </nav>
+
+        <aside class="placement-support" aria-label="Placement support">
+          <span class="support-icon"><img src="../assets/icons/support.svg" alt=""></span>
+          <h2>Need a hand?</h2>
+          <p>Your placement team<br>is here to help.</p>
+        </aside>
+        <p class="sidebar-footer">PlaceTrack Student Portal</p>
+      </aside>
+
+      <div class="profile-main">
+        <header class="top-navigation">
+          <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="student-profile-personal.html">My Profile</a>
+            <span class="breadcrumb-chevron"><img src="../assets/icons/chevron-right.svg" alt=""></span>
+            <span aria-current="page">Profile setup</span>
+          </nav>
+
+          <div class="top-navigation__actions">
+            <div class="notification-control">
+              <button class="icon-button notification-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notification-popover">
+                <span class="notification-icon"><img src="../assets/icons/notification-bell.svg" alt=""></span>
+                <span class="notification-dot"><img src="../assets/icons/notification-unread.svg" alt=""></span>
+              </button>
+              <div class="header-popover notification-popover" id="notification-popover" hidden>You’re all caught up.</div>
+            </div>
+
+            <span class="header-divider" aria-hidden="true"></span>
+            <img class="top-avatar" src="../assets/images/student-avatar-small.png" alt="">
+            <button class="account-button" type="button" aria-expanded="false" aria-controls="account-popover">
+              <span class="account-button__text"><strong id="profile-student-name">Student</strong><small>Student</small></span>
+              <span class="account-chevron"><img src="../assets/icons/account-chevron.svg" alt=""></span>
+            </button>
+            <div class="header-popover account-popover" id="account-popover" hidden>
+              <a href="student-profile-personal.html">My Profile</a>
+              <a href="../index.html">Sign out</a>
+            </div>
+          </div>
+        </header>
+
+        <main class="profile-workspace">
+          <section class="profile-overview" aria-labelledby="page-heading">
+            <div>
+              <h1 id="page-heading">Complete your profile</h1>
+              <p>Help placement teams understand your qualifications and skills.</p>
+            </div>
+            <div class="completion-summary" aria-live="polite">
+              <div class="completion-summary__label"><span>Profile completion</span><strong id="completion-percent">0%</strong></div>
+              <div class="completion-track" role="progressbar" aria-label="Profile completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="completion-fill"></span></div>
+              <p id="completion-sections">0 of 4 sections saved</p>
+            </div>
+          </section>
+
+          <nav class="profile-steps" aria-label="Profile sections">
+            <a class="profile-step is-current" href="student-profile-personal.html" aria-current="step">
+              <span class="profile-step__number">1</span><span class="profile-step__copy"><strong>Personal details</strong><small>In progress</small></span>
+            </a>
+            <a class="profile-step" href="student-profile-education.html">
+              <span class="profile-step__number">2</span><span class="profile-step__copy"><strong>Educational details</strong><small>Not started</small></span>
+            </a>
+            <a class="profile-step" href="#skills">
+              <span class="profile-step__number">3</span><span class="profile-step__copy"><strong>Skills &amp; certifications</strong><small>Not started</small></span>
+            </a>
+            <a class="profile-step" href="#resume">
+              <span class="profile-step__number">4</span><span class="profile-step__copy"><strong>Resume</strong><small>Not started</small></span>
+            </a>
+          </nav>
+
+          <section class="profile-card" aria-labelledby="personal-details-heading">
+            <h2 id="personal-details-heading">Personal details</h2>
+            <p class="profile-card__intro">Your contact details and online presence.</p>
+
+            <div class="photo-section">
+              <img class="profile-photo" src="../assets/images/student-avatar.png" alt="Student profile photo">
+              <div class="photo-copy">
+                <strong>Profile photo</strong>
+                <p>A clear photo helps placement teams recognise you.</p>
+                <small>JPG or PNG · Max 2 MB</small>
+                <p class="photo-error" id="photo-error" aria-live="polite"></p>
+              </div>
+              <input class="visually-hidden" id="profile-photo-input" type="file" accept="image/jpeg,image/png" aria-describedby="photo-error">
+              <button class="change-photo-button" type="button">Change photo</button>
+            </div>
+
+            <form class="profile-form" novalidate>
+              <div class="profile-fields">
+                <div class="profile-field">
+                  <label for="profile-name">Full name</label>
+                  <input id="profile-name" name="fullName" type="text" autocomplete="name" minlength="2" maxlength="100" required aria-describedby="profile-name-error">
+                  <span class="profile-field__error" id="profile-name-error"></span>
+                </div>
+                <div class="profile-field">
+                  <label for="profile-email">Email address</label>
+                  <input id="profile-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="profile-email-error">
+                  <span class="profile-field__error" id="profile-email-error"></span>
+                </div>
+                <div class="profile-field">
+                  <label for="profile-phone">Contact number</label>
+                  <input id="profile-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" pattern="[0-9()+ -]{7,20}" required aria-describedby="profile-phone-error">
+                  <span class="profile-field__error" id="profile-phone-error"></span>
+                </div>
+                <div class="profile-field profile-field--span-2">
+                  <label for="profile-gender">Gender (optional)</label>
+                  <span class="profile-select-wrap">
+                    <select id="profile-gender" name="gender" aria-label="Gender (optional)">
+                      <option value="">Select gender</option>
+                      <option>Female</option><option>Male</option><option>Non-binary</option>
+                      <option>Prefer not to say</option><option>Other</option>
+                    </select>
+                    <span class="profile-select-chevron"><img src="../assets/icons/dropdown-chevron.svg" alt=""></span>
+                  </span>
+                </div>
+                <div class="profile-field profile-field--span-4">
+                  <label for="profile-city">City</label>
+                  <input id="profile-city" name="city" type="text" autocomplete="address-level2" maxlength="100" required aria-describedby="profile-city-error">
+                  <span class="profile-field__error" id="profile-city-error"></span>
+                </div>
+                <div class="profile-field profile-field--span-3">
+                  <label for="profile-linkedin">LinkedIn profile (optional)</label>
+                  <input id="profile-linkedin" name="linkedin" type="text" inputmode="url" placeholder="linkedin.com/in/your-profile" aria-describedby="profile-linkedin-error">
+                  <span class="profile-field__error" id="profile-linkedin-error"></span>
+                </div>
+                <div class="profile-field profile-field--span-3">
+                  <label for="profile-github">GitHub profile (optional)</label>
+                  <input id="profile-github" name="github" type="text" inputmode="url" placeholder="github.com/your-profile" aria-describedby="profile-github-error">
+                  <span class="profile-field__error" id="profile-github-error"></span>
+                </div>
+              </div>
+            </form>
+          </section>
+
+          <footer class="profile-actions">
+            <button class="profile-back-button" type="button" disabled>Back</button>
+            <button class="skip-button" type="button">Skip for now</button>
+            <div class="profile-actions__right">
+              <button class="draft-button" type="button">Save as Draft</button>
+              <button class="save-continue-button" type="button">Save &amp; Continue</button>
+            </div>
+          </footer>
+          <p class="profile-status" aria-live="polite"></p>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
