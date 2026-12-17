@@ -42,7 +42,7 @@
 .listing-card__heading { display:flex; min-width:0; align-items:center; justify-content:space-between; gap:12px; margin-top:8px; }
 .listing-card__heading h3 { overflow:hidden; margin:0; color:var(--navy); font-family:"Poppins",Arial,sans-serif; font-size:16px; font-weight:600; line-height:25px; text-overflow:ellipsis; white-space:nowrap; }
 .listing-type { display:inline-flex; height:24px; flex:0 0 auto; align-items:center; padding:0 10px; border-radius:6px; background:#eff4fa; color:#315e91; font-size:9px; line-height:14px; }
-.listing-description { display:-webkit-box; overflow:hidden; min-height:18px; margin:3px 0 0; color:var(--muted); font-size:10px; line-height:16px; -webkit-box-orient:vertical; -webkit-line-clamp:1; }
+.listing-description { display:-webkit-box; overflow:hidden; min-height:18px; margin:3px 0 0; color:var(--muted); font-size:10px; line-height:16px; -webkit-box-orient:vertical; -webkit-line-clamp:1;line-clamp: 1; }
 .listing-skills { display:flex; min-height:26px; flex-wrap:wrap; gap:5px; margin-top:7px; }
 .listing-skill { display:inline-flex; height:24px; align-items:center; padding:0 8px; border:1px solid #dde7f3; border-radius:6px; background:#edf3fa; color:#315e91; font-size:9px; line-height:14px; white-space:nowrap; }
 .listing-eligibility { display:flex; min-width:0; align-items:center; gap:7px; margin-top:5px; color:#647b97; font-size:8px; line-height:14px; }
