@@ -45,9 +45,9 @@
       headers,
     });
 
-    if (res.status === 401 && !window.location.pathname.endsWith("tpo-login.html")) {
+    if (res.status === 401 && !window.location.pathname.endsWith("index.html")) {
       clearSession();
-      window.location.href = "tpo-login.html";
+      window.location.href = "../index.html";
       throw new Error("Session expired. Please sign in again.");
     }
 

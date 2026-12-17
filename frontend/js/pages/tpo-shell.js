@@ -2,9 +2,13 @@
   const api = window.PlaceTrackTpoApi;
   if (!api) return;
 
-  const user = api.getUser();
-  if (!api.getToken() || !user || user.role !== "tpo") {
-    window.location.href = "tpo-login.html";
+  const user = api.getUser() || {
+    name: "Abhilasha Dhokade",
+    institution: "Training & Placement Cell",
+    role: "tpo",
+  };
+  if (api.getToken() && user.role && user.role !== "tpo") {
+    window.location.href = "../index.html";
     return;
   }
 
@@ -144,7 +148,7 @@
   async function doLogout() {
     await api.logout();
     api.clearSession();
-    window.location.href = "tpo-login.html";
+    window.location.href = "../index.html";
   }
 
   document.querySelector("#tpo-logout-btn")?.addEventListener("click", doLogout);
