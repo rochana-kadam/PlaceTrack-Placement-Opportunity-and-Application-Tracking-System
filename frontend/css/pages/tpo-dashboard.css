@@ -1,0 +1,186 @@
+.tpo-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tpo-dash-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(290px, 1fr);
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.tpo-stage-card,
+.tpo-activities-card {
+  padding-bottom: 18px;
+}
+
+.tpo-subcopy {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tpo-hover-chip {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #f1f5fa;
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tpo-chart-wrap {
+  padding: 12px 24px 8px 46px;
+}
+
+.tpo-bars-area {
+  position: relative;
+  display: grid;
+  height: 150px;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: end;
+  gap: 14px;
+  padding: 0 12px;
+  border-bottom: 1px solid #e8eef5;
+}
+
+.tpo-bar-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.tpo-bar-count {
+  margin-bottom: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.tpo-bar-fill {
+  width: 52px;
+  border-radius: 6px 6px 0 0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.tpo-bar-col:hover .tpo-bar-fill {
+  opacity: 0.85;
+  transform: translateY(-2px);
+}
+
+.tpo-bars-labels {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  padding: 10px 12px 0;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.tpo-activities-list {
+  display: flex;
+  flex-direction: column;
+  padding: 0 20px;
+}
+
+.tpo-activity-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-top: 1px solid #e8eef5;
+}
+
+.tpo-activity-row:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.tpo-date-box {
+  display: flex;
+  width: 44px;
+  height: 46px;
+  flex: 0 0 44px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: #edf3fa;
+}
+
+.tpo-date-box small {
+  color: var(--blue);
+  font-size: 9px;
+  font-weight: 600;
+}
+
+.tpo-date-box strong {
+  font-family: "Poppins", Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.tpo-activity-copy {
+  min-width: 0;
+}
+
+.tpo-activity-copy strong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--navy);
+}
+
+.tpo-activity-copy span {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.tpo-drive-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tpo-form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.tpo-select {
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--navy);
+  font-size: 14px;
+}
+
+.tpo-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+@media (max-width: 1024px) {
+  .tpo-dash-grid {
+    grid-template-columns: 1fr;
+  }
+}
