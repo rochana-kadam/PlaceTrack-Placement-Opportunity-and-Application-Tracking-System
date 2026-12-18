@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172d4b" />
+    <title>Add / Edit Opportunity | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <link rel="stylesheet" href="../css/tpo-shared.css" />
+    <link rel="stylesheet" href="../css/pages/tpo-add-opportunity.css" />
+    <script src="../js/data/tpo-sample-data.js" defer></script>
+    <script src="../js/data/tpo-api.js" defer></script>
+    <script src="../js/pages/tpo-shell.js" defer></script>
+    <script src="../js/pages/tpo-add-opportunity.js" defer></script>
+  </head>
+  <body>
+    <div class="tpo-app" data-page="opportunities" data-title="Opportunity Editor">
+      <aside class="tpo-sidebar" id="tpo-sidebar"></aside>
+
+      <div class="tpo-main">
+        <header class="tpo-header" id="tpo-header"></header>
+
+        <main class="tpo-content">
+          <a class="tpo-back-link" href="tpo-opportunities.html">← Back to Opportunities</a>
+
+          <div class="tpo-page-head">
+            <div>
+              <h2 id="opp-form-heading">Add New Opportunity</h2>
+              <p>Enter role details, application deadline, and eligibility criteria.</p>
+            </div>
+          </div>
+
+          <div class="tpo-alert-error" id="opp-form-error" hidden></div>
+
+          <form id="opp-editor-form" class="tpo-editor-stack" novalidate>
+            <!-- Job Information -->
+            <section class="tpo-card tpo-form-card">
+              <h3>Role &amp; Company Details</h3>
+              <div class="tpo-form-grid">
+                <div class="tpo-filter-field">
+                  <label for="opp-company">Company Name *</label>
+                  <input
+                    id="opp-company"
+                    list="partner-companies-datalist"
+                    class="tpo-control"
+                    type="text"
+                    placeholder="Select or type company name"
+                    required
+                  />
+                  <datalist id="partner-companies-datalist"></datalist>
+                </div>
+
+                <div class="tpo-filter-field">
+                  <label for="opp-title">Job / Role Title *</label>
+                  <input
+                    id="opp-title"
+                    class="tpo-control"
+                    type="text"
+                    placeholder="e.g. Software Engineer"
+                    required
+                  />
+                </div>
+
+                <div class="tpo-filter-field">
+                  <label for="opp-type">Job Type *</label>
+                  <select id="opp-type" class="tpo-control" required>
+                    <option value="">Select Job Type</option>
+                    <option value="Full-time">Full-time</option>
+                    <option value="Internship">Internship</option>
+                  </select>
+                </div>
+
+                <div class="tpo-filter-field">
+                  <label for="opp-location">Location *</label>
+                  <input
+                    id="opp-location"
+                    class="tpo-control"
+                    type="text"
+                    placeholder="e.g. Pune / Hybrid"
+                    required
+                  />
+                </div>
+
+                <div class="tpo-filter-field">
+                  <label for="opp-salary">Salary Package / Stipend *</label>
+                  <input
+                    id="opp-salary"
+                    class="tpo-control"
+                    type="text"
+                    placeholder="e.g. 7.5 LPA"
+                    required
+                  />
+                </div>
+
+                <div class="tpo-filter-field">
+                  <label for="opp-deadline">Application Deadline *</label>
+                  <input id="opp-deadline" class="tpo-control" type="date" required />
+                </div>
+
+                <div class="tpo-filter-field is-full">
+                  <label for="opp-link">External Application URL (https://) *</label>
+                  <input
+                    id="opp-link"
+                    class="tpo-control"
+                    type="url"
+                    placeholder="https://company.example.com/careers"
+                    required
+                  />
+                </div>
+
+                <div class="tpo-filter-field is-full">
+                  <label for="opp-desc">Role Description</label>
+                  <textarea
+                    id="opp-desc"
+                    class="tpo-textarea"
+                    placeholder="Responsibilities, tech stack, and selection process..."
+                  ></textarea>
+                </div>
+              </div>
+            </section>
+
+            <!-- Eligibility & Skills -->
+            <section class="tpo-card tpo-form-card">
+              <h3>Eligibility Criteria &amp; Skills</h3>
+              <div class="tpo-form-grid">
+                <div class="tpo-filter-field">
+                  <label for="opp-10th">Min 10th % (0–100)</label>
+                  <input id="opp-10th" class="tpo-control" type="number" min="0" max="100" step="0.1" value="60" />
+                </div>
+
+                <div class="tpo-filter-field">
+                  <label for="opp-12th">Min 12th % (0–100)</label>
+                  <input id="opp-12th" class="tpo-control" type="number" min="0" max="100" step="0.1" value="60" />
+                </div>
+
+                <div class="tpo-filter-field">
+                  <label for="opp-grad">Min Graduation % (0–100)</label>
+                  <input id="opp-grad" class="tpo-control" type="number" min="0" max="100" step="0.1" value="65" />
+                </div>
+
+                <div class="tpo-filter-field">
+                  <label for="opp-instructions">Coordinator Instructions</label>
+                  <input
+                    id="opp-instructions"
+                    class="tpo-control"
+                    type="text"
+                    placeholder="Resume format or bond notes"
+                  />
+                </div>
+
+                <div class="tpo-filter-field is-full">
+                  <label>Eligible Courses</label>
+                  <div class="tpo-course-checks" id="opp-courses-box">
+                    <label><input type="checkbox" value="MCA" checked /> MCA</label>
+                    <label><input type="checkbox" value="BCA" checked /> BCA</label>
+                    <label><input type="checkbox" value="BBA(CA)" /> BBA(CA)</label>
+                    <label><input type="checkbox" value="B.Tech" /> B.Tech</label>
+                    <label><input type="checkbox" value="M.Sc CS" /> M.Sc CS</label>
+                  </div>
+                </div>
+
+                <div class="tpo-filter-field is-full">
+                  <label>Required Skills</label>
+                  <div class="tpo-skill-bar">
+                    <input
+                      id="new-skill-input"
+                      class="tpo-control"
+                      type="text"
+                      placeholder="Type skill (e.g. React, SQL) and click Add"
+                    />
+                    <button class="tpo-btn tpo-btn--secondary" id="add-skill-btn" type="button">
+                      + Add Skill
+                    </button>
+                  </div>
+                  <div class="tpo-chips" id="opp-skills-list" style="margin-top:10px;"></div>
+                </div>
+              </div>
+            </section>
+
+            <!-- Action Bar -->
+            <div class="tpo-editor-actions">
+              <a class="tpo-btn tpo-btn--secondary" href="tpo-opportunities.html">Cancel</a>
+              <button class="tpo-btn tpo-btn--secondary" id="save-draft-btn" type="button">
+                Save as Draft
+              </button>
+              <button class="tpo-btn tpo-btn--primary" id="publish-opp-btn" type="submit">
+                Publish Active
+              </button>
+            </div>
+          </form>
+        </main>
+      </div>
+    </div>
+
+    <!-- Publish Confirmation Modal -->
+    <div class="tpo-modal-backdrop" id="confirm-publish-modal" hidden>
+      <div class="tpo-modal" role="dialog" aria-modal="true">
+        <h3 style="margin:0;font-family:Poppins,sans-serif;font-size:20px;">
+          Publish Opportunity Now?
+        </h3>
+        <p style="margin:8px 0 20px;color:#64748b;font-size:13px;line-height:20px;">
+          Publishing marks this listing as <strong>Active</strong> and makes it immediately visible to eligible students.
+        </p>
+        <div class="tpo-modal-actions">
+          <button class="tpo-btn tpo-btn--secondary" id="cancel-publish-btn" type="button">Cancel</button>
+          <button class="tpo-btn tpo-btn--primary" id="confirm-publish-btn" type="button">Confirm &amp; Publish</button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

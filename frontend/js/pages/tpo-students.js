@@ -1,0 +1,303 @@
+(() => {
+  const api = window.PlaceTrackTpoApi;
+  const shell = window.PlaceTrackTpoShell;
+  if (!api || !shell) return;
+
+  const qs = new URLSearchParams(window.location.search);
+  const state = {
+    search: qs.get("search") || "",
+    course: "All",
+    academic_year: "All Years",
+    placement_status: qs.get("placement_status") || "All",
+    eligibility: "All",
+    sort_by: "recent",
+    page: 1,
+    page_size: 5,
+    items: [],
+    editingId: null,
+  };
+
+  const searchInput = document.querySelector("#stu-search");
+  const sortSelect = document.querySelector("#stu-sort");
+  const courseSelect = document.querySelector("#stu-course");
+  const yearSelect = document.querySelector("#stu-year");
+  const placementSelect = document.querySelector("#stu-placement");
+  const eligibilitySelect = document.querySelector("#stu-eligibility");
+  const errorBox = document.querySelector("#students-error");
+  const profileModal = document.querySelector("#stu-profile-modal");
+  const formModal = document.querySelector("#stu-form-modal");
+
+  if (searchInput) searchInput.value = state.search;
+  if (placementSelect) placementSelect.value = state.placement_status;
+
+  async function fetchStudents() {
+    try {
+      const res = await api.listStudents({
+        search: state.search,
+        course: state.course,
+        academic_year: state.academic_year,
+        placement_status: state.placement_status,
+        eligibility: state.eligibility,
+        sort_by: state.sort_by,
+        page: state.page,
+        page_size: state.page_size,
+      });
+      if (errorBox) errorBox.hidden = true;
+      state.items = res.items || [];
+      const stats = res.stats || {};
+      document.querySelector("#kpi-stu-total").textContent = (stats.total ?? 0).toLocaleString();
+      document.querySelector("#kpi-stu-eligible").textContent = (stats.eligible ?? 0).toLocaleString();
+      document.querySelector("#kpi-stu-placed").textContent = (stats.placed ?? 0).toLocaleString();
+      document.querySelector("#kpi-stu-not-placed").textContent = (stats.not_placed ?? 0).toLocaleString();
+      document.querySelector("#stu-total-label").textContent = `${(res.total ?? 0).toLocaleString()} students`;
+
+      renderTable(state.items);
+      shell.renderPagination(
+        document.querySelector("#stu-pagination"),
+        {
+          total: res.total || 0,
+          page: res.page || state.page,
+          page_size: res.page_size || state.page_size,
+          total_pages: res.total_pages || 1,
+          label: "students",
+        },
+        (next) => {
+          state.page = next;
+          fetchStudents();
+        },
+        (size) => {
+          state.page_size = size;
+          state.page = 1;
+          fetchStudents();
+        }
+      );
+    } catch (err) {
+      if (errorBox) {
+        errorBox.textContent = err.message || "Failed to load student records.";
+        errorBox.hidden = false;
+      }
+    }
+  }
+
+  function renderTable(items) {
+    const tbody = document.querySelector("#stu-tbody");
+    if (!tbody) return;
+    if (!items.length) {
+      tbody.innerHTML =
+        '<tr><td colspan="7" class="tpo-empty-box">No students found matching your filters.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = items
+      .map(
+        (st) => `
+      <tr>
+        <td>
+          <strong>${api.escapeHtml(st.name)}</strong><br>
+          <small style="color:#64748b;">${api.escapeHtml(st.student_code)} · ${api.escapeHtml(st.email)}</small>
+        </td>
+        <td>${api.escapeHtml(st.course)}<br><small style="color:#64748b;">${api.escapeHtml(st.academic_year)}</small></td>
+        <td><strong>${st.grad_pct}%</strong></td>
+        <td>
+          <button class="tpo-elig-btn ${st.is_eligible ? "is-yes" : "is-no"}" type="button" data-toggle-elig="${st.id}" data-cur="${st.is_eligible}">
+            ${st.is_eligible ? "Eligible" : "Not Eligible"}
+          </button>
+        </td>
+        <td><span class="${api.pillClass(st.placement_status)}">${api.escapeHtml(st.placement_status)}</span></td>
+        <td>${st.placed_company ? api.escapeHtml(st.placed_company) : "—"}</td>
+        <td>
+          <div class="tpo-row-actions">
+            <button class="tpo-mini-btn" type="button" data-view-stu="${st.id}">View</button>
+            <button class="tpo-mini-btn" type="button" data-edit-stu="${st.id}">Edit</button>
+          </div>
+        </td>
+      </tr>`
+      )
+      .join("");
+  }
+
+  async function openProfileModal(student) {
+    document.querySelector("#prof-name").textContent = student.name;
+    document.querySelector("#prof-meta").textContent =
+      `${student.student_code} · ${student.course} (${student.academic_year})`;
+    const pill = document.querySelector("#prof-status-pill");
+    pill.className = api.pillClass(student.placement_status);
+    pill.textContent = student.placement_status;
+    document.querySelector("#prof-10th").textContent = `${student.tenth_pct}%`;
+    document.querySelector("#prof-12th").textContent = `${student.twelfth_pct}%`;
+    document.querySelector("#prof-grad").textContent = `${student.grad_pct}%`;
+    document.querySelector("#prof-contact-line").textContent =
+      `${student.email} · ${student.contact_number || "—"} · Backlogs: ${student.backlogs}`;
+    document.querySelector("#prof-skills").innerHTML = (student.skills || [])
+      .map((s) => `<span class="tpo-chip">${api.escapeHtml(s)}</span>`)
+      .join("");
+
+    document.querySelectorAll("[data-stu-tab]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.stuTab === "overview");
+    });
+    document.querySelector("#prof-overview-panel").hidden = false;
+    const appsPanel = document.querySelector("#prof-apps-panel");
+    appsPanel.hidden = true;
+    appsPanel.innerHTML = '<p style="color:#64748b;font-size:13px;">Loading applications...</p>';
+    profileModal.hidden = false;
+
+    try {
+      const apps = await api.getStudentApplications(student.id);
+      document.querySelector("#prof-apps-count").textContent = (apps || []).length;
+      appsPanel.innerHTML = apps?.length
+        ? apps
+            .map(
+              (a) => `
+            <a class="tpo-prof-app-row" href="tpo-applicant-details.html?id=${a.id}">
+              <div>
+                <strong>${api.escapeHtml(a.company_name)} — ${api.escapeHtml(a.job_title)}</strong><br>
+                <small style="color:#64748b;">${api.formatDate(a.applied_at)} · ${api.escapeHtml(a.application_code)}</small>
+              </div>
+              <span class="${api.pillClass(a.status)}">${api.escapeHtml(a.status)}</span>
+            </a>`
+            )
+            .join("")
+        : '<p class="tpo-empty-box">No applications submitted yet.</p>';
+    } catch {
+      appsPanel.innerHTML = '<p class="tpo-empty-box">Unable to load applications.</p>';
+    }
+  }
+
+  function openStudentForm(student) {
+    state.editingId = student ? student.id : null;
+    document.querySelector("#stu-form-heading").textContent = student
+      ? `Edit Student — ${student.name}`
+      : "Add Student Record";
+    document.querySelector("#sf-name").value = student?.name || "";
+    document.querySelector("#sf-email").value = student?.email || "";
+    document.querySelector("#sf-email").disabled = Boolean(student);
+    document.querySelector("#sf-code").value = student?.student_code || "";
+    document.querySelector("#sf-code").disabled = Boolean(student);
+    document.querySelector("#sf-phone").value = student?.contact_number || "";
+    document.querySelector("#sf-course").value = student?.course || "MCA";
+    document.querySelector("#sf-year").value = student?.academic_year || "2026–2027";
+    document.querySelector("#sf-grad").value = student?.grad_pct ?? 80;
+    document.querySelector("#sf-backlogs").value = student?.backlogs ?? 0;
+    document.querySelector("#sf-10th").value = student?.tenth_pct ?? 80;
+    document.querySelector("#sf-12th").value = student?.twelfth_pct ?? 78;
+    document.querySelector("#sf-placement").value = student?.placement_status || "Not Placed";
+    document.querySelector("#sf-company").value = student?.placed_company || "";
+    document.querySelector("#sf-skills").value = (student?.skills || ["Python", "SQL"]).join(", ");
+    document.querySelector("#sf-eligible").checked = student ? Boolean(student.is_eligible) : true;
+    formModal.hidden = false;
+  }
+
+  document.querySelectorAll("[data-stu-kpi]").forEach((card) => {
+    card.addEventListener("click", () => {
+      const k = card.dataset.stuKpi;
+      state.eligibility = k === "eligible" ? "Eligible" : "All";
+      state.placement_status = k === "placed" ? "Placed" : k === "not-placed" ? "Not Placed" : "All";
+      state.page = 1;
+      if (eligibilitySelect) eligibilitySelect.value = state.eligibility;
+      if (placementSelect) placementSelect.value = state.placement_status;
+      fetchStudents();
+    });
+  });
+
+  [searchInput, sortSelect, courseSelect, yearSelect, placementSelect, eligibilitySelect].forEach((el) => {
+    el?.addEventListener(el === searchInput ? "input" : "change", () => {
+      state.search = searchInput.value;
+      state.sort_by = sortSelect.value;
+      state.course = courseSelect.value;
+      state.academic_year = yearSelect.value;
+      state.placement_status = placementSelect.value;
+      state.eligibility = eligibilitySelect.value;
+      state.page = 1;
+      fetchStudents();
+    });
+  });
+
+  document.querySelector("#add-student-btn")?.addEventListener("click", () => openStudentForm(null));
+  document.querySelector("#close-stu-profile")?.addEventListener("click", () => (profileModal.hidden = true));
+  document.querySelector("#close-stu-form")?.addEventListener("click", () => (formModal.hidden = true));
+  document.querySelector("#cancel-stu-form")?.addEventListener("click", () => (formModal.hidden = true));
+
+  document.querySelectorAll("[data-stu-tab]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const tab = btn.dataset.stuTab;
+      document.querySelectorAll("[data-stu-tab]").forEach((t) => {
+        t.classList.toggle("is-active", t.dataset.stuTab === tab);
+      });
+      document.querySelector("#prof-overview-panel").hidden = tab !== "overview";
+      document.querySelector("#prof-apps-panel").hidden = tab !== "apps";
+    });
+  });
+
+  document.querySelector("#stu-crud-form")?.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const skills = document
+      .querySelector("#sf-skills")
+      .value.split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const placementStatus = document.querySelector("#sf-placement").value;
+    const payload = {
+      name: document.querySelector("#sf-name").value.trim(),
+      contact_number: document.querySelector("#sf-phone").value.trim(),
+      course: document.querySelector("#sf-course").value,
+      academic_year: document.querySelector("#sf-year").value,
+      grad_pct: Number(document.querySelector("#sf-grad").value || 0),
+      backlogs: Number(document.querySelector("#sf-backlogs").value || 0),
+      tenth_pct: Number(document.querySelector("#sf-10th").value || 0),
+      twelfth_pct: Number(document.querySelector("#sf-12th").value || 0),
+      placement_status: placementStatus,
+      placed_company: placementStatus === "Placed" ? document.querySelector("#sf-company").value.trim() || null : null,
+      skills,
+      is_eligible: document.querySelector("#sf-eligible").checked,
+    };
+
+    try {
+      if (state.editingId) {
+        await api.updateStudent(state.editingId, payload);
+        api.showToast("Student profile updated.");
+      } else {
+        await api.createStudent({
+          ...payload,
+          email: document.querySelector("#sf-email").value.trim(),
+          student_code: document.querySelector("#sf-code").value.trim(),
+          current_semester: "Semester 1",
+        });
+        api.showToast("Student record created.");
+      }
+      formModal.hidden = true;
+      fetchStudents();
+    } catch (err) {
+      api.showToast(err.message, "error");
+    }
+  });
+
+  document.addEventListener("click", async (event) => {
+    const viewBtn = event.target.closest("[data-view-stu]");
+    if (viewBtn) {
+      const st = state.items.find((item) => item.id === Number(viewBtn.dataset.viewStu));
+      if (st) openProfileModal(st);
+      return;
+    }
+
+    const editBtn = event.target.closest("[data-edit-stu]");
+    if (editBtn) {
+      const st = state.items.find((item) => item.id === Number(editBtn.dataset.editStu));
+      if (st) openStudentForm(st);
+      return;
+    }
+
+    const eligBtn = event.target.closest("[data-toggle-elig]");
+    if (eligBtn) {
+      const next = eligBtn.dataset.cur !== "true";
+      try {
+        await api.updateStudent(eligBtn.dataset.toggleElig, { is_eligible: next });
+        api.showToast(`Student marked as ${next ? "Eligible" : "Not Eligible"}.`);
+        fetchStudents();
+      } catch (err) {
+        api.showToast(err.message, "error");
+      }
+    }
+  });
+
+  fetchStudents();
+})();

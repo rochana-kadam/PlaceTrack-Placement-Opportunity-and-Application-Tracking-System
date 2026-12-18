@@ -30,42 +30,81 @@
     localStorage.removeItem(USER_KEY);
   }
 
-  async function request(path, options = {}) {
+  async function request(path, options = {}, fallbackFn) {
     const token = getToken();
+    if (!token && fallbackFn) {
+      return fallbackFn();
+    }
+
     const headers = {
       "Content-Type": "application/json",
       ...(options.headers || {}),
     };
-    if (token) {
-      headers.Authorization = `Bearer ${token}`;
-    }
+    if (token) headers.Authorization = `Bearer ${token}`;
 
-    const res = await fetch(`${getApiBase()}${path}`, {
-      ...options,
-      headers,
-    });
-
-    if (res.status === 401 && !window.location.pathname.endsWith("index.html")) {
-      clearSession();
-      window.location.href = "../index.html";
-      throw new Error("Session expired. Please sign in again.");
-    }
-
-    if (!res.ok) {
-      let detail = `Request failed (${res.status})`;
-      try {
-        const body = await res.json();
-        if (body && body.detail) detail = body.detail;
-      } catch {
-        // Ignore invalid JSON error payload
+    try {
+      const res = await fetch(`${getApiBase()}${path}`, { ...options, headers });
+      if (res.status === 401 && !window.location.pathname.endsWith("index.html")) {
+        clearSession();
+        window.location.href = "../index.html";
+        throw new Error("Session expired. Please sign in again.");
       }
-      const err = new Error(detail);
-      err.status = res.status;
+      if (!res.ok) {
+        let detail = `Request failed (${res.status})`;
+        try {
+          const body = await res.json();
+          if (body && body.detail) detail = body.detail;
+        } catch {
+          // Keep default error text
+        }
+        const err = new Error(detail);
+        err.status = res.status;
+        throw err;
+      }
+      if (res.status === 204) return null;
+      return res.json();
+    } catch (err) {
+      if ((err.message === "Failed to fetch" || err.name === "TypeError") && fallbackFn) {
+        return fallbackFn();
+      }
       throw err;
     }
+  }
 
-    if (res.status === 204) return null;
-    return res.json();
+  async function requestBlob(path, fallbackCsvFn) {
+    const token = getToken();
+    if (!token && fallbackCsvFn) return fallbackCsvFn();
+    try {
+      const res = await fetch(`${getApiBase()}${path}`, {
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) throw new Error(`Download failed (${res.status})`);
+      return res.blob();
+    } catch (err) {
+      if ((err.message === "Failed to fetch" || err.name === "TypeError") && fallbackCsvFn) {
+        return fallbackCsvFn();
+      }
+      throw err;
+    }
+  }
+
+  const store = () => window.PlaceTrackTpoStore;
+
+  function makeFallbackCsv(reportType, academicYear) {
+    const s = store();
+    if (!s) return new Blob([""], { type: "text/csv" });
+    let rows = [];
+    if (reportType === "students") {
+      const items = s.listStudents({ academic_year: academicYear, page_size: 200 }).items;
+      rows = [["Code", "Name", "Course", "Grad%", "Status"], ...items.map((x) => [x.student_code, x.name, x.course, x.grad_pct, x.placement_status])];
+    } else if (reportType === "companies") {
+      const items = s.listCompanies();
+      rows = [["Company", "Industry", "Opportunities"], ...items.map((c) => [c.name, c.industry || "", c.opportunities_count])];
+    } else {
+      const items = s.listApplications({ page_size: 200 }).items;
+      rows = [["Code", "Student", "Company", "Role", "Status"], ...items.map((a) => [a.application_code, a.student_name, a.company_name, a.job_title, a.status])];
+    }
+    return new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" });
   }
 
   function escapeHtml(text) {
@@ -88,7 +127,23 @@
     toast.className = `tpo-toast ${type === "error" ? "tpo-toast--error" : ""}`;
     toast.textContent = message;
     stack.appendChild(toast);
-    setTimeout(() => toast.remove(), 3800);
+    setTimeout(() => toast.remove(), 3600);
+  }
+
+  function formatDate(value) {
+    if (!value) return "—";
+    const dt = String(value).includes("T") ? new Date(value) : new Date(`${value}T00:00:00`);
+    return dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  }
+
+  function pillClass(status) {
+    return `tpo-pill tpo-pill--${String(status || "").toLowerCase().replace(/\s+/g, "-")}`;
+  }
+
+  function buildQuery(params = {}) {
+    const clean = Object.entries(params).filter(([, v]) => v !== undefined && v !== null && v !== "");
+    const qs = new URLSearchParams(clean).toString();
+    return qs ? `?${qs}` : "";
   }
 
   window.PlaceTrackTpoApi = {
@@ -98,21 +153,56 @@
     clearSession,
     escapeHtml,
     showToast,
+    formatDate,
+    pillClass,
     login: (email, password) =>
-      request("/auth/login", {
-        method: "POST",
-        body: JSON.stringify({ email, password }),
-      }),
+      request("/auth/login", { method: "POST", body: JSON.stringify({ email, password }) }),
     me: () => request("/auth/me"),
     logout: () => request("/auth/logout", { method: "POST" }).catch(() => {}),
-    getDashboard: () => request("/tpo/dashboard"),
-    globalSearch: (q) => request(`/tpo/search?q=${encodeURIComponent(q)}`),
-    listDrives: () => request("/tpo/drives"),
-    createDrive: (payload) =>
-      request("/tpo/drives", { method: "POST", body: JSON.stringify(payload) }),
-    listNotifications: (params = {}) => {
-      const qs = new URLSearchParams(params).toString();
-      return request(`/tpo/notifications${qs ? `?${qs}` : ""}`);
-    },
+    getDashboard: () => request("/tpo/dashboard", {}, () => store()?.getDashboard()),
+    globalSearch: (q) => request(`/tpo/search?q=${encodeURIComponent(q)}`, {}, () => store()?.globalSearch(q)),
+    listCompanies: (params) => request(`/tpo/companies${buildQuery(params)}`, {}, () => store()?.listCompanies(params)),
+    createCompany: (payload) => request("/tpo/companies", { method: "POST", body: JSON.stringify(payload) }, () => store()?.createCompany(payload)),
+    updateCompany: (id, payload) => request(`/tpo/companies/${id}`, { method: "PUT", body: JSON.stringify(payload) }, () => store()?.updateCompany(id, payload)),
+    deleteCompany: (id) => request(`/tpo/companies/${id}`, { method: "DELETE" }, () => store()?.deleteCompany(id)),
+    listOpportunities: (params) => request(`/tpo/opportunities${buildQuery(params)}`, {}, () => store()?.listOpportunities(params)),
+    getOpportunity: (id) => request(`/tpo/opportunities/${id}`, {}, () => store()?.getOpportunity(id)),
+    createOpportunity: (payload) => request("/tpo/opportunities", { method: "POST", body: JSON.stringify(payload) }, () => store()?.createOpportunity(payload)),
+    updateOpportunity: (id, payload) => request(`/tpo/opportunities/${id}`, { method: "PUT", body: JSON.stringify(payload) }, () => store()?.updateOpportunity(id, payload)),
+    changeOpportunityStatus: (id, status) => request(`/tpo/opportunities/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }, () => store()?.changeOpportunityStatus(id, status)),
+    verifyOpportunity: (id, is_verified) => request(`/tpo/opportunities/${id}/verify`, { method: "PATCH", body: JSON.stringify({ is_verified }) }, () => store()?.verifyOpportunity(id, is_verified)),
+    getEligibleStudents: (id) => request(`/tpo/opportunities/${id}/eligible-students`, {}, () => store()?.getEligibleStudents(id)),
+    deleteOpportunity: (id) => request(`/tpo/opportunities/${id}`, { method: "DELETE" }, () => store()?.deleteOpportunity(id)),
+    listDrives: () => request("/tpo/drives", {}, () => store()?.listDrives()),
+    createDrive: (payload) => request("/tpo/drives", { method: "POST", body: JSON.stringify(payload) }, () => store()?.createDrive(payload)),
+    updateDrive: (id, payload) => request(`/tpo/drives/${id}`, { method: "PUT", body: JSON.stringify(payload) }, () => store()?.updateDrive(id, payload)),
+    deleteDrive: (id) => request(`/tpo/drives/${id}`, { method: "DELETE" }, () => store()?.deleteDrive(id)),
+    listApplications: (params) => request(`/tpo/applications${buildQuery(params)}`, {}, () => store()?.listApplications(params)),
+    getApplicationDetail: (id) => request(`/tpo/applications/${id}`, {}, () => store()?.getApplicationDetail(id)),
+    updateApplicationStatus: (id, payload) => request(`/tpo/applications/${id}/status`, { method: "PATCH", body: JSON.stringify(payload) }, () => store()?.updateApplicationStatus(id, payload)),
+    fetchResumeBlob: (id, download = false) =>
+      requestBlob(`/tpo/applications/${id}/resume?download=${Boolean(download)}`, () =>
+        new Blob(["PlaceTrack Sample Resume PDF Placeholder"], { type: "application/pdf" })
+      ),
+    listStudents: (params) => request(`/tpo/students${buildQuery(params)}`, {}, () => store()?.listStudents(params)),
+    getStudentDetail: (id) => request(`/tpo/students/${id}`),
+    createStudent: (payload) => request("/tpo/students", { method: "POST", body: JSON.stringify(payload) }, () => store()?.createStudent(payload)),
+    updateStudent: (id, payload) => request(`/tpo/students/${id}`, { method: "PUT", body: JSON.stringify(payload) }, () => store()?.updateStudent(id, payload)),
+    getStudentApplications: (id) => request(`/tpo/students/${id}/applications`, {}, () => store()?.getStudentApplications(id)),
+    listNotifications: (params = {}) => request(`/tpo/notifications${buildQuery(params)}`, {}, () => store()?.listNotifications(params)),
+    markNotificationRead: (id) => request(`/tpo/notifications/${id}/read`, { method: "PATCH" }, () => store()?.markNotificationRead(id)),
+    markAllNotificationsRead: () => request("/tpo/notifications/read-all", { method: "POST" }, () => store()?.markAllNotificationsRead()),
+    deleteNotification: (id) => request(`/tpo/notifications/${id}`, { method: "DELETE" }, () => store()?.deleteNotification(id)),
+    getReports: (academic_year) => request(`/tpo/reports${buildQuery({ academic_year })}`, {}, () => store()?.getReports(academic_year)),
+    exportReportCsv: (reportType, academic_year) =>
+      requestBlob(`/tpo/reports/export/${reportType}${buildQuery({ academic_year })}`, () =>
+        makeFallbackCsv(reportType, academic_year)
+      ),
+    listAuditLogs: (params = {}) => request(`/tpo/audit-logs${buildQuery(params)}`, {}, () => store()?.listAuditLogs(params)),
+    getSettings: () => request("/tpo/settings", {}, () => store()?.getSettings()),
+    updateProfile: (payload) => request("/tpo/settings/profile", { method: "PUT", body: JSON.stringify(payload) }, () => store()?.updateProfile(payload)),
+    changePassword: (payload) => request("/tpo/settings/password", { method: "PUT", body: JSON.stringify(payload) }, () => ({ ok: true })),
+    updatePreferences: (payload) => request("/tpo/settings/preferences", { method: "PUT", body: JSON.stringify(payload) }, () => store()?.updatePreferences(payload)),
+    requestAccountDeletion: () => request("/tpo/settings/deletion-request", { method: "POST" }, () => store()?.requestAccountDeletion()),
   };
 })();

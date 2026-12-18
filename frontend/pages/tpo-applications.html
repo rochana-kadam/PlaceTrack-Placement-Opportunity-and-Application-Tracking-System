@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172d4b" />
+    <title>Applications | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <link rel="stylesheet" href="../css/tpo-shared.css" />
+    <link rel="stylesheet" href="../css/pages/tpo-applications.css" />
+    <script src="../js/data/tpo-sample-data.js" defer></script>
+    <script src="../js/data/tpo-api.js" defer></script>
+    <script src="../js/pages/tpo-shell.js" defer></script>
+    <script src="../js/pages/tpo-applications.js" defer></script>
+  </head>
+  <body>
+    <div class="tpo-app" data-page="applications" data-title="Applications">
+      <aside class="tpo-sidebar" id="tpo-sidebar"></aside>
+
+      <div class="tpo-main">
+        <header class="tpo-header" id="tpo-header"></header>
+
+        <main class="tpo-content">
+          <div class="tpo-page-head">
+            <div>
+              <h2>Student Applications</h2>
+              <p>Review submissions, inspect resumes, and update recruitment stages.</p>
+            </div>
+          </div>
+
+          <div class="tpo-alert-error" id="apps-error" hidden></div>
+
+          <!-- Clickable KPI Cards -->
+          <section class="tpo-kpi-grid" aria-label="Application pipeline metrics">
+            <button class="tpo-kpi-card" type="button" data-app-status="All">
+              <p class="tpo-kpi-card__value" id="kpi-app-total">—</p>
+              <p class="tpo-kpi-card__label">Total Applications</p>
+              <span class="tpo-kpi-card__icon tpo-icon--blue">
+                <svg viewBox="0 0 24 24">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <polyline points="14 2 14 8 20 8" />
+                </svg>
+              </span>
+            </button>
+
+            <button class="tpo-kpi-card" type="button" data-app-status="Applied">
+              <p class="tpo-kpi-card__value" id="kpi-app-applied">—</p>
+              <p class="tpo-kpi-card__label">Applied</p>
+              <span class="tpo-kpi-card__icon tpo-icon--blue">
+                <svg viewBox="0 0 24 24">
+                  <line x1="22" y1="2" x2="11" y2="13" />
+                  <polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+              </span>
+            </button>
+
+            <button class="tpo-kpi-card" type="button" data-app-status="Shortlisted">
+              <p class="tpo-kpi-card__value" id="kpi-app-shortlisted">—</p>
+              <p class="tpo-kpi-card__label">Shortlisted</p>
+              <span class="tpo-kpi-card__icon tpo-icon--purple">
+                <svg viewBox="0 0 24 24">
+                  <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                </svg>
+              </span>
+            </button>
+
+            <button class="tpo-kpi-card" type="button" data-app-status="Selected">
+              <p class="tpo-kpi-card__value" id="kpi-app-selected">—</p>
+              <p class="tpo-kpi-card__label">Selected</p>
+              <span class="tpo-kpi-card__icon tpo-icon--green">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="8" r="7" />
+                  <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" />
+                </svg>
+              </span>
+            </button>
+          </section>
+
+          <!-- Filter Bar -->
+          <section class="tpo-card tpo-filter-card" aria-label="Application filters">
+            <div class="tpo-apps-filter-grid">
+              <div class="tpo-filter-field">
+                <label for="app-search">Search</label>
+                <input
+                  id="app-search"
+                  class="tpo-control"
+                  type="text"
+                  placeholder="Student name, company, or role..."
+                />
+              </div>
+
+              <div class="tpo-filter-field">
+                <label for="app-opp-filter">Opportunity</label>
+                <select id="app-opp-filter" class="tpo-control">
+                  <option value="">All Opportunities</option>
+                </select>
+              </div>
+
+              <div class="tpo-filter-field">
+                <label for="app-status-filter">Status</label>
+                <select id="app-status-filter" class="tpo-control">
+                  <option value="All">All</option>
+                  <option value="Applied">Applied</option>
+                  <option value="Under Review">Under Review</option>
+                  <option value="Shortlisted">Shortlisted</option>
+                  <option value="Assessment">Assessment</option>
+                  <option value="Interview">Interview</option>
+                  <option value="Selected">Selected</option>
+                  <option value="Rejected">Rejected</option>
+                  <option value="Withdrawn">Withdrawn</option>
+                </select>
+              </div>
+
+              <div class="tpo-filter-field">
+                <label for="app-course-filter">Course</label>
+                <select id="app-course-filter" class="tpo-control">
+                  <option value="All">All Courses</option>
+                  <option value="MCA">MCA</option>
+                  <option value="BCA">BCA</option>
+                  <option value="BBA(CA)">BBA(CA)</option>
+                </select>
+              </div>
+
+              <div class="tpo-filter-field">
+                <label for="app-sort">Sort By</label>
+                <select id="app-sort" class="tpo-control">
+                  <option value="newest">Newest First</option>
+                  <option value="oldest">Oldest First</option>
+                  <option value="student_asc">Student A–Z</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="tpo-reset-row" id="apps-reset-row" hidden>
+              <span>Showing filtered applications</span>
+              <button class="tpo-reset-btn" id="apps-reset-btn" type="button">Reset Filters</button>
+            </div>
+          </section>
+
+          <!-- Applications Table -->
+          <section class="tpo-card">
+            <div class="tpo-card__head">
+              <h3>All Applications</h3>
+              <span id="apps-total-label" style="font-size:12px;color:#64748b;">0 applications</span>
+            </div>
+
+            <div class="tpo-table-wrap">
+              <table class="tpo-table">
+                <thead>
+                  <tr>
+                    <th>Student Name</th>
+                    <th>Course</th>
+                    <th>Company</th>
+                    <th>Job Title</th>
+                    <th>Applied Date</th>
+                    <th>Current Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="apps-tbody"></tbody>
+              </table>
+            </div>
+
+            <div class="tpo-pagination" id="apps-pagination"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Update Application Status Modal -->
+    <div class="tpo-modal-backdrop" id="app-status-modal" hidden>
+      <div class="tpo-modal" role="dialog" aria-modal="true">
+        <button class="tpo-modal__close" id="close-app-status" type="button">×</button>
+        <h3 style="margin:0;font-family:Poppins,sans-serif;font-size:20px;">
+          Update Application Status
+        </h3>
+        <p id="app-status-target-copy" style="margin:4px 0 16px;color:#64748b;font-size:13px;"></p>
+
+        <form id="app-status-form" class="tpo-status-form">
+          <div class="field">
+            <label for="app-new-status">Select New Status</label>
+            <select id="app-new-status" class="tpo-control">
+              <option value="Applied">Applied</option>
+              <option value="Under Review">Under Review</option>
+              <option value="Shortlisted">Shortlisted</option>
+              <option value="Assessment">Assessment</option>
+              <option value="Interview">Interview</option>
+              <option value="Selected">Selected</option>
+              <option value="Rejected">Rejected</option>
+              <option value="Withdrawn">Withdrawn</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="app-status-remarks">Remarks (Optional)</label>
+            <textarea
+              id="app-status-remarks"
+              class="tpo-textarea"
+              placeholder="Add interview schedule, notes, or feedback..."
+            ></textarea>
+          </div>
+          <div class="tpo-modal-actions">
+            <button class="tpo-btn tpo-btn--secondary" id="cancel-app-status" type="button">Cancel</button>
+            <button class="tpo-btn tpo-btn--primary" id="save-app-status" type="submit">Save Status</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>
