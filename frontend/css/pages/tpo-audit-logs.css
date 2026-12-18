@@ -1,0 +1,54 @@
+.tpo-audit-count {
+  padding: 6px 12px;
+  border: 1px solid #dce5f0;
+  border-radius: 8px;
+  background: #fff;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tpo-audit-filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 14px;
+}
+
+.tpo-action-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--info-bg);
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tpo-action-badge.is-create {
+  background: var(--success-bg);
+  color: var(--success);
+}
+
+.tpo-action-badge.is-delete {
+  background: var(--danger-bg);
+  color: var(--danger);
+}
+
+.tpo-action-badge.is-verify {
+  background: var(--purple-bg);
+  color: var(--purple);
+}
+
+.tpo-entity-tag {
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: #f1f5f9;
+  font-family: monospace;
+  font-size: 11px;
+}
+
+@media (max-width: 720px) {
+  .tpo-audit-filters {
+    grid-template-columns: 1fr;
+  }
+}
