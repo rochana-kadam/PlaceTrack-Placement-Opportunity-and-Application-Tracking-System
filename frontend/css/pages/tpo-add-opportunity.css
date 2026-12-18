@@ -1,0 +1,64 @@
+.tpo-editor-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.tpo-form-card {
+  padding: 22px 24px;
+}
+
+.tpo-form-card h3 {
+  margin: 0 0 16px;
+  font-family: "Poppins", Arial, sans-serif;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.tpo-course-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafd;
+  font-size: 13px;
+}
+
+.tpo-course-checks label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--navy);
+  cursor: pointer;
+}
+
+.tpo-skill-bar {
+  display: flex;
+  gap: 10px;
+}
+
+.tpo-chip button {
+  border: 0;
+  padding: 0 2px;
+  background: transparent;
+  color: var(--blue);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tpo-editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 12px;
+}
+
+.tpo-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
