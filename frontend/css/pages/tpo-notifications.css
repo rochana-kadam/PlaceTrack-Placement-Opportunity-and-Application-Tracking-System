@@ -1,0 +1,149 @@
+.tpo-notif-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tpo-unread-pill {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #e6eef8;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tpo-notif-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+
+.tpo-notif-cat-select {
+  width: 240px;
+  margin-bottom: 6px;
+}
+
+.tpo-notif-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tpo-notif-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 20px;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.tpo-notif-card.is-unread {
+  border-color: #d8e5f4;
+  background: #f8fbff;
+}
+
+.tpo-notif-icon {
+  display: flex;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  background: var(--info-bg);
+  color: var(--blue);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.tpo-notif-body {
+  flex: 1;
+  min-width: 0;
+}
+
+.tpo-notif-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tpo-notif-head h4 {
+  margin: 0;
+  font-family: "Poppins", Arial, sans-serif;
+  font-size: 15px;
+  color: var(--navy);
+}
+
+.tpo-notif-head time {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.tpo-notif-body p {
+  margin: 4px 0 10px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.tpo-notif-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.tpo-cat-badge {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: #e8f0fa;
+  color: var(--blue);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.tpo-notif-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.tpo-notif-empty {
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.tpo-notif-empty h3 {
+  margin: 0 0 6px;
+  font-family: "Poppins", Arial, sans-serif;
+  font-size: 19px;
+}
+
+.tpo-notif-empty p {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.tpo-notif-del {
+  padding: 4px 10px;
+  border: 1px solid #e9b9c4;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--danger);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.tpo-notif-del:hover {
+  background: var(--danger-bg);
+}
