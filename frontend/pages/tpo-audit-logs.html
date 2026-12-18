@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172d4b" />
+    <title>Activity Audit Log | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <link rel="stylesheet" href="../css/tpo-shared.css" />
+    <link rel="stylesheet" href="../css/pages/tpo-audit-logs.css" />
+    <script src="../js/data/tpo-api.js" defer></script>
+    <script src="../js/pages/tpo-shell.js" defer></script>
+    <script src="../js/pages/tpo-audit-logs.js" defer></script>
+  </head>
+  <body>
+    <div class="tpo-app" data-page="audit-logs" data-title="Activity Audit Log">
+      <aside class="tpo-sidebar" id="tpo-sidebar"></aside>
+
+      <div class="tpo-main">
+        <header class="tpo-header" id="tpo-header"></header>
+
+        <main class="tpo-content">
+          <div class="tpo-page-head">
+            <div>
+              <h2>Activity Audit Log</h2>
+              <p>Chronological record of TPO administrative changes across PlaceTrack.</p>
+            </div>
+            <span class="tpo-audit-count" id="audit-total-chip">0 events logged</span>
+          </div>
+
+          <section class="tpo-card tpo-filter-card">
+            <div class="tpo-audit-filters">
+              <div class="tpo-filter-field">
+                <label for="audit-search">Search Audit Trail</label>
+                <input
+                  id="audit-search"
+                  class="tpo-control"
+                  type="text"
+                  placeholder="Search by actor, action, entity type, or details..."
+                />
+              </div>
+              <div class="tpo-filter-field">
+                <label for="audit-entity">Entity Category</label>
+                <select id="audit-entity" class="tpo-control">
+                  <option value="">All Entities</option>
+                  <option value="opportunity">Opportunities</option>
+                  <option value="application">Applications</option>
+                  <option value="student">Students</option>
+                  <option value="drive">Campus Drives</option>
+                  <option value="company">Companies</option>
+                  <option value="notification">Notifications</option>
+                  <option value="settings">Settings</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <div class="tpo-alert-error" id="audit-error" hidden></div>
+
+          <section class="tpo-card">
+            <div class="tpo-table-wrap">
+              <table class="tpo-table">
+                <thead>
+                  <tr>
+                    <th>Timestamp</th>
+                    <th>Actor</th>
+                    <th>Action</th>
+                    <th>Entity</th>
+                    <th>Details</th>
+                  </tr>
+                </thead>
+                <tbody id="audit-tbody"></tbody>
+              </table>
+            </div>
+            <div class="tpo-pagination" id="audit-pagination"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
