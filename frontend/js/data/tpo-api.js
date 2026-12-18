@@ -185,5 +185,21 @@
       request(`/tpo/students/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
     getStudentApplications: (id) => request(`/tpo/students/${id}/applications`),
     listNotifications: (params = {}) => request(`/tpo/notifications${buildQuery(params)}`),
+    markNotificationRead: (id) => request(`/tpo/notifications/${id}/read`, { method: "PATCH" }),
+    markAllNotificationsRead: () => request("/tpo/notifications/read-all", { method: "POST" }),
+    deleteNotification: (id) => request(`/tpo/notifications/${id}`, { method: "DELETE" }),
+    getReports: (academic_year) => request(`/tpo/reports${buildQuery({ academic_year })}`),
+    exportReportCsv: (reportType, academic_year) =>
+      requestBlob(`/tpo/reports/export/${reportType}${buildQuery({ academic_year })}`),
+    listAuditLogs: (params = {}) => request(`/tpo/audit-logs${buildQuery(params)}`),
+    getSettings: () => request("/tpo/settings"),
+    updateProfile: (payload) =>
+      request("/tpo/settings/profile", { method: "PUT", body: JSON.stringify(payload) }),
+    changePassword: (payload) =>
+      request("/tpo/settings/password", { method: "PUT", body: JSON.stringify(payload) }),
+    updatePreferences: (payload) =>
+      request("/tpo/settings/preferences", { method: "PUT", body: JSON.stringify(payload) }),
+    requestAccountDeletion: () =>
+      request("/tpo/settings/deletion-request", { method: "POST" }),
   };
 })();
