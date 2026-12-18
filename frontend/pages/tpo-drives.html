@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172d4b" />
+    <title>Companies &amp; Drives | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <link rel="stylesheet" href="../css/tpo-shared.css" />
+    <link rel="stylesheet" href="../css/pages/tpo-drives.css" />
+    <script src="../js/data/tpo-api.js" defer></script>
+    <script src="../js/pages/tpo-shell.js" defer></script>
+    <script src="../js/pages/tpo-drives.js" defer></script>
+  </head>
+  <body>
+    <div class="tpo-app" data-page="drives" data-title="Companies & Drives">
+      <aside class="tpo-sidebar" id="tpo-sidebar"></aside>
+
+      <div class="tpo-main">
+        <header class="tpo-header" id="tpo-header"></header>
+
+        <main class="tpo-content">
+          <div class="tpo-page-head">
+            <div>
+              <h2>Companies &amp; Campus Drives</h2>
+              <p>Maintain recruiting partners and schedule campus placement events.</p>
+            </div>
+            <div class="tpo-drives-actions">
+              <button class="tpo-btn tpo-btn--secondary" id="add-company-btn" type="button">
+                + Add Company
+              </button>
+              <button class="tpo-btn tpo-btn--primary" id="add-drive-btn" type="button">
+                + Schedule Drive
+              </button>
+            </div>
+          </div>
+
+          <div class="tpo-alert-error" id="drives-error" hidden></div>
+
+          <!-- Summary KPIs -->
+          <section class="tpo-kpi-grid tpo-drives-kpis" aria-label="Drives summary">
+            <div class="tpo-kpi-card" style="cursor:default;">
+              <p class="tpo-kpi-card__value" id="kpi-drives-total">—</p>
+              <p class="tpo-kpi-card__label">Scheduled Drives</p>
+              <span class="tpo-kpi-card__icon tpo-icon--blue">
+                <svg viewBox="0 0 24 24">
+                  <rect x="3" y="4" width="18" height="18" rx="2" />
+                  <line x1="16" y1="2" x2="16" y2="6" />
+                  <line x1="8" y1="2" x2="8" y2="6" />
+                  <line x1="3" y1="10" x2="21" y2="10" />
+                </svg>
+              </span>
+            </div>
+
+            <div class="tpo-kpi-card" style="cursor:default;">
+              <p class="tpo-kpi-card__value" id="kpi-companies-total">—</p>
+              <p class="tpo-kpi-card__label">Partner Companies</p>
+              <span class="tpo-kpi-card__icon tpo-icon--green">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 21h18" />
+                  <path d="M5 21V7l8-4v18" />
+                  <path d="M19 21V11l-6-4" />
+                </svg>
+              </span>
+            </div>
+          </section>
+
+          <!-- Tabs + Search -->
+          <div class="tpo-drives-toolbar">
+            <div class="tpo-tabs" style="margin-bottom:0;border-bottom:0;">
+              <button class="tpo-tab-btn is-active" type="button" data-tab="drives">
+                Campus Drives <span class="tpo-tab-count" id="tab-drives-count">0</span>
+              </button>
+              <button class="tpo-tab-btn" type="button" data-tab="companies">
+                Partner Companies <span class="tpo-tab-count" id="tab-companies-count">0</span>
+              </button>
+            </div>
+            <input
+              id="drives-search"
+              class="tpo-control tpo-drives-search"
+              type="text"
+              placeholder="Search drives or companies..."
+            />
+          </div>
+
+          <!-- Drives Panel -->
+          <section class="tpo-card" id="drives-panel">
+            <div class="tpo-table-wrap">
+              <table class="tpo-table">
+                <thead>
+                  <tr>
+                    <th>Date &amp; Time</th>
+                    <th>Activity Title</th>
+                    <th>Type</th>
+                    <th>Location</th>
+                    <th style="text-align:right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="drives-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Companies Panel -->
+          <section class="tpo-card" id="companies-panel" hidden>
+            <div class="tpo-table-wrap">
+              <table class="tpo-table">
+                <thead>
+                  <tr>
+                    <th>Company Name</th>
+                    <th>Industry</th>
+                    <th>Website</th>
+                    <th>Opportunities</th>
+                    <th style="text-align:right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="companies-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Drive Modal -->
+    <div class="tpo-modal-backdrop" id="drive-crud-modal" hidden>
+      <div class="tpo-modal" role="dialog" aria-modal="true">
+        <button class="tpo-modal__close" id="close-drive-crud" type="button">×</button>
+        <h3 id="drive-crud-heading" style="margin:0 0 14px;font-family:Poppins,sans-serif;font-size:20px;">
+          Schedule Campus Drive
+        </h3>
+        <form id="drive-crud-form" class="tpo-crud-form">
+          <div class="field">
+            <label for="d-company">Company Name *</label>
+            <input id="d-company" type="text" required />
+          </div>
+          <div class="field">
+            <label for="d-title">Drive / Event Title *</label>
+            <input id="d-title" type="text" required />
+          </div>
+          <div class="tpo-form-grid">
+            <div class="field">
+              <label for="d-date">Date *</label>
+              <input id="d-date" type="date" required />
+            </div>
+            <div class="field">
+              <label for="d-time">Time</label>
+              <input id="d-time" type="text" value="10:00 AM" />
+            </div>
+            <div class="field">
+              <label for="d-location">Location</label>
+              <input id="d-location" type="text" value="Placement cell" />
+            </div>
+            <div class="field">
+              <label for="d-type">Activity Type</label>
+              <select id="d-type" class="tpo-control">
+                <option value="Drive">Campus Drive</option>
+                <option value="Interview">Interview</option>
+                <option value="Assessment">Assessment</option>
+                <option value="Workshop">Workshop</option>
+              </select>
+            </div>
+          </div>
+          <div class="tpo-crud-actions">
+            <button class="tpo-btn tpo-btn--secondary" id="cancel-drive-crud" type="button">Cancel</button>
+            <button class="tpo-btn tpo-btn--primary" type="submit">Save Drive</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Company Modal -->
+    <div class="tpo-modal-backdrop" id="company-crud-modal" hidden>
+      <div class="tpo-modal" role="dialog" aria-modal="true">
+        <button class="tpo-modal__close" id="close-company-crud" type="button">×</button>
+        <h3 id="company-crud-heading" style="margin:0 0 14px;font-family:Poppins,sans-serif;font-size:20px;">
+          Add Partner Company
+        </h3>
+        <form id="company-crud-form" class="tpo-crud-form">
+          <div class="field">
+            <label for="c-name">Company Name *</label>
+            <input id="c-name" type="text" required />
+          </div>
+          <div class="field">
+            <label for="c-industry">Industry Sector</label>
+            <input id="c-industry" type="text" placeholder="e.g. Software & Cloud" />
+          </div>
+          <div class="field">
+            <label for="c-website">Official Website (https://)</label>
+            <input id="c-website" type="url" placeholder="https://company.example.com" />
+          </div>
+          <div class="tpo-crud-actions">
+            <button class="tpo-btn tpo-btn--secondary" id="cancel-company-crud" type="button">Cancel</button>
+            <button class="tpo-btn tpo-btn--primary" type="submit">Save Company</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>
