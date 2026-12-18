@@ -1,0 +1,55 @@
+.tpo-apps-filter-grid {
+  display: grid;
+  grid-template-columns: 2fr 1.6fr 1fr 1fr 1fr;
+  gap: 12px;
+  align-items: end;
+}
+
+.tpo-reset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #eef2f7;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.tpo-reset-btn {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tpo-reset-btn:hover {
+  text-decoration: underline;
+}
+
+.tpo-status-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tpo-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+@media (max-width: 1024px) {
+  .tpo-apps-filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .tpo-apps-filter-grid {
+    grid-template-columns: 1fr;
+  }
+}
