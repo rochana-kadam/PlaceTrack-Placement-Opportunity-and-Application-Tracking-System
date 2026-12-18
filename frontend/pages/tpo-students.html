@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172d4b" />
+    <title>Students | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <link rel="stylesheet" href="../css/tpo-shared.css" />
+    <link rel="stylesheet" href="../css/pages/tpo-students.css" />
+    <script src="../js/data/tpo-api.js" defer></script>
+    <script src="../js/pages/tpo-shell.js" defer></script>
+    <script src="../js/pages/tpo-students.js" defer></script>
+  </head>
+  <body>
+    <div class="tpo-app" data-page="students" data-title="Students">
+      <aside class="tpo-sidebar" id="tpo-sidebar"></aside>
+
+      <div class="tpo-main">
+        <header class="tpo-header" id="tpo-header"></header>
+
+        <main class="tpo-content">
+          <div class="tpo-page-head">
+            <div>
+              <h2>Students Progress</h2>
+              <p>Monitor student academics, eligibility flags, and placement status.</p>
+            </div>
+            <button class="tpo-btn tpo-btn--primary" id="add-student-btn" type="button">
+              + Add Student
+            </button>
+          </div>
+
+          <div class="tpo-alert-error" id="students-error" hidden></div>
+
+          <!-- KPI Cards -->
+          <section class="tpo-kpi-grid" aria-label="Student metrics">
+            <button class="tpo-kpi-card" type="button" data-stu-kpi="all">
+              <p class="tpo-kpi-card__value" id="kpi-stu-total">—</p>
+              <p class="tpo-kpi-card__label">Total Students</p>
+              <span class="tpo-kpi-card__icon tpo-icon--blue">
+                <svg viewBox="0 0 24 24">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                </svg>
+              </span>
+            </button>
+
+            <button class="tpo-kpi-card" type="button" data-stu-kpi="eligible">
+              <p class="tpo-kpi-card__value" id="kpi-stu-eligible">—</p>
+              <p class="tpo-kpi-card__label">Eligible Students</p>
+              <span class="tpo-kpi-card__icon tpo-icon--green">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+              </span>
+            </button>
+
+            <button class="tpo-kpi-card" type="button" data-stu-kpi="placed">
+              <p class="tpo-kpi-card__value" id="kpi-stu-placed">—</p>
+              <p class="tpo-kpi-card__label">Placed Students</p>
+              <span class="tpo-kpi-card__icon tpo-icon--green">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="8" r="7" />
+                  <polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" />
+                </svg>
+              </span>
+            </button>
+
+            <button class="tpo-kpi-card" type="button" data-stu-kpi="not-placed">
+              <p class="tpo-kpi-card__value" id="kpi-stu-not-placed">—</p>
+              <p class="tpo-kpi-card__label">Not Yet Placed</p>
+              <span class="tpo-kpi-card__icon tpo-icon--purple">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" />
+                  <polyline points="12 6 12 12 16 14" />
+                </svg>
+              </span>
+            </button>
+          </section>
+
+          <!-- Search & Filters -->
+          <section class="tpo-card tpo-filter-card" aria-label="Student filters">
+            <div class="tpo-stu-top-row">
+              <input
+                id="stu-search"
+                class="tpo-control"
+                type="text"
+                placeholder="Search by student name, ID, or email..."
+              />
+              <select id="stu-sort" class="tpo-control">
+                <option value="recent">Recently Registered</option>
+                <option value="name_asc">Name A–Z</option>
+                <option value="grad_desc">Highest Graduation %</option>
+              </select>
+            </div>
+
+            <div class="tpo-stu-sub-grid">
+              <div class="tpo-filter-field">
+                <label for="stu-course">Course</label>
+                <select id="stu-course" class="tpo-control">
+                  <option value="All">All</option>
+                  <option value="MCA">MCA</option>
+                  <option value="BCA">BCA</option>
+                  <option value="BBA(CA)">BBA(CA)</option>
+                </select>
+              </div>
+              <div class="tpo-filter-field">
+                <label for="stu-year">Academic Year</label>
+                <select id="stu-year" class="tpo-control">
+                  <option value="All Years">All Years</option>
+                  <option value="2026–2027">2026–2027</option>
+                  <option value="2025–2026">2025–2026</option>
+                </select>
+              </div>
+              <div class="tpo-filter-field">
+                <label for="stu-placement">Placement Status</label>
+                <select id="stu-placement" class="tpo-control">
+                  <option value="All">All</option>
+                  <option value="Placed">Placed</option>
+                  <option value="Not Placed">Not Placed</option>
+                </select>
+              </div>
+              <div class="tpo-filter-field">
+                <label for="stu-eligibility">Eligibility</label>
+                <select id="stu-eligibility" class="tpo-control">
+                  <option value="All">All</option>
+                  <option value="Eligible">Eligible</option>
+                  <option value="Not Eligible">Not Eligible</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <!-- Students Table -->
+          <section class="tpo-card">
+            <div class="tpo-card__head">
+              <h3>All Students</h3>
+              <span id="stu-total-label" style="font-size:12px;color:#64748b;">0 students</span>
+            </div>
+            <div class="tpo-table-wrap">
+              <table class="tpo-table">
+                <thead>
+                  <tr>
+                    <th>Student</th>
+                    <th>Course &amp; Year</th>
+                    <th>Grad %</th>
+                    <th>Eligibility</th>
+                    <th>Placement Status</th>
+                    <th>Placed Company</th>
+                    <th style="text-align:right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="stu-tbody"></tbody>
+              </table>
+            </div>
+            <div class="tpo-pagination" id="stu-pagination"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- View Student Profile & Application History Modal -->
+    <div class="tpo-modal-backdrop" id="stu-profile-modal" hidden>
+      <div class="tpo-modal tpo-modal--wide" role="dialog" aria-modal="true">
+        <button class="tpo-modal__close" id="close-stu-profile" type="button">×</button>
+        <div class="tpo-stu-modal-head">
+          <div>
+            <h3 id="prof-name" style="margin:0;font-family:Poppins,sans-serif;font-size:20px;"></h3>
+            <p id="prof-meta" style="margin:2px 0 0;color:#64748b;font-size:13px;"></p>
+          </div>
+          <span id="prof-status-pill" class="tpo-pill"></span>
+        </div>
+
+        <div class="tpo-tabs" style="margin-top:14px;">
+          <button class="tpo-tab-btn is-active" type="button" data-stu-tab="overview">
+            Profile &amp; Academics
+          </button>
+          <button class="tpo-tab-btn" type="button" data-stu-tab="apps">
+            Applications <span class="tpo-tab-count" id="prof-apps-count">0</span>
+          </button>
+        </div>
+
+        <div id="prof-overview-panel">
+          <div class="tpo-stu-scores">
+            <div><small>10th</small><strong id="prof-10th">—</strong></div>
+            <div><small>12th</small><strong id="prof-12th">—</strong></div>
+            <div><small>Graduation</small><strong id="prof-grad">—</strong></div>
+          </div>
+          <p id="prof-contact-line" style="font-size:13px;color:#475569;margin:12px 0;"></p>
+          <div class="tpo-chips" id="prof-skills"></div>
+        </div>
+
+        <div id="prof-apps-panel" class="tpo-prof-apps" hidden></div>
+      </div>
+    </div>
+
+    <!-- Add / Edit Student Modal -->
+    <div class="tpo-modal-backdrop" id="stu-form-modal" hidden>
+      <div class="tpo-modal tpo-modal--wide" role="dialog" aria-modal="true">
+        <button class="tpo-modal__close" id="close-stu-form" type="button">×</button>
+        <h3 id="stu-form-heading" style="margin:0 0 14px;font-family:Poppins,sans-serif;font-size:20px;">
+          Add Student Record
+        </h3>
+        <form id="stu-crud-form" class="tpo-form-grid">
+          <div class="tpo-filter-field">
+            <label for="sf-name">Full Name *</label>
+            <input id="sf-name" class="tpo-control" type="text" required />
+          </div>
+          <div class="tpo-filter-field">
+            <label for="sf-email">Email Address *</label>
+            <input id="sf-email" class="tpo-control" type="email" required />
+          </div>
+          <div class="tpo-filter-field">
+            <label for="sf-code">Student Code *</label>
+            <input id="sf-code" class="tpo-control" type="text" placeholder="STU2026050" required />
+          </div>
+          <div class="tpo-filter-field">
+            <label for="sf-phone">Contact Number</label>
+            <input id="sf-phone" class="tpo-control" type="text" />
+          </div>
+          <div class="tpo-filter-field">
+            <label for="sf-course">Course</label>
+            <select id="sf-course" class="tpo-control">
+              <option value="MCA">MCA</option>
+              <option value="BCA">BCA</option>
+              <option value="BBA(CA)">BBA(CA)</option>
+            </select>
+          </div>
+          <div class="tpo-filter-field">
+            <label for="sf-year">Academic Year</label>
+            <select id="sf-year" class="tpo-control">
+              <option value="2026–2027">2026–2027</option>
+              <option value="2025–2026">2025–2026</option>
+            </select>
+          </div>
+          <div class="tpo-filter-field">
+            <label for="sf-grad">Graduation %</label>
+            <input id="sf-grad" class="tpo-control" type="number" step="0.1" value="80" />
+          </div>
+          <div class="tpo-filter-field">
+            <label for="sf-backlogs">Backlogs</label>
+            <input id="sf-backlogs" class="tpo-control" type="number" min="0" value="0" />
+          </div>
+          <div class="tpo-filter-field">
+            <label for="sf-10th">10th %</label>
+            <input id="sf-10th" class="tpo-control" type="number" step="0.1" value="80" />
+          </div>
+          <div class="tpo-filter-field">
+            <label for="sf-12th">12th %</label>
+            <input id="sf-12th" class="tpo-control" type="number" step="0.1" value="78" />
+          </div>
+          <div class="tpo-filter-field">
+            <label for="sf-placement">Placement Status</label>
+            <select id="sf-placement" class="tpo-control">
+              <option value="Not Placed">Not Placed</option>
+              <option value="Placed">Placed</option>
+            </select>
+          </div>
+          <div class="tpo-filter-field">
+            <label for="sf-company">Placed Company</label>
+            <input id="sf-company" class="tpo-control" type="text" placeholder="If placed" />
+          </div>
+          <div class="tpo-filter-field is-full">
+            <label for="sf-skills">Skills (comma-separated)</label>
+            <input id="sf-skills" class="tpo-control" type="text" value="Python, SQL" />
+          </div>
+          <div class="tpo-filter-field is-full">
+            <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;color:var(--navy);">
+              <input id="sf-eligible" type="checkbox" checked />
+              Eligible for Placement Drives
+            </label>
+          </div>
+          <div class="is-full" style="display:flex;justify-content:flex-end;gap:10px;">
+            <button class="tpo-btn tpo-btn--secondary" id="cancel-stu-form" type="button">Cancel</button>
+            <button class="tpo-btn tpo-btn--primary" type="submit">Save Student</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>
