@@ -91,6 +91,25 @@
     setTimeout(() => toast.remove(), 3800);
   }
 
+  function formatDate(value) {
+    if (!value) return "—";
+    const dt = String(value).includes("T") ? new Date(value) : new Date(`${value}T00:00:00`);
+    return dt.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  }
+
+  function pillClass(status) {
+    const key = String(status || "").toLowerCase().replace(/\s+/g, "-");
+    return `tpo-pill tpo-pill--${key}`;
+  }
+
+  function buildQuery(params = {}) {
+    const clean = Object.entries(params).filter(
+      ([, v]) => v !== undefined && v !== null && v !== ""
+    );
+    const qs = new URLSearchParams(clean).toString();
+    return qs ? `?${qs}` : "";
+  }
+
   window.PlaceTrackTpoApi = {
     getUser,
     getToken,
@@ -98,6 +117,8 @@
     clearSession,
     escapeHtml,
     showToast,
+    formatDate,
+    pillClass,
     login: (email, password) =>
       request("/auth/login", {
         method: "POST",
@@ -107,12 +128,33 @@
     logout: () => request("/auth/logout", { method: "POST" }).catch(() => {}),
     getDashboard: () => request("/tpo/dashboard"),
     globalSearch: (q) => request(`/tpo/search?q=${encodeURIComponent(q)}`),
+    listCompanies: (params) => request(`/tpo/companies${buildQuery(params)}`),
+    createCompany: (payload) =>
+      request("/tpo/companies", { method: "POST", body: JSON.stringify(payload) }),
+    updateCompany: (id, payload) =>
+      request(`/tpo/companies/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
+    deleteCompany: (id) => request(`/tpo/companies/${id}`, { method: "DELETE" }),
+    listOpportunities: (params) => request(`/tpo/opportunities${buildQuery(params)}`),
+    getOpportunity: (id) => request(`/tpo/opportunities/${id}`),
+    createOpportunity: (payload) =>
+      request("/tpo/opportunities", { method: "POST", body: JSON.stringify(payload) }),
+    updateOpportunity: (id, payload) =>
+      request(`/tpo/opportunities/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
+    changeOpportunityStatus: (id, status) =>
+      request(`/tpo/opportunities/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify({ status }),
+      }),
+    verifyOpportunity: (id, is_verified) =>
+      request(`/tpo/opportunities/${id}/verify`, {
+        method: "PATCH",
+        body: JSON.stringify({ is_verified }),
+      }),
+    getEligibleStudents: (id) => request(`/tpo/opportunities/${id}/eligible-students`),
+    deleteOpportunity: (id) => request(`/tpo/opportunities/${id}`, { method: "DELETE" }),
     listDrives: () => request("/tpo/drives"),
     createDrive: (payload) =>
       request("/tpo/drives", { method: "POST", body: JSON.stringify(payload) }),
-    listNotifications: (params = {}) => {
-      const qs = new URLSearchParams(params).toString();
-      return request(`/tpo/notifications${qs ? `?${qs}` : ""}`);
-    },
+    listNotifications: (params = {}) => request(`/tpo/notifications${buildQuery(params)}`),
   };
 })();
