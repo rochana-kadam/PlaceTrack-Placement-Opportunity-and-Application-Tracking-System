@@ -990,6 +990,123 @@ body {
   }
 }
 
+/* Shared Tabs, Form Grids, Chips & Empty States */
+.tpo-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 14px;
+  color: var(--blue);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tpo-back-link:hover {
+  text-decoration: underline;
+}
+
+.tpo-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 18px;
+}
+
+.tpo-tab-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tpo-tab-btn.is-active {
+  border-bottom-color: var(--blue);
+  color: var(--blue);
+}
+
+.tpo-tab-count {
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #e9eef5;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.tpo-tab-btn.is-active .tpo-tab-count {
+  background: #e6eef8;
+  color: var(--blue);
+}
+
+.tpo-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.tpo-form-grid .is-full {
+  grid-column: 1 / -1;
+}
+
+.tpo-textarea {
+  width: 100%;
+  min-height: 92px;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--navy);
+  font-family: inherit;
+  font-size: 13px;
+  resize: vertical;
+}
+
+.tpo-textarea:focus {
+  outline: none;
+  border-color: var(--blue);
+}
+
+.tpo-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tpo-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid #dde7f3;
+  border-radius: 7px;
+  background: var(--info-bg);
+  color: var(--blue);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tpo-empty-box {
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media (max-width: 640px) {
+  .tpo-form-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 1024px) {
   .tpo-app {
     grid-template-columns: 1fr;
