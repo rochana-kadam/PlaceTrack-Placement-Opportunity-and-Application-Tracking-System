@@ -68,6 +68,16 @@
     return res.json();
   }
 
+  async function requestBlob(path) {
+    const token = getToken();
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+    const res = await fetch(`${getApiBase()}${path}`, { headers });
+    if (!res.ok) {
+      throw new Error(`Download failed (${res.status})`);
+    }
+    return res.blob();
+  }
+
   function escapeHtml(text) {
     return String(text ?? "")
       .replaceAll("&", "&amp;")
@@ -155,6 +165,25 @@
     listDrives: () => request("/tpo/drives"),
     createDrive: (payload) =>
       request("/tpo/drives", { method: "POST", body: JSON.stringify(payload) }),
+    updateDrive: (id, payload) =>
+      request(`/tpo/drives/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
+    deleteDrive: (id) => request(`/tpo/drives/${id}`, { method: "DELETE" }),
+    listApplications: (params) => request(`/tpo/applications${buildQuery(params)}`),
+    getApplicationDetail: (id) => request(`/tpo/applications/${id}`),
+    updateApplicationStatus: (id, payload) =>
+      request(`/tpo/applications/${id}/status`, {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      }),
+    fetchResumeBlob: (id, download = false) =>
+      requestBlob(`/tpo/applications/${id}/resume?download=${Boolean(download)}`),
+    listStudents: (params) => request(`/tpo/students${buildQuery(params)}`),
+    getStudentDetail: (id) => request(`/tpo/students/${id}`),
+    createStudent: (payload) =>
+      request("/tpo/students", { method: "POST", body: JSON.stringify(payload) }),
+    updateStudent: (id, payload) =>
+      request(`/tpo/students/${id}`, { method: "PUT", body: JSON.stringify(payload) }),
+    getStudentApplications: (id) => request(`/tpo/students/${id}/applications`),
     listNotifications: (params = {}) => request(`/tpo/notifications${buildQuery(params)}`),
   };
 })();
