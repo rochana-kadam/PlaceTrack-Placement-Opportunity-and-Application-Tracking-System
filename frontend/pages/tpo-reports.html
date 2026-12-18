@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172d4b" />
+    <title>Placement Reports | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <link rel="stylesheet" href="../css/tpo-shared.css" />
+    <link rel="stylesheet" href="../css/pages/tpo-reports.css" />
+    <script src="../js/data/tpo-api.js" defer></script>
+    <script src="../js/pages/tpo-shell.js" defer></script>
+    <script src="../js/pages/tpo-reports.js" defer></script>
+  </head>
+  <body>
+    <div class="tpo-app" data-page="reports" data-title="Placement Reports">
+      <aside class="tpo-sidebar" id="tpo-sidebar"></aside>
+
+      <div class="tpo-main">
+        <header class="tpo-header" id="tpo-header"></header>
+
+        <main class="tpo-content">
+          <div class="tpo-page-head">
+            <div>
+              <h2>Placement Reports</h2>
+              <p>Analyze placement outcomes and export real-time CSV reports.</p>
+            </div>
+            <div class="tpo-filter-field" style="width:200px;">
+              <label for="rep-year">Academic Year</label>
+              <select id="rep-year" class="tpo-control">
+                <option value="2026–2027">2026–2027</option>
+                <option value="2025–2026">2025–2026</option>
+                <option value="All Years">All Years</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="tpo-alert-error" id="reports-error" hidden></div>
+
+          <!-- KPI Cards -->
+          <section class="tpo-kpi-grid" aria-label="Placement report KPIs">
+            <div class="tpo-kpi-card" style="cursor:default;">
+              <p class="tpo-kpi-card__value" id="rep-total-stu">—</p>
+              <p class="tpo-kpi-card__label">Total Registered Students</p>
+              <span class="tpo-kpi-card__icon tpo-icon--blue">
+                <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /></svg>
+              </span>
+            </div>
+            <div class="tpo-kpi-card" style="cursor:default;">
+              <p class="tpo-kpi-card__value" id="rep-elig-stu">—</p>
+              <p class="tpo-kpi-card__label">Eligible Students</p>
+              <span class="tpo-kpi-card__icon tpo-icon--green">
+                <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
+              </span>
+            </div>
+            <div class="tpo-kpi-card" style="cursor:default;">
+              <p class="tpo-kpi-card__value" id="rep-placed-stu">—</p>
+              <p class="tpo-kpi-card__label">Students Placed</p>
+              <span class="tpo-kpi-card__icon tpo-icon--green">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="7" /><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88" /></svg>
+              </span>
+            </div>
+            <div class="tpo-kpi-card" style="cursor:default;">
+              <p class="tpo-kpi-card__value" id="rep-rate">—%</p>
+              <p class="tpo-kpi-card__label">Placement Rate</p>
+              <span class="tpo-kpi-card__icon tpo-icon--blue">
+                <svg viewBox="0 0 24 24"><line x1="19" y1="5" x2="5" y2="19" /><circle cx="6.5" cy="6.5" r="2.5" /><circle cx="17.5" cy="17.5" r="2.5" /></svg>
+              </span>
+            </div>
+          </section>
+
+          <!-- Charts Row 1 -->
+          <div class="tpo-reports-grid">
+            <section class="tpo-card tpo-chart-card">
+              <div class="tpo-chart-head">
+                <h3>Application Status Distribution</h3>
+                <span>Click any stage to filter</span>
+              </div>
+              <div class="tpo-donut-wrap">
+                <div class="tpo-donut-svg-box">
+                  <svg viewBox="0 0 144 144" id="rep-donut-svg"></svg>
+                  <div class="tpo-donut-center">
+                    <strong id="rep-donut-val">0</strong>
+                    <small id="rep-donut-lbl">Applications</small>
+                  </div>
+                </div>
+                <div class="tpo-donut-legend" id="rep-donut-legend"></div>
+              </div>
+            </section>
+
+            <section class="tpo-card tpo-chart-card">
+              <div class="tpo-chart-head">
+                <h3>Course-wise Placement Analysis</h3>
+                <span id="rep-course-sub">Placed students by course</span>
+              </div>
+              <div class="tpo-course-bars" id="rep-course-bars"></div>
+            </section>
+          </div>
+
+          <!-- Charts Row 2 -->
+          <div class="tpo-reports-grid">
+            <section class="tpo-card tpo-chart-card">
+              <div class="tpo-chart-head">
+                <h3>Company-wise Placements</h3>
+                <span>Selected students by partner</span>
+              </div>
+              <div class="tpo-company-bars" id="rep-company-bars"></div>
+            </section>
+
+            <section class="tpo-card tpo-chart-card">
+              <div class="tpo-chart-head">
+                <h3>Monthly Placement Trends</h3>
+                <span id="rep-trend-hover">Placed students by month</span>
+              </div>
+              <div id="rep-trend-chart"></div>
+            </section>
+          </div>
+
+          <!-- Export CSV -->
+          <section class="tpo-card tpo-chart-card">
+            <div class="tpo-chart-head">
+              <h3>Export Reports</h3>
+              <span>Download live CSV reports</span>
+            </div>
+            <div class="tpo-export-grid">
+              <div class="tpo-export-item">
+                <span>Student Placement Report</span>
+                <button class="tpo-btn tpo-btn--secondary" type="button" data-export="students">Export CSV</button>
+              </div>
+              <div class="tpo-export-item">
+                <span>Company-wise Placement Report</span>
+                <button class="tpo-btn tpo-btn--secondary" type="button" data-export="companies">Export CSV</button>
+              </div>
+              <div class="tpo-export-item">
+                <span>Application Status Report</span>
+                <button class="tpo-btn tpo-btn--secondary" type="button" data-export="applications">Export CSV</button>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
