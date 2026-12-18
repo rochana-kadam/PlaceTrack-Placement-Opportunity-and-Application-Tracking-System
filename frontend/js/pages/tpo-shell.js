@@ -242,4 +242,57 @@
     if (!event.target.closest("#tpo-search-wrap") && searchResults) searchResults.hidden = true;
     if (!event.target.closest(".tpo-profile") && profileMenu) profileMenu.hidden = true;
   });
+
+  function renderPagination(container, meta, onPageChange, onPageSizeChange) {
+    if (!container) return;
+    const total = meta.total || 0;
+    const page = meta.page || 1;
+    const pageSize = meta.page_size || 5;
+    const totalPages = Math.max(1, meta.total_pages || 1);
+    const label = meta.label || "items";
+    const start = total === 0 ? 0 : (page - 1) * pageSize + 1;
+    const end = Math.min(total, page * pageSize);
+
+    const nums = [];
+    for (let p = 1; p <= totalPages; p += 1) {
+      if (p === 1 || p === totalPages || Math.abs(p - page) <= 1) nums.push(p);
+      else if (nums[nums.length - 1] !== "...") nums.push("...");
+    }
+
+    container.innerHTML = `
+      <div class="tpo-pagination__info">
+        <span>Showing <strong>${start}–${end}</strong> of <strong>${total}</strong> ${api.escapeHtml(label)}</span>
+        <label class="tpo-rows-label">
+          Rows
+          <select class="tpo-rows-select">
+            ${[5, 10, 25]
+              .map((opt) => `<option value="${opt}" ${opt === pageSize ? "selected" : ""}>${opt}</option>`)
+              .join("")}
+          </select>
+        </label>
+      </div>
+      <div class="tpo-pagination__controls">
+        <button class="tpo-page-btn" type="button" data-page="${page - 1}" ${page <= 1 ? "disabled" : ""}>Prev</button>
+        ${nums
+          .map((n) =>
+            n === "..."
+              ? '<span style="padding:0 4px;">…</span>'
+              : `<button class="tpo-page-btn ${n === page ? "is-active" : ""}" type="button" data-page="${n}">${n}</button>`
+          )
+          .join("")}
+        <button class="tpo-page-btn" type="button" data-page="${page + 1}" ${page >= totalPages ? "disabled" : ""}>Next</button>
+      </div>`;
+
+    container.querySelector(".tpo-rows-select")?.addEventListener("change", (e) => {
+      onPageSizeChange?.(Number(e.target.value));
+    });
+    container.querySelectorAll("[data-page]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = Number(btn.dataset.page);
+        if (next >= 1 && next <= totalPages && next !== page) onPageChange?.(next);
+      });
+    });
+  }
+
+  window.PlaceTrackTpoShell = { renderPagination };
 })();
