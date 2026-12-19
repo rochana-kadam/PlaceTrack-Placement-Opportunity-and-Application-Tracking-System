@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172d4b">
+    <title>Application Details | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/pages/student-dashboard.css">
+    <link rel="stylesheet" href="../css/pages/student-application-details.css">
+    <script src="../js/data/auth-storage.js" defer></script>
+    <script src="../js/data/registration-storage.js" defer></script>
+    <script src="../js/data/profile-storage.js" defer></script>
+    <script src="../js/data/dashboard-sample-data.js" defer></script>
+    <script src="../js/data/opportunities-sample-data.js" defer></script>
+    <script src="../js/data/notifications-data.js" defer></script>
+    <script src="../js/pages/student-shell.js" defer></script>
+    <script src="../js/pages/student-application-details.js" defer></script>
+  </head>
+  <body>
+    <div class="dashboard-app" data-page="application-details">
+      <aside class="dashboard-sidebar" id="student-sidebar"></aside>
+      <div class="dashboard-main">
+        <header class="dashboard-header" id="student-header"></header>
+        <main class="application-details-content">
+          <header class="application-details-intro">
+            <a href="student-applications.html" class="application-back-link">&larr; Back to My Applications</a>
+            <h2>Application Details</h2>
+            <p>Track your application progress and view status updates.</p>
+          </header>
+
+          <section class="application-overview-card" aria-label="Selected application">
+            <div class="application-company-mark" id="details-company-mark" aria-hidden="true">&mdash;</div>
+            <div class="application-overview-main">
+              <p class="application-company" id="details-company"></p>
+              <h3 id="details-job-title"></h3>
+              <div class="application-meta">
+                <span class="application-type" id="details-job-type"></span>
+                <span class="application-location" id="details-location"></span>
+              </div>
+            </div>
+            <div class="application-current-status">
+              <span>Current Status</span>
+              <strong id="details-current-status"></strong>
+            </div>
+            <div class="application-overview-footer">
+              <span>Application ID: <strong id="details-application-id"></strong></span>
+              <span>Applied on: <strong id="details-applied-date"></strong></span>
+            </div>
+          </section>
+
+          <div class="application-details-columns">
+            <section class="status-history-card" aria-labelledby="status-history-title">
+              <div class="status-history-heading">
+                <h3 id="status-history-title">Application Status History</h3>
+                <span id="status-history-count"></span>
+              </div>
+              <ol class="status-timeline" id="status-timeline" aria-live="polite"></ol>
+              <div class="status-history-empty" id="status-history-empty" role="status" hidden>
+                <strong>No status updates yet</strong>
+                <span>Status changes will appear here when they are recorded.</span>
+              </div>
+            </section>
+
+            <aside class="application-information-card" aria-labelledby="application-information-title">
+              <h3 id="application-information-title">Application Information</h3>
+              <dl>
+                <div><dt>Application ID</dt><dd id="info-application-id"></dd></div>
+                <div><dt>Job title</dt><dd id="info-job-title"></dd></div>
+                <div><dt>Company name</dt><dd id="info-company"></dd></div>
+                <div><dt>Application submission date</dt><dd id="info-applied-date"></dd></div>
+                <div><dt>Last updated date</dt><dd id="info-updated-date"></dd></div>
+                <div class="optional-info" id="info-location-row" hidden><dt>Location</dt><dd id="info-location"></dd></div>
+                <div class="optional-info" id="info-salary-row" hidden><dt>Salary / stipend</dt><dd id="info-salary"></dd></div>
+              </dl>
+            </aside>
+          </div>
+          <p class="application-details-unavailable" id="application-details-unavailable" role="status" hidden>
+            This application could not be found. Return to My Applications to choose another application.
+          </p>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
