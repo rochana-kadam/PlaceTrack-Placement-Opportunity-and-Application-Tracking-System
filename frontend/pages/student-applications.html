@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172d4b">
+    <title>My Applications | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/pages/student-dashboard.css">
+    <link rel="stylesheet" href="../css/pages/student-applications.css">
+    <script src="../js/data/auth-storage.js" defer></script>
+    <script src="../js/data/registration-storage.js" defer></script>
+    <script src="../js/data/profile-storage.js" defer></script>
+    <script src="../js/data/dashboard-sample-data.js" defer></script>
+    <script src="../js/data/opportunities-sample-data.js" defer></script>
+    <script src="../js/data/notifications-data.js" defer></script>
+    <script src="../js/pages/student-shell.js" defer></script>
+    <script src="../js/pages/student-applications.js" defer></script>
+  </head>
+  <body>
+    <div class="dashboard-app" data-page="applications">
+      <aside class="dashboard-sidebar" id="student-sidebar"></aside>
+      <div class="dashboard-main">
+        <header class="dashboard-header" id="student-header"></header>
+        <main class="applications-content">
+          <header class="applications-intro">
+            <h2>My Applications</h2>
+            <p>Track and manage all your submitted placement applications.</p>
+          </header>
+
+          <section class="application-stats" aria-label="Application statistics">
+            <article class="application-stat"><strong id="stat-total">00</strong><span>Total Applications</span><span class="application-stat__icon application-stat__icon--blue"><img src="../assets/icons/applications-submitted.svg" alt=""></span></article>
+            <article class="application-stat"><strong id="stat-review">00</strong><span>Under Review</span><span class="application-stat__icon application-stat__icon--orange"><img src="../assets/icons/applications-review.svg" alt=""></span></article>
+            <article class="application-stat"><strong id="stat-shortlisted">00</strong><span>Shortlisted</span><span class="application-stat__icon application-stat__icon--green"><img src="../assets/icons/applications-shortlisted.svg" alt=""></span></article>
+            <article class="application-stat"><strong id="stat-offers">00</strong><span>Offers Received</span><span class="application-stat__icon application-stat__icon--green"><img src="../assets/icons/applications-offer.svg" alt=""></span></article>
+          </section>
+
+          <form class="application-filters" id="application-filters" role="search">
+            <label class="application-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.5"/><path d="m13 13 4 4"/></svg><input id="application-search" type="search" placeholder="Search by company or job title..." aria-label="Search by company or job title"></label>
+            <label class="application-filter-control"><span class="visually-hidden">Application status</span><select id="application-status-filter" aria-label="Filter by application status"><option value="">Application Status</option></select></label>
+            <label class="application-filter-control application-filter-control--type"><span class="visually-hidden">Job type</span><select id="application-type-filter" aria-label="Filter by job type"><option value="">Job Type</option></select></label>
+            <label class="application-filter-control application-filter-control--sort"><span class="visually-hidden">Sort applications</span><select id="application-sort" aria-label="Sort applications"><option value="newest">Sort By: Newest First</option><option value="oldest">Sort By: Oldest First</option><option value="company">Sort By: Company Name</option></select></label>
+            <button class="application-clear" id="clear-application-filters" type="button">Clear Filters</button>
+          </form>
+
+          <section class="applications-table-card" aria-labelledby="submitted-applications-title">
+            <div class="applications-table-heading"><h3 id="submitted-applications-title">Submitted Applications</h3><span id="application-count">0 applications</span></div>
+            <div class="applications-table-scroll">
+              <table class="submitted-applications-table">
+                <thead><tr><th scope="col">Company Name</th><th scope="col">Job Title</th><th scope="col">Job Type</th><th scope="col">Applied Date</th><th scope="col">Current Status</th><th scope="col">Action</th></tr></thead>
+                <tbody id="applications-table-body"></tbody>
+              </table>
+              <div class="applications-empty" id="applications-empty" role="status" hidden><strong>No applications yet</strong><span>Applications you submit through Explore Opportunities will appear here.</span><a href="student-opportunities.html">Explore Opportunities</a></div>
+              <div class="applications-empty applications-empty--filtered" id="applications-no-matches" role="status" hidden><strong>No matching applications</strong><span>Try changing your search or filters.</span><button type="button" id="empty-clear-application-filters">Clear filters</button></div>
+            </div>
+            <footer class="applications-pagination" id="applications-pagination">
+              <p id="applications-pagination-summary">Showing 0 applications</p>
+              <nav class="application-page-controls" id="application-page-controls" aria-label="Application result pages"></nav>
+            </footer>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <dialog class="application-details-dialog" id="application-details-dialog" aria-labelledby="application-details-title">
+      <form method="dialog" class="application-dialog-close-form"><button class="application-dialog-close" aria-label="Close application details">×</button></form>
+      <p class="application-dialog-company" id="application-details-company"></p>
+      <h2 id="application-details-title"></h2>
+      <dl class="application-dialog-summary"><div><dt>Application ID</dt><dd id="application-details-id"></dd></div><div><dt>Applied Date</dt><dd id="application-details-date"></dd></div><div><dt>Job Type</dt><dd id="application-details-type"></dd></div><div><dt>Current Status</dt><dd id="application-details-status"></dd></div></dl>
+      <button type="button" class="application-dialog-done" id="application-details-done">Close</button>
+    </dialog>
+  </body>
+</html>
