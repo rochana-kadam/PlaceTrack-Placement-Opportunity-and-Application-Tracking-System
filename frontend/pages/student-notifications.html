@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172d4b">
+    <title>Notifications | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/pages/student-dashboard.css">
+    <link rel="stylesheet" href="../css/pages/student-notifications.css">
+    <script src="../js/data/auth-storage.js" defer></script>
+    <script src="../js/data/registration-storage.js" defer></script>
+    <script src="../js/data/profile-storage.js" defer></script>
+    <script src="../js/data/dashboard-sample-data.js" defer></script>
+    <script src="../js/data/opportunities-sample-data.js" defer></script>
+    <script src="../js/data/notifications-data.js" defer></script>
+    <script src="../js/pages/student-shell.js" defer></script>
+    <script src="../js/pages/student-notifications.js" defer></script>
+  </head>
+  <body>
+    <div class="dashboard-app" data-page="notifications">
+      <aside class="dashboard-sidebar" id="student-sidebar"></aside>
+      <div class="dashboard-main">
+        <header class="dashboard-header" id="student-header"></header>
+        <main class="notifications-content">
+          <header class="notifications-intro">
+            <div class="notifications-intro__heading"><h2>Notifications</h2><span id="notifications-unread-summary"></span></div>
+            <p>Stay updated on your placement activities.</p>
+            <button type="button" class="notifications-mark-all" id="notifications-mark-all">Mark all as read</button>
+          </header>
+
+          <nav class="notification-filters" aria-label="Filter notifications">
+            <button type="button" class="notification-filter is-active" data-filter="all" aria-pressed="true">All <span id="notification-count-all"></span></button>
+            <button type="button" class="notification-filter" data-filter="unread" aria-pressed="false">Unread <span id="notification-count-unread"></span></button>
+            <button type="button" class="notification-filter" data-filter="read" aria-pressed="false">Read <span id="notification-count-read"></span></button>
+          </nav>
+
+          <section class="notification-list" id="notification-list" aria-label="Your notifications" aria-live="polite"></section>
+          <div class="notifications-empty" id="notifications-empty" role="status" hidden>
+            <strong>No notifications here</strong>
+            <span>New placement updates and reminders will appear here.</span>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
