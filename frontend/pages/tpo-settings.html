@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172d4b" />
+    <title>Settings | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <link rel="stylesheet" href="../css/tpo-shared.css" />
+    <link rel="stylesheet" href="../css/pages/tpo-settings.css" />
+    <script src="../js/data/tpo-sample-data.js" defer></script>
+    <script src="../js/data/tpo-api.js" defer></script>
+    <script src="../js/pages/tpo-shell.js" defer></script>
+    <script src="../js/pages/tpo-settings.js" defer></script>
+  </head>
+  <body>
+    <div class="tpo-app" data-page="settings" data-title="Settings">
+      <aside class="tpo-sidebar" id="tpo-sidebar"></aside>
+
+      <div class="tpo-main">
+        <header class="tpo-header" id="tpo-header"></header>
+
+        <main class="tpo-content">
+          <div class="tpo-page-head">
+            <div>
+              <h2>Settings</h2>
+              <p>Manage your TPO account, password security, and workspace defaults.</p>
+            </div>
+          </div>
+
+          <div class="tpo-alert-error" id="settings-error" hidden></div>
+
+          <!-- Row 1: Profile + Security -->
+          <div class="tpo-settings-grid">
+            <section class="tpo-card tpo-set-card">
+              <div class="tpo-set-head">
+                <h3>Profile Details</h3>
+                <button class="tpo-btn tpo-btn--secondary" id="open-profile-modal" type="button">
+                  Edit Profile
+                </button>
+              </div>
+
+              <div class="tpo-profile-grid">
+                <div><small>Full Name</small><strong id="set-name">—</strong></div>
+                <div><small>Email · Read-only</small><strong id="set-email">—</strong></div>
+                <div><small>Contact Number</small><strong id="set-phone">—</strong></div>
+                <div><small>Role · Read-only</small><strong id="set-role">Training &amp; Placement Officer</strong></div>
+                <div><small>Institution</small><strong id="set-inst">—</strong></div>
+                <div class="tpo-readonly-note">Edit contact details only; admin role stays read-only.</div>
+              </div>
+            </section>
+
+            <section class="tpo-card tpo-set-card tpo-set-security">
+              <div>
+                <h3>Password &amp; Security</h3>
+                <p style="margin:10px 0 0;color:#64748b;font-size:13px;line-height:20px;">
+                  Update your password regularly to keep your institutional PlaceTrack account secure.
+                </p>
+              </div>
+              <button class="tpo-btn tpo-btn--primary" id="open-pw-modal" type="button">
+                Change Password
+              </button>
+            </section>
+          </div>
+
+          <!-- Row 2: Notification Toggles + Admin Preferences -->
+          <div class="tpo-settings-grid">
+            <section class="tpo-card tpo-set-card">
+              <h3>Notification Preferences</h3>
+              <p style="margin:4px 0 12px;color:#64748b;font-size:13px;">
+                Choose which administrative alerts you receive.
+              </p>
+              <div class="tpo-toggle-list" id="notif-pref-list"></div>
+            </section>
+
+            <section class="tpo-card tpo-set-card">
+              <h3>Administrative Preferences</h3>
+              <div class="tpo-admin-fields">
+                <div class="tpo-filter-field">
+                  <label for="pref-year">Default Academic Year</label>
+                  <select id="pref-year" class="tpo-control">
+                    <option value="2026–2027">2026–2027</option>
+                    <option value="2025–2026">2025–2026</option>
+                  </select>
+                </div>
+                <div class="tpo-filter-field">
+                  <label for="pref-view">Default Application View</label>
+                  <select id="pref-view" class="tpo-control">
+                    <option value="All Applications">All Applications</option>
+                    <option value="Shortlisted Only">Shortlisted Only</option>
+                    <option value="Pending Review">Pending Review</option>
+                  </select>
+                </div>
+                <div class="tpo-filter-field">
+                  <label for="pref-rows">Records Per Page</label>
+                  <select id="pref-rows" class="tpo-control">
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                    <option value="25">25</option>
+                    <option value="50">50</option>
+                  </select>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Row 3: Account Actions -->
+          <section class="tpo-card tpo-set-card">
+            <h3>Account Actions</h3>
+            <div class="tpo-acct-actions">
+              <div class="tpo-acct-item">
+                <div>
+                  <strong>Log Out</strong>
+                  <small>Sign out of your PlaceTrack session.</small>
+                </div>
+                <button class="tpo-btn tpo-btn--secondary" id="set-logout-btn" type="button">Log Out</button>
+              </div>
+              <div class="tpo-acct-item">
+                <div>
+                  <strong style="color:var(--danger);">Delete Account</strong>
+                  <small>Requires institutional authorization and audit logging.</small>
+                </div>
+                <button class="tpo-btn tpo-btn--danger-outline" id="open-del-acct-modal" type="button">
+                  Delete Account
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <!-- Save Bar -->
+          <div class="tpo-save-bar">
+            <span>Changes apply immediately across your TPO workspace.</span>
+            <div style="display:flex;gap:14px;">
+              <button class="tpo-btn tpo-btn--secondary" id="discard-prefs-btn" type="button">Discard</button>
+              <button class="tpo-btn tpo-btn--primary" id="save-prefs-btn" type="button">Save Changes</button>
+            </div>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Edit Profile Modal -->
+    <div class="tpo-modal-backdrop" id="edit-profile-modal" hidden>
+      <div class="tpo-modal" role="dialog" aria-modal="true">
+        <button class="tpo-modal__close" id="close-profile-modal" type="button">×</button>
+        <h3 style="margin:0 0 14px;font-family:Poppins,sans-serif;font-size:20px;">Edit Profile</h3>
+        <form id="edit-profile-form" class="tpo-crud-form">
+          <div class="field"><label for="ep-name">Full Name *</label><input id="ep-name" type="text" required /></div>
+          <div class="field"><label for="ep-phone">Contact Number</label><input id="ep-phone" type="text" /></div>
+          <div class="field"><label for="ep-inst">Institution *</label><input id="ep-inst" type="text" required /></div>
+          <div class="tpo-modal-actions">
+            <button class="tpo-btn tpo-btn--secondary" id="cancel-profile-modal" type="button">Cancel</button>
+            <button class="tpo-btn tpo-btn--primary" type="submit">Save Profile</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Change Password Modal -->
+    <div class="tpo-modal-backdrop" id="pw-modal" hidden>
+      <div class="tpo-modal" role="dialog" aria-modal="true">
+        <button class="tpo-modal__close" id="close-pw-modal" type="button">×</button>
+        <h3 style="margin:0 0 14px;font-family:Poppins,sans-serif;font-size:20px;">Change Password</h3>
+        <form id="pw-form" class="tpo-crud-form">
+          <div class="field"><label for="pw-cur">Current Password</label><input id="pw-cur" type="password" required /></div>
+          <div class="field"><label for="pw-new">New Password</label><input id="pw-new" type="password" required /></div>
+          <div class="field"><label for="pw-conf">Confirm New Password</label><input id="pw-conf" type="password" required /></div>
+          <div class="tpo-modal-actions">
+            <button class="tpo-btn tpo-btn--secondary" id="cancel-pw-modal" type="button">Cancel</button>
+            <button class="tpo-btn tpo-btn--primary" type="submit">Update Password</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Delete Account Modal -->
+    <div class="tpo-modal-backdrop" id="del-acct-modal" hidden>
+      <div class="tpo-modal" role="dialog" aria-modal="true">
+        <button class="tpo-modal__close" id="close-del-acct" type="button">×</button>
+        <h3 style="margin:0 0 8px;font-family:Poppins,sans-serif;font-size:20px;">Request Institutional Account Deletion?</h3>
+        <p style="margin:0 0 18px;color:#64748b;font-size:13px;line-height:20px;">
+          Your administrator account remains active until institutional offboarding is approved. This request is logged in the audit trail.
+        </p>
+        <div class="tpo-modal-actions">
+          <button class="tpo-btn tpo-btn--secondary" id="cancel-del-acct" type="button">Cancel</button>
+          <button class="tpo-btn tpo-btn--danger" id="confirm-del-acct" type="button">Submit Request</button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

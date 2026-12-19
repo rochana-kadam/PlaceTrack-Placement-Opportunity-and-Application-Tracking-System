@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172d4b" />
+    <title>Manage Opportunities | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <link rel="stylesheet" href="../css/tpo-shared.css" />
+    <link rel="stylesheet" href="../css/pages/tpo-opportunities.css" />
+    <script src="../js/data/tpo-sample-data.js" defer></script>
+    <script src="../js/data/tpo-api.js" defer></script>
+    <script src="../js/pages/tpo-shell.js" defer></script>
+    <script src="../js/pages/tpo-opportunities.js" defer></script>
+  </head>
+  <body>
+    <div class="tpo-app" data-page="opportunities" data-title="Manage Opportunities">
+      <aside class="tpo-sidebar" id="tpo-sidebar"></aside>
+
+      <div class="tpo-main">
+        <header class="tpo-header" id="tpo-header"></header>
+
+        <main class="tpo-content">
+          <div class="tpo-page-head">
+            <div>
+              <h2>Manage Opportunities</h2>
+              <p>Publish, verify, and track campus and off-campus job postings.</p>
+            </div>
+            <a class="tpo-btn tpo-btn--primary" href="tpo-add-opportunity.html">+ Add Opportunity</a>
+          </div>
+
+          <div class="tpo-alert-error" id="opp-error" hidden></div>
+
+          <!-- KPI Cards -->
+          <section class="tpo-kpi-grid" aria-label="Opportunity counts">
+            <button class="tpo-kpi-card" type="button" data-status-filter="All">
+              <p class="tpo-kpi-card__value" id="kpi-opp-total">—</p>
+              <p class="tpo-kpi-card__label">Total Opportunities</p>
+              <span class="tpo-kpi-card__icon tpo-icon--blue">
+                <svg viewBox="0 0 24 24">
+                  <rect x="2" y="7" width="20" height="14" rx="2" />
+                  <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+                </svg>
+              </span>
+            </button>
+
+            <button class="tpo-kpi-card" type="button" data-status-filter="Active">
+              <p class="tpo-kpi-card__value" id="kpi-opp-active">—</p>
+              <p class="tpo-kpi-card__label">Active Openings</p>
+              <span class="tpo-kpi-card__icon tpo-icon--green">
+                <svg viewBox="0 0 24 24">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+              </span>
+            </button>
+
+            <button class="tpo-kpi-card" type="button" data-status-filter="Draft">
+              <p class="tpo-kpi-card__value" id="kpi-opp-draft">—</p>
+              <p class="tpo-kpi-card__label">Draft Listings</p>
+              <span class="tpo-kpi-card__icon tpo-icon--purple">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 20h9" />
+                  <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                </svg>
+              </span>
+            </button>
+
+            <button class="tpo-kpi-card" type="button" data-status-filter="Closed">
+              <p class="tpo-kpi-card__value" id="kpi-opp-closed">—</p>
+              <p class="tpo-kpi-card__label">Closed Openings</p>
+              <span class="tpo-kpi-card__icon tpo-icon--blue">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="10" />
+                  <line x1="15" y1="9" x2="9" y2="15" />
+                  <line x1="9" y1="9" x2="15" y2="15" />
+                </svg>
+              </span>
+            </button>
+          </section>
+
+          <!-- Search & Filter Bar -->
+          <section class="tpo-card tpo-filter-card" aria-label="Filters">
+            <div class="tpo-filter-grid">
+              <div class="tpo-filter-field">
+                <label for="opp-search">Search</label>
+                <input
+                  id="opp-search"
+                  class="tpo-control"
+                  type="text"
+                  placeholder="Search by company, job title, or location..."
+                />
+              </div>
+
+              <div class="tpo-filter-field">
+                <label for="opp-status-filter">Status</label>
+                <select id="opp-status-filter" class="tpo-control">
+                  <option value="All">All Statuses</option>
+                  <option value="Active">Active</option>
+                  <option value="Draft">Draft</option>
+                  <option value="Closed">Closed</option>
+                </select>
+              </div>
+
+              <div class="tpo-filter-field">
+                <label for="opp-type-filter">Job Type</label>
+                <select id="opp-type-filter" class="tpo-control">
+                  <option value="All">All Types</option>
+                  <option value="Full-time">Full-time</option>
+                  <option value="Internship">Internship</option>
+                </select>
+              </div>
+
+              <div class="tpo-filter-field">
+                <label for="opp-sort">Sort By</label>
+                <select id="opp-sort" class="tpo-control">
+                  <option value="newest">Newest First</option>
+                  <option value="deadline">Closest Deadline</option>
+                  <option value="company">Company A–Z</option>
+                </select>
+              </div>
+            </div>
+          </section>
+
+          <!-- Opportunities Table -->
+          <section class="tpo-card">
+            <div class="tpo-card__head">
+              <h3>All Opportunities</h3>
+              <span class="tpo-opp-count" id="opp-total-label">0 opportunities</span>
+            </div>
+
+            <div class="tpo-table-wrap">
+              <table class="tpo-table">
+                <thead>
+                  <tr>
+                    <th>Role &amp; Location</th>
+                    <th>Company</th>
+                    <th>Type</th>
+                    <th>Deadline</th>
+                    <th>Verification</th>
+                    <th>Status</th>
+                    <th>Eligible / Apps</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="opp-table-body"></tbody>
+              </table>
+            </div>
+
+            <div class="tpo-pagination" id="opp-pagination"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <!-- Eligible Students Modal -->
+    <div class="tpo-modal-backdrop" id="eligible-modal" hidden>
+      <div class="tpo-modal" role="dialog" aria-modal="true" aria-labelledby="eligible-modal-title">
+        <button class="tpo-modal__close" id="close-eligible-modal" type="button">×</button>
+        <h3 id="eligible-modal-title" style="margin:0;font-family:Poppins,sans-serif;font-size:20px;">
+          Eligible Students
+        </h3>
+        <p id="eligible-modal-subtitle" style="margin:4px 0 14px;color:#64748b;font-size:13px;"></p>
+        <div class="tpo-eligible-list" id="eligible-students-list"></div>
+      </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="tpo-modal-backdrop" id="delete-opp-modal" hidden>
+      <div class="tpo-modal" role="dialog" aria-modal="true" aria-labelledby="delete-opp-title">
+        <button class="tpo-modal__close" id="close-delete-modal" type="button">×</button>
+        <h3 id="delete-opp-title" style="margin:0;font-family:Poppins,sans-serif;font-size:20px;">
+          Delete Opportunity?
+        </h3>
+        <p id="delete-opp-message" style="margin:8px 0 16px;color:#64748b;font-size:13px;line-height:20px;"></p>
+        <div class="tpo-alert-error" id="delete-conflict-box" hidden>
+          <p id="delete-conflict-text" style="margin:0 0 10px;"></p>
+          <button class="tpo-btn tpo-btn--secondary" id="close-instead-btn" type="button">
+            Close Opportunity Instead
+          </button>
+        </div>
+        <div class="tpo-opp-modal-actions">
+          <button class="tpo-btn tpo-btn--secondary" id="cancel-delete-btn" type="button">Cancel</button>
+          <button class="tpo-btn tpo-btn--danger" id="confirm-delete-btn" type="button">Delete</button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

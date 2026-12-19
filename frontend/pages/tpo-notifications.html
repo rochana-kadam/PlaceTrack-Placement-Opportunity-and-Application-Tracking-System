@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172d4b" />
+    <title>Notifications | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <link rel="stylesheet" href="../css/tpo-shared.css" />
+    <link rel="stylesheet" href="../css/pages/tpo-notifications.css" />
+    <script src="../js/data/tpo-sample-data.js" defer></script>
+    <script src="../js/data/tpo-api.js" defer></script>
+    <script src="../js/pages/tpo-shell.js" defer></script>
+    <script src="../js/pages/tpo-notifications.js" defer></script>
+  </head>
+  <body>
+    <div class="tpo-app" data-page="notifications" data-title="Notifications">
+      <aside class="tpo-sidebar" id="tpo-sidebar"></aside>
+
+      <div class="tpo-main">
+        <header class="tpo-header" id="tpo-header"></header>
+
+        <main class="tpo-content">
+          <div class="tpo-page-head">
+            <div>
+              <div class="tpo-notif-title-row">
+                <h2>Notifications</h2>
+                <span class="tpo-unread-pill" id="notif-unread-pill">0 unread</span>
+              </div>
+              <p>Stay informed about applications, campus drives, and coordinator alerts.</p>
+            </div>
+            <button class="tpo-btn tpo-btn--secondary" id="mark-all-read-btn" type="button">
+              Mark All as Read
+            </button>
+          </div>
+
+          <div class="tpo-notif-toolbar">
+            <div class="tpo-tabs" style="margin-bottom:0;border-bottom:0;">
+              <button class="tpo-tab-btn is-active" type="button" data-notif-tab="all">
+                All <span class="tpo-tab-count" id="ntab-all">0</span>
+              </button>
+              <button class="tpo-tab-btn" type="button" data-notif-tab="unread">
+                Unread <span class="tpo-tab-count" id="ntab-unread">0</span>
+              </button>
+              <button class="tpo-tab-btn" type="button" data-notif-tab="read">
+                Read <span class="tpo-tab-count" id="ntab-read">0</span>
+              </button>
+            </div>
+
+            <select id="notif-category" class="tpo-control tpo-notif-cat-select">
+              <option value="All Categories">All Categories</option>
+              <option value="New Applications">New Applications</option>
+              <option value="Application Updates">Application Updates</option>
+              <option value="Deadlines & Reminders">Deadlines &amp; Reminders</option>
+              <option value="Placement Opportunities">Placement Opportunities</option>
+              <option value="Coordinator Updates">Coordinator Updates</option>
+            </select>
+          </div>
+
+          <div class="tpo-alert-error" id="notif-error" hidden></div>
+
+          <div class="tpo-notif-feed" id="notif-feed"></div>
+
+          <div class="tpo-card tpo-notif-empty" id="notif-empty" hidden>
+            <h3>No notifications match your filters</h3>
+            <p>Try another category or clear your active tab filters.</p>
+            <button class="tpo-btn tpo-btn--primary" id="notif-clear-btn" type="button">
+              Clear Filters
+            </button>
+          </div>
+
+          <div class="tpo-card" style="margin-top:16px;">
+            <div class="tpo-pagination" id="notif-pagination"></div>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
