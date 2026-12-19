@@ -1,0 +1,138 @@
+(() => {
+  const auth = window.PlaceTrackAuth.read();
+  if (!auth.authenticated) {
+    window.location.replace("../index.html");
+    return;
+  }
+
+  const app = document.querySelector(".dashboard-app");
+  const page = app.dataset.page || "dashboard";
+  const pageTitle = page === "opportunities" ? "Opportunities" : page === "applications" ? "My Applications" : page === "application-details" ? "Application Details" : page === "notifications" ? "Notifications" : page === "settings" ? "Settings" : page === "application-confirmation" ? "Application Confirmation" : page === "application-success" ? "Application Success" : "Student Dashboard";
+  const activePage = page === "application-details" ? "applications" : page === "application-confirmation" || page === "application-success" ? "opportunities" : page;
+  const activeLink = (name) => name === activePage ? ' is-active" aria-current="page' : "";
+  const sidebar = document.querySelector("#student-sidebar");
+  const header = document.querySelector("#student-header");
+
+  sidebar.innerHTML = `
+    <a class="dashboard-brand" href="../index.html" aria-label="PlaceTrack home"><img src="../assets/icons/profile-graduation-cap.svg" alt=""><span>PlaceTrack</span></a>
+    <p class="dashboard-sidebar__caption">STUDENT WORKSPACE</p>
+    <nav class="dashboard-nav" aria-label="Student workspace">
+      <a class="dashboard-nav__link${activeLink("dashboard")}" href="student-dashboard.html"><img src="../assets/icons/dashboard.svg" alt=""><span>Dashboard</span></a>
+      <a class="dashboard-nav__link" href="student-profile-personal.html"><img src="../assets/icons/my-profile.svg" alt=""><span>My Profile</span></a>
+      <a class="dashboard-nav__link${activeLink("opportunities")}" href="student-opportunities.html"><img src="../assets/icons/opportunities.svg" alt=""><span>Opportunities</span></a>
+      <a class="dashboard-nav__link${activeLink("applications")}" href="student-applications.html"><img src="../assets/icons/applications.svg" alt=""><span>My Applications</span></a>
+      <a class="dashboard-nav__link${activeLink("notifications")}" href="student-notifications.html"><img src="../assets/icons/notifications.svg" alt=""><span>Notifications</span><span class="nav-unread" id="sidebar-unread" hidden>0</span></a>
+      <a class="dashboard-nav__link${activeLink("settings")}" href="student-settings.html" id="settings-link"><img src="../assets/icons/settings.svg" alt=""><span>Settings</span></a>
+    </nav>
+    <div class="dashboard-sidebar__bottom"><button type="button" class="dashboard-logout" id="logout-button"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v12h4M11 6l4 4-4 4m4-4H7"/></svg><span>Logout</span></button></div>`;
+
+  header.innerHTML = `
+    <h1>${pageTitle}</h1>
+    <label class="dashboard-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.5"/><path d="m13 13 4 4"/></svg><input id="opportunity-search" type="search" placeholder="Search opportunities, companies..." aria-label="Search opportunities and companies"></label>
+    <div class="dashboard-header__actions">
+      <div class="dashboard-notifications"><button class="dashboard-icon-button" id="notifications-button" type="button" aria-label="Notifications, 3 unread" aria-expanded="false" aria-controls="notifications-popover"><img src="../assets/icons/notification-bell.svg" alt=""><span class="dashboard-unread-dot" id="header-unread-dot"></span></button>
+        <section class="dashboard-popover notifications-popover" id="notifications-popover" aria-label="Notifications" hidden><div class="popover-heading"><h2>Notifications</h2><button type="button" id="mark-notifications-read">Mark all read</button></div><div id="notifications-list"></div></section>
+      </div>
+      <span class="dashboard-header__divider" aria-hidden="true"></span><img class="dashboard-avatar" id="student-avatar" src="../assets/images/rochana-student-portrait.jpeg" alt="">
+      <div class="dashboard-account"><button class="dashboard-account__button" id="account-button" type="button" aria-expanded="false" aria-controls="account-popover"><span><strong id="student-name">Rochana</strong><small>Student</small></span><img src="../assets/icons/account-chevron.svg" alt=""></button><div class="dashboard-popover account-popover" id="account-popover" hidden><a href="student-profile-personal.html">My Profile</a><button type="button" data-logout>Logout</button></div></div>
+    </div>`;
+
+  const registration = window.PlaceTrackRegistration.read();
+  const profile = window.PlaceTrackProfile.read();
+  const session = window.PlaceTrackAuth.read();
+  const details = profile.personalDetails || {};
+  const registered = registration.personalDetails || {};
+  const email = details.email || registered.collegeEmail || session.email || "";
+  const emailName = email.includes("@") ? email.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()) : "";
+  const displayName = details.fullName || registered.fullName || emailName || window.PlaceTrackDashboardSample?.student.name || "Student";
+  document.querySelector("#student-name").textContent = displayName;
+  if (profile.personalPhoto?.dataUrl) document.querySelector("#student-avatar").src = profile.personalPhoto.dataUrl;
+
+  const getNotifications = () => {
+    const latestProfile = window.PlaceTrackProfile.read();
+    return window.PlaceTrackNotifications?.getAll(latestProfile.opportunityActivity?.applicationRecords || []) || [];
+  };
+  const notificationsButton = document.querySelector("#notifications-button");
+  const notificationsPopover = document.querySelector("#notifications-popover");
+  const accountButton = document.querySelector("#account-button");
+  const accountPopover = document.querySelector("#account-popover");
+  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[character]);
+  const updateUnread = () => {
+    const items = getNotifications();
+    const unread = items.filter((item) => !item.isRead).length;
+    const sidebarUnread = document.querySelector("#sidebar-unread");
+    sidebarUnread.textContent = String(unread);
+    sidebarUnread.hidden = unread === 0;
+    document.querySelector("#header-unread-dot").classList.toggle("is-hidden", unread === 0);
+    notificationsButton.setAttribute("aria-label", `Notifications, ${unread} unread`);
+    const preview = items.slice(0, 3);
+    document.querySelector("#notifications-list").innerHTML = preview.map((item) => {
+      const destination = item.applicationId ? `student-application-details.html?applicationId=${encodeURIComponent(item.applicationId)}` : item.relatedOpportunityId ? `student-opportunities.html?opportunityId=${encodeURIComponent(item.relatedOpportunityId)}` : "student-notifications.html";
+      return `<a class="notification-item${item.isRead ? "" : " notification-item--unread"}" href="${destination}" data-notification-preview="${escapeHtml(item.id || "")}"><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.description || item.detail || "")}</p></a>`;
+    }).join("") + '<a class="notification-preview-all" href="student-notifications.html">View all notifications</a>';
+    document.querySelector("#mark-notifications-read").disabled = unread === 0;
+  };
+  updateUnread();
+
+  const toggle = (popover, button) => {
+    const willOpen = popover.hidden;
+    notificationsPopover.hidden = true;
+    accountPopover.hidden = true;
+    notificationsButton.setAttribute("aria-expanded", "false");
+    accountButton.setAttribute("aria-expanded", "false");
+    popover.hidden = !willOpen;
+    button.setAttribute("aria-expanded", String(willOpen));
+  };
+  notificationsButton.addEventListener("click", () => toggle(notificationsPopover, notificationsButton));
+  accountButton.addEventListener("click", () => toggle(accountPopover, accountButton));
+  document.querySelector("#mark-notifications-read").addEventListener("click", () => {
+    const items = getNotifications();
+    if (window.PlaceTrackNotifications) window.PlaceTrackNotifications.markAllRead(items);
+    updateUnread();
+    window.dispatchEvent(new CustomEvent("placetrack:notice", { detail:"All notifications marked as read." }));
+  });
+  document.querySelector("#notifications-list").addEventListener("click", (event) => {
+    const preview = event.target.closest("[data-notification-preview]");
+    if (preview && preview.dataset.notificationPreview) window.PlaceTrackNotifications?.markRead(preview.dataset.notificationPreview);
+  });
+  window.addEventListener("placetrack:notifications-changed", updateUnread);
+  document.querySelectorAll("#logout-button, [data-logout]").forEach((button) => button.addEventListener("click", () => {
+    window.PlaceTrackAuth.signOut();
+    window.location.href = "../index.html";
+  }));
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest(".dashboard-notifications")) { notificationsPopover.hidden = true; notificationsButton.setAttribute("aria-expanded", "false"); }
+    if (!event.target.closest(".dashboard-account")) { accountPopover.hidden = true; accountButton.setAttribute("aria-expanded", "false"); }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      notificationsPopover.hidden = true;
+      accountPopover.hidden = true;
+      notificationsButton.setAttribute("aria-expanded", "false");
+      accountButton.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  if (!document.querySelector("#dashboard-toast")) {
+    const notice = document.createElement("p");
+    notice.className = "dashboard-toast";
+    notice.id = "dashboard-toast";
+    notice.setAttribute("role", "status");
+    notice.setAttribute("aria-live", "polite");
+    notice.hidden = true;
+    document.body.append(notice);
+  }
+  let noticeTimer;
+  window.addEventListener("placetrack:notice", (event) => {
+    const notice = document.querySelector("#dashboard-toast");
+    notice.textContent = event.detail;
+    notice.hidden = false;
+    window.clearTimeout(noticeTimer);
+    noticeTimer = window.setTimeout(() => { notice.hidden = true; }, 3200);
+  });
+  const applicationNotice = sessionStorage.getItem("placetrack.application.notice");
+  if (applicationNotice) {
+    sessionStorage.removeItem("placetrack.application.notice");
+    window.dispatchEvent(new CustomEvent("placetrack:notice", { detail:applicationNotice }));
+  }
+})();

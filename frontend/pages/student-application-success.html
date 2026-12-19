@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172d4b">
+    <title>Application Success | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/pages/student-dashboard.css">
+    <link rel="stylesheet" href="../css/pages/student-application-success.css">
+    <script src="../js/data/auth-storage.js" defer></script>
+    <script src="../js/data/registration-storage.js" defer></script>
+    <script src="../js/data/profile-storage.js" defer></script>
+    <script src="../js/data/dashboard-sample-data.js" defer></script>
+    <script src="../js/data/notifications-data.js" defer></script>
+    <script src="../js/pages/student-shell.js" defer></script>
+    <script src="../js/pages/student-application-success.js" defer></script>
+  </head>
+  <body>
+    <div class="dashboard-app" data-page="application-success">
+      <aside class="dashboard-sidebar" id="student-sidebar"></aside>
+      <div class="dashboard-main">
+        <header class="dashboard-header" id="student-header"></header>
+        <main class="application-success-content">
+          <section class="application-success" id="application-success" aria-labelledby="success-heading" hidden>
+            <div class="success-check" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m8 16.5 5.1 5.1L24.5 10"/></svg></div>
+            <h2 id="success-heading">Application Submitted Successfully!</h2>
+            <p class="success-description">Congratulations! Your application has been successfully submitted. You can now track its progress from My Applications.</p>
+            <span class="success-status-badge" id="success-status-badge">Applied</span>
+
+            <section class="application-summary-card" aria-labelledby="application-summary-heading">
+              <h3 id="application-summary-heading">Application Summary</h3>
+              <dl class="application-summary-grid">
+                <div><dt>Company name</dt><dd id="summary-company"></dd></div>
+                <div><dt>Job title</dt><dd id="summary-title"></dd></div>
+                <div><dt>Application ID</dt><dd id="summary-id"></dd></div>
+                <div><dt>Submission date</dt><dd id="summary-date"></dd></div>
+                <div class="application-summary-status"><dt>Application status</dt><dd><span class="success-status-badge success-status-badge--summary" id="summary-status">Applied</span></dd></div>
+              </dl>
+            </section>
+
+            <nav class="success-actions" aria-label="After application">
+              <a class="success-action success-action--secondary" href="student-opportunities.html">Explore More Opportunities</a>
+              <a class="success-action success-action--primary" href="student-applications.html">View My Applications</a>
+            </nav>
+            <p class="success-note">You will receive notifications when there are updates to your application status.</p>
+          </section>
+
+          <section class="application-unavailable" id="application-unavailable" aria-labelledby="unavailable-heading" hidden>
+            <h2 id="unavailable-heading">Application details unavailable</h2>
+            <p>This success page needs a submitted application. Explore open opportunities to start an application.</p>
+            <a class="success-action success-action--primary" href="student-opportunities.html">Explore Opportunities</a>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
