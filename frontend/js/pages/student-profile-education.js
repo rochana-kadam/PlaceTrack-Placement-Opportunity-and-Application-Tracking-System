@@ -132,26 +132,6 @@ document.querySelector(".draft-button").addEventListener("click", () => {
 
 educationForm.addEventListener("submit", (event) => {
   event.preventDefault();
-  educationStatus.classList.remove("is-visible");
-
-  let firstInvalid = null;
-
-  educationFields.forEach((field) => {
-    const message = validateField(field);
-    if (message) {
-      setFieldError(field, message);
-      firstInvalid ||= field.input;
-    } else {
-      clearFieldError(field);
-    }
-  });
-
-  if (firstInvalid) {
-    firstInvalid.focus();
-    showStatus("Check the highlighted fields before continuing.", true);
-    return;
-  }
-
   saveEducation(true);
   window.location.href = "student-profile-skills.html";
 });

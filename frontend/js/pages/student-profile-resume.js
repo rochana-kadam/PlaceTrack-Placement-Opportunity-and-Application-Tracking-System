@@ -4,6 +4,7 @@ const dropzone = document.querySelector("#resume-dropzone");
 const fileRow = document.querySelector("#resume-file-row");
 const errorMessage = document.querySelector("#resume-error");
 const statusMessage = document.querySelector(".resume-status");
+let successMessageTimeout;
 const successMessage = document.querySelector("#resume-success");
 const profile = window.PlaceTrackProfile;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;
@@ -176,8 +177,12 @@ resumeForm.addEventListener("submit", (event) => {
   renderProgress();
   renderFile();
   statusMessage.textContent = "Profile saved successfully.";
-  statusMessage.classList.add("is-visible");
+  statusMessage.classList.add("is-visible", "is-toast");
   statusMessage.classList.remove("is-error");
+  window.clearTimeout(successMessageTimeout);
+  successMessageTimeout = window.setTimeout(() => {
+    statusMessage.classList.remove("is-visible", "is-toast");
+  }, 3000);
 });
 
 const notificationButton = document.querySelector(".notification-button");
