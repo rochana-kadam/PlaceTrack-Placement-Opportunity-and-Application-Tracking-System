@@ -1,0 +1,253 @@
+from datetime import date, datetime, timezone
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from app.core.security import hash_password
+from app.models.application import Application, ApplicationStatusHistory
+from app.models.company import Company
+from app.models.drive import CampusDrive
+from app.models.job import JobOpportunity
+from app.models.notification import Notification
+from app.models.student_profile import StudentProfile
+from app.models.user import User
+
+
+def seed_initial_data(db: Session) -> None:
+    """Populate realistic PlaceTrack demo data idempotently when the database is empty."""
+    existing_users = db.scalar(select(func.count(User.id))) or 0
+    if existing_users > 0:
+        return
+
+    tpo_pw = hash_password("Admin@123")
+    tpo_alex = User(
+        name="Alex Johnson",
+        email="alex.johnson@example.com",
+        password_hash=tpo_pw,
+        role="tpo",
+        contact_number="+91 98765 43210",
+        institution="PlaceTrack College",
+    )
+    tpo_abhilasha = User(
+        name="Abhilasha Dhokade",
+        email="abhilasha@placetrack.edu",
+        password_hash=tpo_pw,
+        role="tpo",
+        contact_number="+91 98765 43211",
+        institution="IMCC Pune",
+    )
+    db.add_all([tpo_alex, tpo_abhilasha])
+    db.flush()
+
+    student_specs = [
+        ("Rahul Sharma", "rahul.sharma@example.com", "STU2026001", "MCA", 85.0, 78.0, 82.0, 0, ["Python", "Java", "SQL", "HTML", "CSS", "JavaScript"], "Not Placed", None, None, True),
+        ("Priya Patil", "priya.patil@example.com", "STU2026002", "MCA", 90.0, 86.0, 88.0, 0, ["Python", "SQL", "Power BI"], "Placed", "ABC Technologies", "Nov", True),
+        ("Arjun Mehta", "arjun.mehta@example.com", "STU2026003", "BCA", 79.0, 74.0, 76.0, 0, ["React", "JavaScript", "Tailwind CSS"], "—", None, None, True),
+        ("Neha Joshi", "neha.joshi@example.com", "STU2026004", "MCA", 88.0, 82.0, 84.0, 0, ["Java", "Spring Boot", "MySQL"], "Placed", "Infosys", "Dec", True),
+        ("Sneha Kulkarni", "sneha.kulkarni@example.com", "STU2026005", "BBA(CA)", 81.0, 77.0, 79.0, 0, ["Python", "Django", "PostgreSQL"], "Not Placed", None, None, True),
+        ("Rohan Deshmukh", "rohan.deshmukh@example.com", "STU2026006", "MCA", 83.0, 80.0, 81.0, 0, ["Python", "FastAPI", "React"], "Placed", "TechNova Solutions", "Oct", True),
+        ("Ananya Nair", "ananya.nair@example.com", "STU2026007", "BCA", 86.0, 84.0, 85.0, 0, ["JavaScript", "Node.js", "MongoDB"], "Placed", "CloudWorks", "Sep", True),
+        ("Karan Verma", "karan.verma@example.com", "STU2026008", "BBA(CA)", 72.0, 68.0, 71.0, 1, ["HTML", "CSS", "SQL"], "Placed", "NextGen Labs", "Aug", False),
+        ("Meera Iyer", "meera.iyer@example.com", "STU2026009", "MCA", 91.0, 89.0, 87.0, 0, ["Python", "Data Science", "SQL"], "Placed", "TechNova Solutions", "Nov", True),
+        ("Vikram Rao", "vikram.rao@example.com", "STU2026010", "BCA", 77.0, 75.0, 78.0, 0, ["Java", "SQL", "REST APIs"], "Not Placed", None, None, True),
+    ]
+
+    student_profiles: list[StudentProfile] = []
+    student_pw = hash_password("Student@123")
+    for idx, spec in enumerate(student_specs, start=1):
+        name, email, code, course, p10, p12, pgrad, backlogs, skills, pstatus, pcomp, pmonth, eligible = spec
+        u = User(
+            name=name,
+            email=email,
+            password_hash=student_pw,
+            role="student",
+            contact_number=f"+91 98765 432{10 + idx:02d}",
+            institution="PlaceTrack College",
+        )
+        db.add(u)
+        db.flush()
+        prof = StudentProfile(
+            user_id=u.id,
+            student_code=code,
+            course=course,
+            academic_year="2026–2027",
+            current_semester="Semester 1",
+            tenth_school="ABC School",
+            tenth_pct=p10,
+            twelfth_college="XYZ Junior College",
+            twelfth_pct=p12,
+            grad_college="ABC College",
+            grad_pct=pgrad,
+            backlogs=backlogs,
+            skills=skills,
+            resume_filename=f"{name.replace(' ', '_')}_Resume.pdf",
+            is_eligible=eligible,
+            placement_status=pstatus,
+            placed_company=pcomp,
+            placed_month=pmonth,
+        )
+        db.add(prof)
+        student_profiles.append(prof)
+    db.flush()
+
+    companies = {}
+    for cname in ["TechNova Solutions", "CloudWorks", "ABC Technologies", "Infosys", "NextGen Labs", "FinEdge Systems"]:
+        c = Company(name=cname, industry="Information Technology")
+        db.add(c)
+        companies[cname] = c
+    db.flush()
+
+    jobs_spec = [
+        ("TechNova Solutions", "Junior Software Developer", "Full-time", "Pune", "6 LPA", date(2026, 11, 28), "Active", 60.0, 60.0, 65.0, ["BCA", "MCA"], ["Python", "SQL"]),
+        ("CloudWorks", "Web Development Intern", "Internship", "Remote", "₹15,000/month", date(2026, 11, 30), "Active", 60.0, 60.0, 60.0, ["BCA", "MCA", "BBA(CA)"], ["React", "JavaScript"]),
+        ("ABC Technologies", "Data Analyst", "Full-time", "Mumbai", "5.5 LPA", date(2026, 11, 15), "Closed", 65.0, 65.0, 70.0, ["MCA", "BCA"], ["Python", "SQL"]),
+        ("Infosys", "System Engineer", "Full-time", "Pune", "4.8 LPA", date(2026, 12, 5), "Draft", 60.0, 60.0, 65.0, ["MCA", "BCA"], ["Java", "SQL"]),
+        ("NextGen Labs", "Python Developer Intern", "Internship", "Remote", "₹18,000/month", date(2026, 12, 10), "Active", 60.0, 60.0, 60.0, ["MCA", "BBA(CA)"], ["Python", "FastAPI"]),
+        ("FinEdge Systems", "QA Automation Engineer", "Full-time", "Pune", "5 LPA", date(2026, 12, 18), "Active", 60.0, 60.0, 65.0, ["MCA", "BCA"], ["Python", "Selenium"]),
+    ]
+    jobs: list[JobOpportunity] = []
+    for cname, title, jtype, loc, sal, dl, st, m10, m12, mg, courses, skills in jobs_spec:
+        j = JobOpportunity(
+            company_id=companies[cname].id,
+            company_name=cname,
+            title=title,
+            description=f"Build and maintain scalable software solutions as a {title} at {cname}.",
+            job_type=jtype,
+            location=loc,
+            salary_package=sal,
+            deadline=dl,
+            external_link="https://example.com/careers",
+            instructions="Upload an updated resume and review the eligibility criteria before applying.",
+            status=st,
+            min_10th_pct=m10,
+            min_12th_pct=m12,
+            min_grad_pct=mg,
+            eligible_courses=courses,
+            required_skills=skills,
+            additional_requirements="No active backlogs.",
+            is_verified=True,
+            created_by=tpo_alex.id,
+        )
+        db.add(j)
+        jobs.append(j)
+    db.flush()
+
+    app_specs = [
+        ("APP-2026-0142", student_profiles[0], jobs[0], "Shortlisted", datetime(2026, 11, 18, 10, 0, tzinfo=timezone.utc), [
+            ("Applied", "Application successfully submitted.", datetime(2026, 11, 18, 10, 0, tzinfo=timezone.utc)),
+            ("Under Review", "Application is being reviewed.", datetime(2026, 11, 19, 11, 30, tzinfo=timezone.utc)),
+            ("Shortlisted", "Student shortlisted for the next round.", datetime(2026, 11, 20, 14, 0, tzinfo=timezone.utc)),
+        ]),
+        ("APP-2026-0143", student_profiles[1], jobs[2], "Shortlisted", datetime(2026, 11, 21, 9, 30, tzinfo=timezone.utc), [
+            ("Applied", "Application successfully submitted.", datetime(2026, 11, 21, 9, 30, tzinfo=timezone.utc)),
+            ("Shortlisted", "Shortlisted for technical interview.", datetime(2026, 11, 22, 15, 45, tzinfo=timezone.utc)),
+        ]),
+        ("APP-2026-0144", student_profiles[2], jobs[1], "Interview", datetime(2026, 11, 20, 14, 0, tzinfo=timezone.utc), [
+            ("Applied", "Application successfully submitted.", datetime(2026, 11, 20, 14, 0, tzinfo=timezone.utc)),
+            ("Interview", "Scheduled for virtual technical interview.", datetime(2026, 11, 21, 16, 0, tzinfo=timezone.utc)),
+        ]),
+        ("APP-2026-0145", student_profiles[3], jobs[3], "Selected", datetime(2026, 11, 19, 11, 0, tzinfo=timezone.utc), [
+            ("Applied", "Application successfully submitted.", datetime(2026, 11, 19, 11, 0, tzinfo=timezone.utc)),
+            ("Selected", "Final offer extended by Infosys.", datetime(2026, 11, 22, 17, 0, tzinfo=timezone.utc)),
+        ]),
+        ("APP-2026-0146", student_profiles[4], jobs[4], "Under Review", datetime(2026, 11, 18, 16, 15, tzinfo=timezone.utc), [
+            ("Applied", "Application successfully submitted.", datetime(2026, 11, 18, 16, 15, tzinfo=timezone.utc)),
+            ("Under Review", "Profile forwarded to screening panel.", datetime(2026, 11, 19, 10, 0, tzinfo=timezone.utc)),
+        ]),
+        ("APP-2026-0147", student_profiles[5], jobs[0], "Selected", datetime(2026, 10, 14, 10, 0, tzinfo=timezone.utc), [
+            ("Applied", "Application submitted.", datetime(2026, 10, 14, 10, 0, tzinfo=timezone.utc)),
+            ("Selected", "Selected by TechNova Solutions.", datetime(2026, 10, 22, 12, 0, tzinfo=timezone.utc)),
+        ]),
+        ("APP-2026-0148", student_profiles[6], jobs[1], "Selected", datetime(2026, 9, 12, 10, 0, tzinfo=timezone.utc), [
+            ("Applied", "Application submitted.", datetime(2026, 9, 12, 10, 0, tzinfo=timezone.utc)),
+            ("Selected", "Selected by CloudWorks.", datetime(2026, 9, 20, 12, 0, tzinfo=timezone.utc)),
+        ]),
+        ("APP-2026-0149", student_profiles[7], jobs[4], "Rejected", datetime(2026, 11, 15, 10, 0, tzinfo=timezone.utc), [
+            ("Applied", "Application submitted.", datetime(2026, 11, 15, 10, 0, tzinfo=timezone.utc)),
+            ("Rejected", "Did not meet active backlog criteria.", datetime(2026, 11, 17, 12, 0, tzinfo=timezone.utc)),
+        ]),
+        ("APP-2026-0150", student_profiles[8], jobs[0], "Applied", datetime(2026, 11, 22, 10, 30, tzinfo=timezone.utc), [
+            ("Applied", "Application successfully submitted.", datetime(2026, 11, 22, 10, 30, tzinfo=timezone.utc)),
+        ]),
+        ("APP-2026-0151", student_profiles[9], jobs[5], "Assessment", datetime(2026, 11, 17, 13, 0, tzinfo=timezone.utc), [
+            ("Applied", "Application submitted.", datetime(2026, 11, 17, 13, 0, tzinfo=timezone.utc)),
+            ("Assessment", "Online coding assessment link sent.", datetime(2026, 11, 18, 15, 0, tzinfo=timezone.utc)),
+        ]),
+    ]
+
+    for code, stud, job, st, applied_dt, hist_list in app_specs:
+        app = Application(
+            application_code=code,
+            student_id=stud.id,
+            job_id=job.id,
+            status=st,
+            applied_at=applied_dt,
+        )
+        db.add(app)
+        db.flush()
+        for h_status, h_remark, h_dt in hist_list:
+            db.add(
+                ApplicationStatusHistory(
+                    application_id=app.id,
+                    status=h_status,
+                    remarks=h_remark,
+                    changed_by=tpo_alex.id,
+                    created_at=h_dt,
+                )
+            )
+
+    drives = [
+        CampusDrive(
+            company_id=companies["TechNova Solutions"].id,
+            title="TechNova interview round",
+            drive_date=date(2026, 11, 24),
+            time_label="10:00 AM",
+            location="Placement cell",
+            activity_type="Interview",
+            created_by=tpo_alex.id,
+        ),
+        CampusDrive(
+            company_id=companies["ABC Technologies"].id,
+            title="ABC Technologies assessment",
+            drive_date=date(2026, 11, 25),
+            time_label="11:00 AM",
+            location="Computer lab",
+            activity_type="Assessment",
+            created_by=tpo_alex.id,
+        ),
+        CampusDrive(
+            company_id=None,
+            title="Placement readiness workshop",
+            drive_date=date(2026, 11, 26),
+            time_label="2:00 PM",
+            location="Seminar hall",
+            activity_type="Workshop",
+            created_by=tpo_alex.id,
+        ),
+    ]
+    db.add_all(drives)
+
+    notifications_spec = [
+        ("New Student Application Received", "Rahul Sharma has applied for Junior Software Developer at TechNova Solutions.", "New Applications", "View Application", "/tpo/applications/1", False, datetime(2026, 11, 23, 10, 30, tzinfo=timezone.utc)),
+        ("Application Status Updated", "Priya Patil's application for Data Analyst at ABC Technologies has been updated to Shortlisted.", "Application Updates", "View Application", "/tpo/applications/2", False, datetime(2026, 11, 22, 15, 45, tzinfo=timezone.utc)),
+        ("Application Deadline Approaching", "The application deadline for Web Development Intern at CloudWorks is approaching.", "Deadlines & Reminders", "View Opportunity", "/tpo/opportunities", True, datetime(2026, 11, 21, 9, 0, tzinfo=timezone.utc)),
+        ("Opportunity Successfully Published", "Junior Software Developer at TechNova Solutions is now visible to eligible students.", "Placement Opportunities", "View Opportunity", "/tpo/opportunities", True, datetime(2026, 11, 20, 11, 20, tzinfo=timezone.utc)),
+        ("Student Account Restriction Updated", "A Placement Coordinator has submitted an update regarding a student's account.", "Coordinator Updates", "Review Update", "/tpo/students", True, datetime(2026, 11, 19, 14, 15, tzinfo=timezone.utc)),
+        ("New Applications Received", "Five new student applications have been submitted today.", "New Applications", None, None, True, datetime(2026, 11, 18, 16, 30, tzinfo=timezone.utc)),
+    ]
+    for officer in (tpo_alex, tpo_abhilasha):
+        for title, msg, cat, act_label, act_target, is_read, dt in notifications_spec:
+            db.add(
+                Notification(
+                    user_id=officer.id,
+                    title=title,
+                    message=msg,
+                    category=cat,
+                    action_label=act_label,
+                    action_target=act_target,
+                    is_read=is_read,
+                    created_at=dt,
+                )
+            )
+
+    db.commit()
