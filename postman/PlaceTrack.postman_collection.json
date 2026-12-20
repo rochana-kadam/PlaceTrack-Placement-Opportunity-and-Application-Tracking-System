@@ -46,6 +46,59 @@
         "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
         "url": "{{baseUrl}}/auth/me"
       }
+    },
+    {
+      "name": "TPO - List Companies",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/tpo/companies"
+      }
+    },
+    {
+      "name": "TPO - Create Opportunity",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/tpo/opportunities",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"company_name\": \"TechNova Solutions\",\n  \"title\": \"Graduate Engineer Trainee\",\n  \"job_type\": \"Full-time\",\n  \"location\": \"Pune\",\n  \"salary_package\": \"6 LPA\",\n  \"deadline\": \"2026-12-30\",\n  \"external_link\": \"https://example.com/careers\",\n  \"status\": \"Active\",\n  \"min_10th_pct\": 60,\n  \"min_12th_pct\": 60,\n  \"min_grad_pct\": 65,\n  \"eligible_courses\": [\"MCA\", \"BCA\"],\n  \"required_skills\": [\"Python\", \"SQL\"]\n}"
+        }
+      }
+    },
+    {
+      "name": "TPO - Verify Opportunity",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/tpo/opportunities/1/verify",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"is_verified\": true\n}"
+        }
+      }
+    },
+    {
+      "name": "TPO - Schedule Campus Drive",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/tpo/drives",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"company_name\": \"TechNova Solutions\",\n  \"title\": \"TechNova Technical Round\",\n  \"drive_date\": \"2026-12-28\",\n  \"time_label\": \"10:30 AM\",\n  \"location\": \"Placement Cell\",\n  \"activity_type\": \"Interview\"\n}"
+        }
+      }
     }
   ]
 }
