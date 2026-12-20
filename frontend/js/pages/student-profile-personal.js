@@ -16,6 +16,7 @@ const controls = [
   { input: document.querySelector("#profile-city"), error: document.querySelector("#profile-city-error") },
   { input: document.querySelector("#profile-linkedin"), error: document.querySelector("#profile-linkedin-error"), domain: "linkedin.com" },
   { input: document.querySelector("#profile-github"), error: document.querySelector("#profile-github-error"), domain: "github.com" },
+  { input: document.querySelector("#profile-portfolio"), error: document.querySelector("#profile-portfolio-error"), isWebsite: true },
 ];
 
 function readProfileDetails() {
@@ -107,8 +108,8 @@ function validateProfile() {
     else if (input.name === "phone" && (!input.validity.valid || digitCount < 7 || digitCount > 15)) {
       message = "Enter a valid contact number.";
     } else if (input.name === "city" && !value) message = "Enter your city.";
-    else if (domain && value && !isValidProfileUrl(value, domain)) {
-      message = `Enter a valid ${domain} profile URL.`;
+    else if ((domain || control.isWebsite) && value && !isValidProfileUrl(value, domain)) {
+      message = domain ? `Enter a valid ${domain} profile URL.` : "Enter a valid website URL.";
     }
 
     if (message) {
@@ -128,7 +129,10 @@ function isValidProfileUrl(value, expectedDomain) {
     const candidate = /^https?:\/\//i.test(value) ? value : `https://${value}`;
     const url = new URL(candidate);
     const host = url.hostname.toLowerCase();
-    return (host === expectedDomain || host === `www.${expectedDomain}`) && url.pathname.length > 1;
+    if (expectedDomain) {
+      return (host === expectedDomain || host === `www.${expectedDomain}`) && url.pathname.length > 1;
+    }
+    return Boolean(url.hostname);
   } catch {
     return false;
   }
