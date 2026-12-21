@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "PlaceTrack Backend API",
+    "name": "PlaceTrack TPO API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -8,13 +8,6 @@
     { "key": "token", "value": "" }
   ],
   "item": [
-    {
-      "name": "Health Check",
-      "request": {
-        "method": "GET",
-        "url": "http://127.0.0.1:8000/health"
-      }
-    },
     {
       "name": "Auth - Login (TPO)",
       "request": {
@@ -40,19 +33,34 @@
       }
     },
     {
-      "name": "Auth - Current User (Me)",
+      "name": "TPO - Dashboard",
       "request": {
         "method": "GET",
         "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-        "url": "{{baseUrl}}/auth/me"
+        "url": "{{baseUrl}}/tpo/dashboard"
       }
     },
     {
-      "name": "TPO - List Companies",
+      "name": "TPO - Global Search",
       "request": {
         "method": "GET",
         "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-        "url": "{{baseUrl}}/tpo/companies"
+        "url": "{{baseUrl}}/tpo/search?q=TCS&limit=10"
+      }
+    },
+    {
+      "name": "TPO - List & Create Companies",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/tpo/companies",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"CloudScale Systems\",\n  \"industry\": \"Cloud Infrastructure\",\n  \"website\": \"https://cloudscale.example.com\"\n}"
+        }
       }
     },
     {
@@ -86,26 +94,18 @@
       }
     },
     {
-      "name": "TPO - Schedule Campus Drive",
+      "name": "TPO - Update Student Profile",
       "request": {
-        "method": "POST",
+        "method": "PUT",
         "header": [
           { "key": "Authorization", "value": "Bearer {{token}}" },
           { "key": "Content-Type", "value": "application/json" }
         ],
-        "url": "{{baseUrl}}/tpo/drives",
+        "url": "{{baseUrl}}/tpo/students/1",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"company_name\": \"TechNova Solutions\",\n  \"title\": \"TechNova Technical Round\",\n  \"drive_date\": \"2026-12-28\",\n  \"time_label\": \"10:30 AM\",\n  \"location\": \"Placement Cell\",\n  \"activity_type\": \"Interview\"\n}"
+          "raw": "{\n  \"is_eligible\": true,\n  \"grad_pct\": 84.5,\n  \"backlogs\": 0\n}"
         }
-      }
-    },
-    {
-      "name": "TPO - Dashboard Overview",
-      "request": {
-        "method": "GET",
-        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-        "url": "{{baseUrl}}/tpo/dashboard"
       }
     },
     {
@@ -119,31 +119,16 @@
         "url": "{{baseUrl}}/tpo/applications/1/status",
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"status\": \"Interview\",\n  \"remarks\": \"Shortlisted for technical panel\"\n}"
+          "raw": "{\n  \"status\": \"Interview\",\n  \"remarks\": \"Shortlisted for technical panel round\"\n}"
         }
       }
     },
     {
-      "name": "TPO - Update Student Profile",
-      "request": {
-        "method": "PUT",
-        "header": [
-          { "key": "Authorization", "value": "Bearer {{token}}" },
-          { "key": "Content-Type", "value": "application/json" }
-        ],
-        "url": "{{baseUrl}}/tpo/students/1",
-        "body": {
-          "mode": "raw",
-          "raw": "{\n  \"is_eligible\": true,\n  \"grad_pct\": 85.0\n}"
-        }
-      }
-    },
-    {
-      "name": "TPO - Placement Reports",
+      "name": "TPO - Audit Logs",
       "request": {
         "method": "GET",
         "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
-        "url": "{{baseUrl}}/tpo/reports?academic_year=2026%E2%80%932027"
+        "url": "{{baseUrl}}/tpo/audit-logs?page=1&page_size=20"
       }
     }
   ]
