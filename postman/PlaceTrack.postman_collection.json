@@ -99,6 +99,52 @@
           "raw": "{\n  \"company_name\": \"TechNova Solutions\",\n  \"title\": \"TechNova Technical Round\",\n  \"drive_date\": \"2026-12-28\",\n  \"time_label\": \"10:30 AM\",\n  \"location\": \"Placement Cell\",\n  \"activity_type\": \"Interview\"\n}"
         }
       }
+    },
+    {
+      "name": "TPO - Dashboard Overview",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/tpo/dashboard"
+      }
+    },
+    {
+      "name": "TPO - Update Application Status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/tpo/applications/1/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Interview\",\n  \"remarks\": \"Shortlisted for technical panel\"\n}"
+        }
+      }
+    },
+    {
+      "name": "TPO - Update Student Profile",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/tpo/students/1",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"is_eligible\": true,\n  \"grad_pct\": 85.0\n}"
+        }
+      }
+    },
+    {
+      "name": "TPO - Placement Reports",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/tpo/reports?academic_year=2026%E2%80%932027"
+      }
     }
   ]
 }
