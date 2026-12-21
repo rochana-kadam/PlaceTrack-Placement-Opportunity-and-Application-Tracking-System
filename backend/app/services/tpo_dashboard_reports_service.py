@@ -1,0 +1,250 @@
+import csv
+import io
+from collections import Counter
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, joinedload
+
+from app.models.application import Application
+from app.models.drive import CampusDrive
+from app.models.job import JobOpportunity
+from app.models.notification import Notification
+from app.models.student_profile import StudentProfile
+from app.models.user import User
+from app.schemas.application import ApplicationRowOut
+from app.schemas.opportunity import DriveOut
+from app.schemas.tpo_misc import (
+    CompanyPlacementItem,
+    CoursePlacementItem,
+    DashboardKPIs,
+    DashboardResponse,
+    MonthlyTrendItem,
+    ReportKPIs,
+    ReportsResponse,
+    StageCount,
+)
+
+DASHBOARD_STAGES = ["Applied", "Shortlisted", "Interview", "Selected", "Rejected"]
+REPORT_STAGES = [
+    "Applied",
+    "Under Review",
+    "Shortlisted",
+    "Assessment",
+    "Interview",
+    "Selected",
+    "Rejected",
+]
+MONTH_ORDER = ["Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def get_dashboard_summary(db: Session, current_user: User) -> DashboardResponse:
+    """Aggregate KPI counts, stage overview bars, upcoming drives, and recent applications."""
+    total_students = db.scalar(select(func.count(StudentProfile.id))) or 0
+    active_opportunities = (
+        db.scalar(
+            select(func.count(JobOpportunity.id)).where(JobOpportunity.status == "Active")
+        )
+        or 0
+    )
+    total_applications = db.scalar(select(func.count(Application.id))) or 0
+    students_placed = (
+        db.scalar(
+            select(func.count(StudentProfile.id)).where(
+                StudentProfile.placement_status == "Placed"
+            )
+        )
+        or 0
+    )
+
+    stage_rows = db.execute(
+        select(Application.status, func.count(Application.id)).group_by(Application.status)
+    ).all()
+    stage_map = dict(stage_rows)
+    stage_overview = [
+        StageCount(stage=stage, count=stage_map.get(stage, 0)) for stage in DASHBOARD_STAGES
+    ]
+
+    drives = db.scalars(
+        select(CampusDrive)
+        .options(joinedload(CampusDrive.company))
+        .order_by(CampusDrive.drive_date.asc())
+        .limit(5)
+    ).all()
+    upcoming = [
+        DriveOut(
+            id=d.id,
+            company_name=d.company.name if d.company else None,
+            title=d.title,
+            drive_date=d.drive_date,
+            time_label=d.time_label,
+            location=d.location,
+            activity_type=d.activity_type,
+        )
+        for d in drives
+    ]
+
+    recent = db.scalars(
+        select(Application)
+        .options(
+            joinedload(Application.student).joinedload(StudentProfile.user),
+            joinedload(Application.job),
+        )
+        .order_by(Application.applied_at.desc(), Application.id.desc())
+        .limit(4)
+    ).all()
+    recent_rows = [
+        ApplicationRowOut(
+            id=app.id,
+            application_code=app.application_code,
+            student_id=app.student_id,
+            student_code=app.student.student_code,
+            student_name=app.student.user.name,
+            course=app.student.course,
+            company_name=app.job.company_name,
+            job_id=app.job_id,
+            job_title=app.job.title,
+            applied_at=app.applied_at,
+            status=app.status,
+        )
+        for app in recent
+    ]
+
+    unread_notifications = (
+        db.scalar(
+            select(func.count(Notification.id)).where(
+                Notification.user_id == current_user.id,
+                Notification.is_read.is_(False),
+            )
+        )
+        or 0
+    )
+
+    first_name = current_user.name.split()[0] if current_user.name else "Officer"
+    return DashboardResponse(
+        tpo_first_name=first_name,
+        kpis=DashboardKPIs(
+            total_students=total_students,
+            active_opportunities=active_opportunities,
+            total_applications=total_applications,
+            students_placed=students_placed,
+        ),
+        stage_overview=stage_overview,
+        upcoming_activities=upcoming,
+        recent_applications=recent_rows,
+        unread_notifications=unread_notifications,
+    )
+
+
+def get_placement_reports(db: Session, academic_year: str = "2026–2027") -> ReportsResponse:
+    """Compute placement KPIs and chart breakdowns for the selected academic year."""
+    student_stmt = select(StudentProfile)
+    if academic_year and academic_year != "All Years":
+        student_stmt = student_stmt.where(StudentProfile.academic_year == academic_year)
+    students = db.scalars(student_stmt).all()
+
+    total_registered = len(students)
+    eligible_students = sum(1 for s in students if s.is_eligible)
+    placed_students = [s for s in students if s.placement_status == "Placed"]
+    placed_count = len(placed_students)
+    placement_rate = round((placed_count / eligible_students) * 100, 1) if eligible_students else 0.0
+
+    student_ids = {s.id for s in students}
+    apps = db.scalars(
+        select(Application).options(joinedload(Application.job))
+    ).all()
+    filtered_apps = [a for a in apps if a.student_id in student_ids] if academic_year != "All Years" else apps
+
+    app_counts = Counter(a.status for a in filtered_apps)
+    status_distribution = [
+        StageCount(stage=stage, count=app_counts.get(stage, 0)) for stage in REPORT_STAGES
+    ]
+
+    course_counter = Counter(s.course for s in placed_students)
+    for default_course in ("MCA", "BCA", "BBA(CA)"):
+        course_counter.setdefault(default_course, 0)
+    course_wise = [
+        CoursePlacementItem(course=course, placed_count=count)
+        for course, count in sorted(course_counter.items(), key=lambda item: -item[1])
+    ]
+
+    company_counter = Counter(
+        s.placed_company for s in placed_students if s.placed_company
+    )
+    company_wise = [
+        CompanyPlacementItem(company_name=company, selected_count=count)
+        for company, count in company_counter.most_common(5)
+    ]
+
+    month_counter = Counter(s.placed_month for s in placed_students if s.placed_month)
+    monthly_trends = [
+        MonthlyTrendItem(month=m, placed_count=month_counter.get(m, 0)) for m in MONTH_ORDER
+    ]
+
+    return ReportsResponse(
+        academic_year=academic_year,
+        kpis=ReportKPIs(
+            total_registered_students=total_registered,
+            eligible_students=eligible_students,
+            students_placed=placed_count,
+            placement_rate=placement_rate,
+        ),
+        status_distribution=status_distribution,
+        total_applications=len(filtered_apps),
+        course_wise=course_wise,
+        company_wise=company_wise,
+        monthly_trends=monthly_trends,
+    )
+
+
+def export_report_csv(db: Session, report_type: str, academic_year: str = "2026–2027") -> tuple[str, str]:
+    """Generate CSV content and filename for student, company, or application reports."""
+    output = io.StringIO()
+    writer = csv.writer(output)
+
+    if report_type == "students":
+        writer.writerow(["Student ID", "Name", "Course", "Academic Year", "Email", "Graduation %", "Placement Status", "Placed Company"])
+        rows = db.scalars(
+            select(StudentProfile)
+            .options(joinedload(StudentProfile.user))
+            .where(StudentProfile.academic_year == academic_year)
+        ).all()
+        for prof in rows:
+            writer.writerow([
+                prof.student_code,
+                prof.user.name,
+                prof.course,
+                prof.academic_year,
+                prof.user.email,
+                f"{prof.grad_pct}%",
+                prof.placement_status,
+                prof.placed_company or "",
+            ])
+        return output.getvalue(), "student_placement_report.csv"
+
+    if report_type == "companies":
+        writer.writerow(["Company Name", "Selected Students"])
+        report = get_placement_reports(db, academic_year=academic_year)
+        for item in report.company_wise:
+            writer.writerow([item.company_name, item.selected_count])
+        return output.getvalue(), "company_wise_placement_report.csv"
+
+    writer.writerow(["Application ID", "Student Name", "Course", "Company", "Job Title", "Status", "Applied Date"])
+    apps = db.scalars(
+        select(Application)
+        .options(
+            joinedload(Application.student).joinedload(StudentProfile.user),
+            joinedload(Application.job),
+        )
+        .order_by(Application.applied_at.desc())
+    ).all()
+    for app in apps:
+        writer.writerow([
+            app.application_code,
+            app.student.user.name,
+            app.student.course,
+            app.job.company_name,
+            app.job.title,
+            app.status,
+            app.applied_at.strftime("%Y-%m-%d"),
+        ])
+    return output.getvalue(), "application_status_report.csv"
