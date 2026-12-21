@@ -7,7 +7,15 @@ from app.core.config import settings
 from app.core.database import Base, SessionLocal, engine
 from app.models import *  # noqa: F401, F403
 from app.routers import auth
-from app.routers.tpo import companies, drives, jobs
+from app.routers.tpo import (
+    applications,
+    companies,
+    dashboard,
+    drives,
+    jobs,
+    reports,
+    students,
+)
 from app.services.seed_service import seed_initial_data
 
 
@@ -35,9 +43,13 @@ app.add_middleware(
 
 prefix = settings.api_v1_prefix
 app.include_router(auth.router, prefix=prefix)
+app.include_router(dashboard.router, prefix=prefix)
 app.include_router(companies.router, prefix=prefix)
 app.include_router(drives.router, prefix=prefix)
 app.include_router(jobs.router, prefix=prefix)
+app.include_router(applications.router, prefix=prefix)
+app.include_router(students.router, prefix=prefix)
+app.include_router(reports.router, prefix=prefix)
 
 
 @app.get("/health")
