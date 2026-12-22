@@ -87,9 +87,9 @@
       { id: 3, category: "Coordinator Updates", title: "TCS Ninja Drive Scheduled", message: "IMCC Auditorium reserved for 22 Dec 2026 at 10:00 AM.", is_read: true, action_label: "Open Drives", action_target: "/tpo/dashboard", created_at: "2026-12-10T12:00:00Z" },
     ],
     auditLogs: [
-      { id: 1, actor_name: "Abhilasha Dhokade", actor_email: "abhilasha@placetrack.edu", action: "VERIFY_OPPORTUNITY", entity_type: "opportunity", entity_id: 1, details: "Verified TCS — Software Engineer listing", created_at: "2026-12-10T10:00:00Z" },
+      { id: 1, actor_name: "Abhilasha Dhokade", actor_email: "abhilasha@placetrack.edu", action: "VERIFY_OPPORTUNITY", entity_type: "job_opportunity", entity_id: 1, details: "Verified TCS — Software Engineer listing", created_at: "2026-12-10T10:00:00Z" },
       { id: 2, actor_name: "Abhilasha Dhokade", actor_email: "abhilasha@placetrack.edu", action: "UPDATE_STATUS", entity_type: "application", entity_id: 1, details: "Moved Rochana Kadam to Selected", created_at: "2026-12-08T16:30:00Z" },
-      { id: 3, actor_name: "Abhilasha Dhokade", actor_email: "abhilasha@placetrack.edu", action: "CREATE_DRIVE", entity_type: "drive", entity_id: 1, details: "Scheduled TCS Ninja Campus Drive on 2026-12-22", created_at: "2026-12-07T14:20:00Z" },
+      { id: 3, actor_name: "Abhilasha Dhokade", actor_email: "abhilasha@placetrack.edu", action: "CREATE_DRIVE", entity_type: "campus_drive", entity_id: 1, details: "Scheduled TCS Ninja Campus Drive on 2026-12-22", created_at: "2026-12-07T14:20:00Z" },
     ],
     settings: {
       name: "Abhilasha Dhokade",
@@ -250,10 +250,14 @@
       const q = (params.search || "").toLowerCase();
       return store.companies
         .filter((c) => `${c.name} ${c.industry || ""}`.toLowerCase().includes(q))
-        .map((c) => ({
-          ...c,
-          opportunities_count: store.opportunities.filter((o) => o.company_name.toLowerCase() === c.name.toLowerCase()).length,
-        }));
+        .map((c) => {
+          const count = store.opportunities.filter((o) => o.company_name.toLowerCase() === c.name.toLowerCase()).length;
+          return {
+            ...c,
+            total_opportunities: count,
+            opportunities_count: count,
+          };
+        });
     },
 
     createCompany(payload) {
@@ -300,16 +304,21 @@
     listOpportunities(params = {}) {
       const store = readStore();
       const q = (params.search || "").toLowerCase();
-      let list = store.opportunities.map((o) => ({
-        ...o,
-        eligible_count: store.students.filter((st) => isStudentEligible(st, o)).length,
-        applications_count: store.applications.filter((a) => a.job_id === o.id).length,
-      }));
+      let list = store.opportunities.map((o) => {
+        const appCount = store.applications.filter((a) => a.job_id === o.id).length;
+        return {
+          ...o,
+          eligible_count: store.students.filter((st) => isStudentEligible(st, o)).length,
+          applicant_count: appCount,
+          applications_count: appCount,
+        };
+      });
       if (q) list = list.filter((o) => `${o.title} ${o.company_name} ${o.location}`.toLowerCase().includes(q));
       if (params.status && params.status !== "All") list = list.filter((o) => o.status === params.status);
       if (params.job_type && params.job_type !== "All") list = list.filter((o) => o.job_type === params.job_type);
-      if (params.sort_by === "company") list.sort((a, b) => a.company_name.localeCompare(b.company_name));
-      else if (params.sort_by === "deadline") list.sort((a, b) => (a.deadline || "").localeCompare(b.deadline || ""));
+      if (params.sort_by === "company" || params.sort_by === "company_asc") list.sort((a, b) => a.company_name.localeCompare(b.company_name));
+      else if (params.sort_by === "deadline" || params.sort_by === "deadline_asc") list.sort((a, b) => (a.deadline || "").localeCompare(b.deadline || ""));
+      else if (params.sort_by === "oldest") list.sort((a, b) => a.id - b.id);
       else list.sort((a, b) => b.id - a.id);
 
       const stats = {
@@ -381,7 +390,13 @@
       return { ok: true };
     },
 
-    listDrives: () => readStore().drives,
+    listDrives() {
+      const store = readStore();
+      return store.drives.map((d) => ({
+        ...d,
+        company_name: store.companies.find((c) => c.id === d.company_id)?.name || d.company_name || null,
+      }));
+    },
 
     createDrive(payload) {
       const store = readStore();
@@ -421,7 +436,8 @@
       let list = store.applications.map((a) => enrichApplication(store, a));
       if (q) list = list.filter((a) => `${a.student_name} ${a.company_name} ${a.job_title}`.toLowerCase().includes(q));
       if (params.opportunity_id) list = list.filter((a) => a.job_id === Number(params.opportunity_id));
-      if (params.status && params.status !== "All") list = list.filter((a) => a.status === params.status);
+      if (params.status === "Pending Review") list = list.filter((a) => a.status === "Applied" || a.status === "Under Review");
+      else if (params.status && params.status !== "All") list = list.filter((a) => a.status === params.status);
       if (params.course && params.course !== "All") list = list.filter((a) => a.course === params.course);
       if (params.sort_by === "oldest") list.sort((a, b) => a.applied_at.localeCompare(b.applied_at));
       else if (params.sort_by === "student_asc") list.sort((a, b) => a.student_name.localeCompare(b.student_name));
@@ -491,7 +507,9 @@
         placed: store.students.filter((s) => s.placement_status === "Placed").length,
         not_placed: store.students.filter((s) => s.placement_status !== "Placed").length,
       };
-      return { stats, ...paginate(list, params.page, params.page_size) };
+      const courses = Array.from(new Set(store.students.map((s) => s.course).filter(Boolean))).sort();
+      const academic_years = Array.from(new Set(store.students.map((s) => s.academic_year).filter(Boolean))).sort().reverse();
+      return { stats, courses, academic_years, ...paginate(list, params.page, params.page_size) };
     },
 
     createStudent(payload) {
@@ -530,7 +548,8 @@
       const eligible = students.filter((s) => s.is_eligible).length;
       const placed = students.filter((s) => s.placement_status === "Placed").length;
       const stages = ["Applied", "Under Review", "Shortlisted", "Assessment", "Interview", "Selected", "Rejected"];
-      const courses = ["MCA", "BCA", "BBA(CA)"];
+      const courses = Array.from(new Set(store.students.map((s) => s.course).filter(Boolean))).sort();
+      const available_academic_years = Array.from(new Set(store.students.map((s) => s.academic_year).filter(Boolean))).sort().reverse();
       const byCompany = {};
       students
         .filter((s) => s.placement_status === "Placed" && s.placed_company)
@@ -540,6 +559,7 @@
 
       return {
         academic_year,
+        available_academic_years,
         kpis: {
           total_registered_students: students.length,
           eligible_students: eligible,
@@ -604,9 +624,11 @@
     listAuditLogs(params = {}) {
       const store = readStore();
       const q = (params.search || "").toLowerCase();
+      const aliases = { opportunity: "job_opportunity", student: "student_profile", drive: "campus_drive", settings: "user" };
+      const targetEntity = aliases[params.entity_type] || params.entity_type;
       let list = [...store.auditLogs];
       if (q) list = list.filter((l) => `${l.actor_name} ${l.action} ${l.entity_type} ${l.details}`.toLowerCase().includes(q));
-      if (params.entity_type) list = list.filter((l) => l.entity_type === params.entity_type);
+      if (targetEntity) list = list.filter((l) => (aliases[l.entity_type] || l.entity_type) === targetEntity);
       return paginate(list, params.page, params.page_size || 10);
     },
 
