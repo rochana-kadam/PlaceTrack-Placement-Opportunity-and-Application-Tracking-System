@@ -18,12 +18,22 @@ def test_tpo_dashboard_and_reports(client: TestClient) -> None:
 
     reports = client.get("/api/v1/tpo/reports", headers=headers)
     assert reports.status_code == 200
-    assert reports.json()["kpis"]["placement_rate"] > 0
+    rep_body = reports.json()
+    assert rep_body["kpis"]["placement_rate"] > 0
+    assert "2026–2027" in rep_body["available_academic_years"]
 
     csv_resp = client.get("/api/v1/tpo/reports/export/students", headers=headers)
     assert csv_resp.status_code == 200
     assert "text/csv" in csv_resp.headers["content-type"]
     assert "STU2026001" in csv_resp.text
+
+    csv_all_resp = client.get(
+        "/api/v1/tpo/reports/export/students",
+        params={"academic_year": "All Years"},
+        headers=headers,
+    )
+    assert csv_all_resp.status_code == 200
+    assert "STU2026001" in csv_all_resp.text
 
 
 def test_opportunity_validation_create_and_safe_delete(
@@ -67,7 +77,13 @@ def test_opportunity_validation_create_and_safe_delete(
         },
     )
     assert create_resp.status_code == 201
-    created_id = create_resp.json()["id"]
+    created_data = create_resp.json()
+    created_id = created_data["id"]
+    assert created_data["eligible_count"] >= 1
+
+    opp_list = client.get("/api/v1/tpo/opportunities", headers=headers)
+    assert opp_list.status_code == 200
+    assert any(item["applicant_count"] >= 1 for item in opp_list.json()["items"])
 
     elig_resp = client.get(
         f"/api/v1/tpo/opportunities/{created_id}/eligible-students", headers=headers
@@ -252,3 +268,23 @@ def test_companies_drives_verify_search_and_audit_logs(client: TestClient) -> No
     audit_resp = client.get("/api/v1/tpo/audit-logs", headers=headers)
     assert audit_resp.status_code == 200
     assert audit_resp.json()["total"] >= 4
+
+    audit_alias_resp = client.get(
+        "/api/v1/tpo/audit-logs",
+        params={"entity_type": "opportunity"},
+        headers=headers,
+    )
+    assert audit_alias_resp.status_code == 200
+    assert audit_alias_resp.json()["total"] >= 1
+
+    stu_list = client.get("/api/v1/tpo/students", headers=headers)
+    assert stu_list.status_code == 200
+    assert "MCA" in stu_list.json()["courses"]
+    assert "2026–2027" in stu_list.json()["academic_years"]
+
+    pending_apps = client.get(
+        "/api/v1/tpo/applications",
+        params={"status": "Pending Review"},
+        headers=headers,
+    )
+    assert pending_apps.status_code == 200
