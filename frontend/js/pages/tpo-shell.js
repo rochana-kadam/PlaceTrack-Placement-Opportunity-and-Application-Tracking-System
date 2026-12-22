@@ -238,18 +238,24 @@
     if (profileMenu) profileMenu.hidden = !profileMenu.hidden;
   });
 
+  function applyUnreadBadge(count) {
+    const unread = Number(count) || 0;
+    const badge = document.querySelector("#tpo-nav-unread");
+    const dot = document.querySelector("#tpo-header-unread");
+    if (badge) {
+      badge.textContent = String(unread);
+      badge.hidden = unread <= 0;
+    }
+    if (dot) dot.hidden = unread <= 0;
+  }
+
+  window.addEventListener("placetrack:notifications-updated", (event) => {
+    applyUnreadBadge(event.detail?.unread ?? 0);
+  });
+
   // Live unread badge count
   api.listNotifications({ tab: "unread", page_size: 1 })
-    .then((res) => {
-      const count = res?.counts?.unread || 0;
-      const badge = document.querySelector("#tpo-nav-unread");
-      const dot = document.querySelector("#tpo-header-unread");
-      if (badge && count > 0) {
-        badge.textContent = String(count);
-        badge.hidden = false;
-      }
-      if (dot && count > 0) dot.hidden = false;
-    })
+    .then((res) => applyUnreadBadge(res?.counts?.unread || 0))
     .catch(() => {});
 
   // Live global search dropdown

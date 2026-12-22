@@ -38,6 +38,7 @@
       document.querySelector("#ntab-unread").textContent = counts.unread;
       document.querySelector("#ntab-read").textContent = counts.read;
       document.querySelector("#mark-all-read-btn").disabled = counts.unread === 0;
+      window.dispatchEvent(new CustomEvent("placetrack:notifications-updated", { detail: { unread: counts.unread } }));
 
       const items = res.items || [];
       if (!items.length) {
