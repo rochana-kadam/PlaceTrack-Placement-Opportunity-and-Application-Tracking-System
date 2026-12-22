@@ -27,6 +27,12 @@
       document.querySelector("#kpi-companies-total").textContent = state.companies.length.toLocaleString();
       document.querySelector("#tab-drives-count").textContent = state.drives.length;
       document.querySelector("#tab-companies-count").textContent = state.companies.length;
+      const dl = document.querySelector("#drives-companies-datalist");
+      if (dl) {
+        dl.innerHTML = state.companies
+          .map((c) => `<option value="${api.escapeHtml(c.name)}"></option>`)
+          .join("");
+      }
       renderActiveView();
     } catch (err) {
       if (errorBox) {
@@ -42,7 +48,7 @@
     companiesPanel.hidden = state.tab !== "companies";
 
     const filteredDrives = state.drives.filter((d) =>
-      `${d.title} ${d.location} ${d.activity_type}`.toLowerCase().includes(q)
+      `${d.title} ${d.company_name || ""} ${d.location} ${d.activity_type}`.toLowerCase().includes(q)
     );
     const drivesBody = document.querySelector("#drives-tbody");
     drivesBody.innerHTML = filteredDrives.length
@@ -51,7 +57,7 @@
             (d) => `
           <tr>
             <td><strong>${api.formatDate(d.drive_date)}</strong><br><small style="color:#64748b;">${api.escapeHtml(d.time_label)}</small></td>
-            <td><strong>${api.escapeHtml(d.title)}</strong></td>
+            <td><strong>${api.escapeHtml(d.title)}</strong><br><small style="color:#64748b;">${api.escapeHtml(d.company_name || "Partner Company")}</small></td>
             <td><span class="tpo-pill tpo-pill--applied">${api.escapeHtml(d.activity_type)}</span></td>
             <td style="color:#64748b;">${api.escapeHtml(d.location)}</td>
             <td>
@@ -81,7 +87,7 @@
                 ? `<a class="tpo-link" href="${api.escapeHtml(c.website)}" target="_blank" rel="noreferrer">Visit Site</a>`
                 : "—"
             }</td>
-            <td>${c.opportunities_count ?? 0} postings</td>
+            <td>${c.total_opportunities ?? c.opportunities_count ?? 0} postings</td>
             <td>
               <div class="tpo-row-actions">
                 <button class="tpo-icon-act" type="button" data-edit-comp="${c.id}">Edit</button>
@@ -184,8 +190,8 @@
       state.editingDriveId = d.id;
       document.querySelector("#drive-crud-heading").textContent = "Edit Campus Drive";
       const matchComp = state.companies.find((c) => c.id === d.company_id);
-      document.querySelector("#d-company").value = matchComp?.name || "Partner Company";
-      document.querySelector("#d-company").disabled = true;
+      document.querySelector("#d-company").value = d.company_name || matchComp?.name || "";
+      document.querySelector("#d-company").disabled = false;
       document.querySelector("#d-title").value = d.title;
       document.querySelector("#d-date").value = d.drive_date;
       document.querySelector("#d-time").value = d.time_label;

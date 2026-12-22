@@ -5,6 +5,7 @@ from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.application import Application, ApplicationStatusHistory
+from app.models.job import JobOpportunity
 from app.models.notification import Notification
 from app.models.student_profile import StudentProfile
 from app.models.user import User
@@ -75,39 +76,18 @@ def list_applications(
         stmt = stmt.where(
             or_(
                 User.name.ilike(term),
-                Application.application_code.ilike(term),
-                StudentProfile.student_code.ilike(term),
-                Application.job.has(company_name=search.strip()),
                 User.email.ilike(term),
-            )
-        )
-        # Re-run cleanly with explicit column ilike so partial company/job title matches work too
-        stmt = (
-            select(Application)
-            .join(Application.student)
-            .join(StudentProfile.user)
-            .join(Application.job)
-            .options(
-                joinedload(Application.student).joinedload(StudentProfile.user),
-                joinedload(Application.job),
-            )
-            .where(
-                or_(
-                    User.name.ilike(term),
-                    StudentProfile.student_code.ilike(term),
-                    Application.application_code.ilike(term),
-                    Application.job.has(
-                        or_(
-                            Application.job.property.mapper.class_.company_name.ilike(term),
-                            Application.job.property.mapper.class_.title.ilike(term),
-                        )
-                    ),
-                )
+                StudentProfile.student_code.ilike(term),
+                Application.application_code.ilike(term),
+                JobOpportunity.company_name.ilike(term),
+                JobOpportunity.title.ilike(term),
             )
         )
     if opportunity_id is not None:
         stmt = stmt.where(Application.job_id == opportunity_id)
-    if status_filter and status_filter != "All":
+    if status_filter == "Pending Review":
+        stmt = stmt.where(Application.status.in_(["Applied", "Under Review"]))
+    elif status_filter and status_filter != "All":
         stmt = stmt.where(Application.status == status_filter)
     if course and course != "All":
         stmt = stmt.where(StudentProfile.course == course)

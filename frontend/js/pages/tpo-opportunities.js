@@ -105,7 +105,7 @@
                 ${opp.eligible_count ?? 0} Eligible
               </button>
               <a class="tpo-mini-btn" href="tpo-applications.html?opportunity_id=${opp.id}">
-                ${opp.applications_count ?? 0} Apps
+                ${opp.applicant_count ?? opp.applications_count ?? 0} Apps
               </a>
             </div>
           </td>
@@ -289,5 +289,11 @@
     }
   });
 
-  fetchList();
+  api.getSettings()
+    .then((settings) => {
+      const preferredSize = settings?.admin_preferences?.records_per_page;
+      if (preferredSize) state.page_size = Number(preferredSize);
+    })
+    .catch(() => {})
+    .finally(() => fetchList());
 })();

@@ -111,6 +111,8 @@ def list_students(
 
     return StudentListResponse(
         stats=stats,
+        courses=sorted({p.course for p in all_profiles if p.course}),
+        academic_years=sorted({p.academic_year for p in all_profiles if p.academic_year}, reverse=True),
         items=[_to_student_out(p) for p in page_items],
         total=total,
         page=safe_page,

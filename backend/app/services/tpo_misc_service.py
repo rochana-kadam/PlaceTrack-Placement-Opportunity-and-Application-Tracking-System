@@ -16,6 +16,14 @@ from app.schemas.tpo_misc import (
 )
 
 
+ENTITY_FILTER_ALIASES = {
+    "opportunity": "job_opportunity",
+    "student": "student_profile",
+    "drive": "campus_drive",
+    "settings": "user",
+}
+
+
 def list_audit_logs(
     db: Session,
     search: str = "",
@@ -25,8 +33,9 @@ def list_audit_logs(
 ) -> AuditLogListResponse:
     """Return paginated immutable TPO audit log entries joined with actor metadata."""
     stmt = select(AuditLog).order_by(AuditLog.created_at.desc(), AuditLog.id.desc())
-    if entity_type and entity_type != "All":
-        stmt = stmt.where(AuditLog.entity_type == entity_type)
+    normalized_entity = ENTITY_FILTER_ALIASES.get(entity_type, entity_type)
+    if normalized_entity and normalized_entity != "All":
+        stmt = stmt.where(AuditLog.entity_type == normalized_entity)
     if search.strip():
         term = f"%{search.strip()}%"
         stmt = stmt.where(

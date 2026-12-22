@@ -2,9 +2,10 @@
   const api = window.PlaceTrackTpoApi;
   if (!api) return;
 
+  const demoProfile = !api.getToken() ? window.PlaceTrackTpoStore?.getSettings?.() : null;
   const user = api.getUser() || {
-    name: "Abhilasha Dhokade",
-    institution: "Training & Placement Cell",
+    name: demoProfile?.name || "TPO Officer",
+    institution: demoProfile?.institution || "Training & Placement Cell",
     role: "tpo",
   };
   if (api.getToken() && user.role && user.role !== "tpo") {
@@ -104,6 +105,30 @@
     api.clearSession();
     sessionStorage.removeItem("tpo_demo_dismissed");
     window.location.reload();
+  }
+
+  function renderProfileMeta(profile) {
+    const btn = document.querySelector("#tpo-profile-btn");
+    if (!btn || !profile) return;
+    const avatar = btn.querySelector(".tpo-avatar");
+    const strong = btn.querySelector(".tpo-profile__meta strong");
+    const small = btn.querySelector(".tpo-profile__meta small");
+    if (avatar) avatar.textContent = getInitials(profile.name);
+    if (strong) strong.textContent = profile.name || "TPO Officer";
+    if (small) small.textContent = profile.institution || "Placement Officer";
+  }
+
+  window.addEventListener("placetrack:profile-updated", (event) => {
+    renderProfileMeta(event.detail);
+  });
+
+  if (api.getToken()) {
+    api.me()
+      .then((me) => {
+        api.saveSession(api.getToken(), me);
+        renderProfileMeta(me);
+      })
+      .catch(() => {});
   }
 
   // Database connection banner & built-in TPO sign-in modal (no DevTools needed)
@@ -213,18 +238,24 @@
     if (profileMenu) profileMenu.hidden = !profileMenu.hidden;
   });
 
+  function applyUnreadBadge(count) {
+    const unread = Number(count) || 0;
+    const badge = document.querySelector("#tpo-nav-unread");
+    const dot = document.querySelector("#tpo-header-unread");
+    if (badge) {
+      badge.textContent = String(unread);
+      badge.hidden = unread <= 0;
+    }
+    if (dot) dot.hidden = unread <= 0;
+  }
+
+  window.addEventListener("placetrack:notifications-updated", (event) => {
+    applyUnreadBadge(event.detail?.unread ?? 0);
+  });
+
   // Live unread badge count
   api.listNotifications({ tab: "unread", page_size: 1 })
-    .then((res) => {
-      const count = res?.counts?.unread || 0;
-      const badge = document.querySelector("#tpo-nav-unread");
-      const dot = document.querySelector("#tpo-header-unread");
-      if (badge && count > 0) {
-        badge.textContent = String(count);
-        badge.hidden = false;
-      }
-      if (dot && count > 0) dot.hidden = false;
-    })
+    .then((res) => applyUnreadBadge(res?.counts?.unread || 0))
     .catch(() => {});
 
   // Live global search dropdown

@@ -43,7 +43,29 @@ def _get_or_create_company(db: Session, company_name: str) -> Company:
     return company
 
 
-def _to_opportunity_out(job: JobOpportunity, applicant_count: int) -> OpportunityOut:
+def _is_student_eligible(prof: StudentProfile, job: JobOpportunity) -> bool:
+    """Evaluate whether a student profile satisfies an opportunity's eligibility rules."""
+    if not prof.is_eligible or prof.backlogs > 0:
+        return False
+    allowed_courses = set(job.eligible_courses or [])
+    if allowed_courses and prof.course not in allowed_courses:
+        return False
+    if job.min_10th_pct is not None and prof.tenth_pct < job.min_10th_pct:
+        return False
+    if job.min_12th_pct is not None and prof.twelfth_pct < job.min_12th_pct:
+        return False
+    if job.min_grad_pct is not None and prof.grad_pct < job.min_grad_pct:
+        return False
+    return True
+
+
+def _count_eligible_students(profiles: list[StudentProfile], job: JobOpportunity) -> int:
+    return sum(1 for prof in profiles if _is_student_eligible(prof, job))
+
+
+def _to_opportunity_out(
+    job: JobOpportunity, applicant_count: int, eligible_count: int = 0
+) -> OpportunityOut:
     return OpportunityOut(
         id=job.id,
         company_id=job.company_id,
@@ -65,6 +87,7 @@ def _to_opportunity_out(job: JobOpportunity, applicant_count: int) -> Opportunit
         additional_requirements=job.additional_requirements,
         is_verified=job.is_verified,
         applicant_count=applicant_count,
+        eligible_count=eligible_count,
         created_at=job.created_at,
     )
 
@@ -102,9 +125,9 @@ def list_opportunities(
     if job_type and job_type != "All":
         stmt = stmt.where(JobOpportunity.job_type == job_type)
 
-    if sort_by == "deadline_asc":
+    if sort_by in ("deadline_asc", "deadline"):
         stmt = stmt.order_by(JobOpportunity.deadline.asc())
-    elif sort_by == "company_asc":
+    elif sort_by in ("company_asc", "company"):
         stmt = stmt.order_by(JobOpportunity.company_name.asc())
     elif sort_by == "oldest":
         stmt = stmt.order_by(JobOpportunity.created_at.asc(), JobOpportunity.id.asc())
@@ -123,10 +146,18 @@ def list_opportunities(
             select(Application.job_id, func.count(Application.id)).group_by(Application.job_id)
         ).all()
     )
+    all_profiles = db.scalars(select(StudentProfile)).all()
 
     return OpportunityListResponse(
         stats=stats,
-        items=[_to_opportunity_out(job, counts_map.get(job.id, 0)) for job in page_items],
+        items=[
+            _to_opportunity_out(
+                job,
+                counts_map.get(job.id, 0),
+                _count_eligible_students(all_profiles, job),
+            )
+            for job in page_items
+        ],
         total=total,
         page=safe_page,
         page_size=page_size,
@@ -149,7 +180,8 @@ def get_opportunity_detail(db: Session, opportunity_id: int) -> OpportunityOut:
     count = db.scalar(
         select(func.count(Application.id)).where(Application.job_id == job.id)
     ) or 0
-    return _to_opportunity_out(job, count)
+    profiles = db.scalars(select(StudentProfile)).all()
+    return _to_opportunity_out(job, count, _count_eligible_students(profiles, job))
 
 
 def create_opportunity(db: Session, payload: OpportunityCreate, actor: User) -> OpportunityOut:
@@ -202,7 +234,8 @@ def create_opportunity(db: Session, payload: OpportunityCreate, actor: User) -> 
     )
     db.commit()
     db.refresh(job)
-    return _to_opportunity_out(job, 0)
+    profiles = db.scalars(select(StudentProfile)).all()
+    return _to_opportunity_out(job, 0, _count_eligible_students(profiles, job))
 
 
 def update_opportunity(
@@ -240,7 +273,8 @@ def update_opportunity(
     db.commit()
     db.refresh(job)
     count = db.scalar(select(func.count(Application.id)).where(Application.job_id == job.id)) or 0
-    return _to_opportunity_out(job, count)
+    profiles = db.scalars(select(StudentProfile)).all()
+    return _to_opportunity_out(job, count, _count_eligible_students(profiles, job))
 
 
 def change_opportunity_status(
@@ -260,7 +294,8 @@ def change_opportunity_status(
     db.commit()
     db.refresh(job)
     count = db.scalar(select(func.count(Application.id)).where(Application.job_id == job.id)) or 0
-    return _to_opportunity_out(job, count)
+    profiles = db.scalars(select(StudentProfile)).all()
+    return _to_opportunity_out(job, count, _count_eligible_students(profiles, job))
 
 
 def verify_opportunity(
@@ -280,7 +315,8 @@ def verify_opportunity(
     db.commit()
     db.refresh(job)
     count = db.scalar(select(func.count(Application.id)).where(Application.job_id == job.id)) or 0
-    return _to_opportunity_out(job, count)
+    profiles = db.scalars(select(StudentProfile)).all()
+    return _to_opportunity_out(job, count, _count_eligible_students(profiles, job))
 
 
 def delete_opportunity(db: Session, opportunity_id: int, actor: User) -> None:
@@ -320,17 +356,8 @@ def get_eligible_students_for_opportunity(db: Session, opportunity_id: int) -> l
     job = get_opportunity_or_404(db, opportunity_id)
     profiles = db.scalars(select(StudentProfile).join(User)).all()
     eligible: list[StudentOut] = []
-    allowed_courses = set(job.eligible_courses or [])
     for prof in profiles:
-        if not prof.is_eligible:
-            continue
-        if allowed_courses and prof.course not in allowed_courses:
-            continue
-        if job.min_10th_pct is not None and prof.tenth_pct < job.min_10th_pct:
-            continue
-        if job.min_12th_pct is not None and prof.twelfth_pct < job.min_12th_pct:
-            continue
-        if job.min_grad_pct is not None and prof.grad_pct < job.min_grad_pct:
+        if not _is_student_eligible(prof, job):
             continue
         eligible.append(
             StudentOut(

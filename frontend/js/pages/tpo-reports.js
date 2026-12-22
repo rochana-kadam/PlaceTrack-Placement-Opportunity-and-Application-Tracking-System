@@ -168,10 +168,21 @@
     });
   }
 
+  function syncYearOptions(years, current) {
+    if (!yearSelect || !Array.isArray(years) || !years.length) return;
+    const merged = Array.from(new Set([...years, "All Years"]));
+    yearSelect.innerHTML = merged
+      .map((yr) => `<option value="${api.escapeHtml(yr)}">${api.escapeHtml(yr)}</option>`)
+      .join("");
+    yearSelect.value = merged.includes(current) ? current : merged[0];
+  }
+
   async function loadReports() {
     try {
-      const res = await api.getReports(yearSelect?.value || "2026–2027");
+      const selectedYear = yearSelect?.value || "2026–2027";
+      const res = await api.getReports(selectedYear);
       if (errorBox) errorBox.hidden = true;
+      syncYearOptions(res.available_academic_years, res.academic_year || selectedYear);
       const kpis = res.kpis || {};
       document.querySelector("#rep-total-stu").textContent = (kpis.total_registered_students ?? 0).toLocaleString();
       document.querySelector("#rep-elig-stu").textContent = (kpis.eligible_students ?? 0).toLocaleString();
@@ -213,5 +224,19 @@
     });
   });
 
-  loadReports();
+  api.getSettings()
+    .then((settings) => {
+      const defYear = settings?.admin_preferences?.default_academic_year;
+      if (defYear && yearSelect) {
+        if (![...yearSelect.options].some((opt) => opt.value === defYear)) {
+          yearSelect.insertAdjacentHTML(
+            "afterbegin",
+            `<option value="${api.escapeHtml(defYear)}">${api.escapeHtml(defYear)}</option>`
+          );
+        }
+        yearSelect.value = defYear;
+      }
+    })
+    .catch(() => {})
+    .finally(() => loadReports());
 })();

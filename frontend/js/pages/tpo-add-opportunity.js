@@ -3,7 +3,7 @@
   if (!api) return;
 
   const editId = new URLSearchParams(window.location.search).get("id");
-  const skills = ["Python", "SQL"];
+  const skills = [];
   const form = document.querySelector("#opp-editor-form");
   const errorBox = document.querySelector("#opp-form-error");
   const publishModal = document.querySelector("#confirm-publish-modal");
@@ -11,15 +11,17 @@
   function renderSkills() {
     const list = document.querySelector("#opp-skills-list");
     if (!list) return;
-    list.innerHTML = skills
-      .map(
-        (skill, idx) => `
+    list.innerHTML = skills.length
+      ? skills
+          .map(
+            (skill, idx) => `
         <span class="tpo-chip">
           ${api.escapeHtml(skill)}
           <button type="button" data-remove-skill="${idx}" aria-label="Remove ${api.escapeHtml(skill)}">×</button>
         </span>`
-      )
-      .join("");
+          )
+          .join("")
+      : '<span style="color:#64748b;font-size:12px;">No required skills added yet.</span>';
   }
 
   function addSkill() {
@@ -136,7 +138,7 @@
     await submitOpportunity("Active");
   });
 
-  // Load companies autocomplete + edit data if editing
+  // Load companies autocomplete, dynamic courses, and edit data if editing
   api.listCompanies()
     .then((companies) => {
       const dl = document.querySelector("#partner-companies-datalist");
@@ -146,10 +148,31 @@
     })
     .catch(() => {});
 
+  function syncCourseCheckboxes(extraCourses = []) {
+    const box = document.querySelector("#opp-courses-box");
+    if (!box || !Array.isArray(extraCourses)) return;
+    const existing = new Set(
+      [...box.querySelectorAll('input[type="checkbox"]')].map((cb) => cb.value)
+    );
+    extraCourses.forEach((course) => {
+      if (course && !existing.has(course)) {
+        box.insertAdjacentHTML(
+          "beforeend",
+          `<label><input type="checkbox" value="${api.escapeHtml(course)}" /> ${api.escapeHtml(course)}</label>`
+        );
+      }
+    });
+  }
+
+  const coursesReady = api
+    .listStudents({ page_size: 1 })
+    .then((res) => syncCourseCheckboxes(res.courses || []))
+    .catch(() => {});
+
   if (editId) {
     document.querySelector("#opp-form-heading").textContent = "Edit Opportunity";
-    api.getOpportunity(editId)
-      .then((opp) => {
+    Promise.all([coursesReady, api.getOpportunity(editId)])
+      .then(([, opp]) => {
         document.querySelector("#opp-company").value = opp.company_name || "";
         document.querySelector("#opp-title").value = opp.title || "";
         document.querySelector("#opp-type").value = opp.job_type || "";
@@ -163,6 +186,7 @@
         document.querySelector("#opp-12th").value = opp.min_12th_pct ?? 60;
         document.querySelector("#opp-grad").value = opp.min_grad_pct ?? 65;
 
+        syncCourseCheckboxes(opp.eligible_courses || []);
         const eligibleSet = new Set(opp.eligible_courses || []);
         document.querySelectorAll('#opp-courses-box input[type="checkbox"]').forEach((cb) => {
           cb.checked = eligibleSet.has(cb.value);

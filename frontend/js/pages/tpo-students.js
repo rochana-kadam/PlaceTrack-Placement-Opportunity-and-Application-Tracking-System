@@ -30,6 +30,16 @@
   if (searchInput) searchInput.value = state.search;
   if (placementSelect) placementSelect.value = state.placement_status;
 
+  function syncSelectOptions(selectEl, allValue, values, currentVal) {
+    if (!selectEl || !Array.isArray(values) || !values.length) return;
+    const opts = allValue ? [allValue, ...values] : values;
+    const unique = Array.from(new Set(opts));
+    selectEl.innerHTML = unique
+      .map((val) => `<option value="${api.escapeHtml(val)}">${api.escapeHtml(val)}</option>`)
+      .join("");
+    selectEl.value = unique.includes(currentVal) ? currentVal : unique[0];
+  }
+
   async function fetchStudents() {
     try {
       const res = await api.listStudents({
@@ -43,6 +53,10 @@
         page_size: state.page_size,
       });
       if (errorBox) errorBox.hidden = true;
+      syncSelectOptions(courseSelect, "All", res.courses, state.course);
+      syncSelectOptions(yearSelect, "All Years", res.academic_years, state.academic_year);
+      syncSelectOptions(document.querySelector("#sf-course"), null, res.courses, document.querySelector("#sf-course")?.value || "MCA");
+      syncSelectOptions(document.querySelector("#sf-year"), null, res.academic_years, document.querySelector("#sf-year")?.value || "2026–2027");
       state.items = res.items || [];
       const stats = res.stats || {};
       document.querySelector("#kpi-stu-total").textContent = (stats.total ?? 0).toLocaleString();
@@ -174,15 +188,15 @@
     document.querySelector("#sf-code").value = student?.student_code || "";
     document.querySelector("#sf-code").disabled = Boolean(student);
     document.querySelector("#sf-phone").value = student?.contact_number || "";
-    document.querySelector("#sf-course").value = student?.course || "MCA";
-    document.querySelector("#sf-year").value = student?.academic_year || "2026–2027";
-    document.querySelector("#sf-grad").value = student?.grad_pct ?? 80;
+    document.querySelector("#sf-course").value = student?.course || document.querySelector("#sf-course").options[0]?.value || "MCA";
+    document.querySelector("#sf-year").value = student?.academic_year || document.querySelector("#sf-year").options[0]?.value || "2026–2027";
+    document.querySelector("#sf-grad").value = student?.grad_pct ?? "";
     document.querySelector("#sf-backlogs").value = student?.backlogs ?? 0;
-    document.querySelector("#sf-10th").value = student?.tenth_pct ?? 80;
-    document.querySelector("#sf-12th").value = student?.twelfth_pct ?? 78;
+    document.querySelector("#sf-10th").value = student?.tenth_pct ?? "";
+    document.querySelector("#sf-12th").value = student?.twelfth_pct ?? "";
     document.querySelector("#sf-placement").value = student?.placement_status || "Not Placed";
     document.querySelector("#sf-company").value = student?.placed_company || "";
-    document.querySelector("#sf-skills").value = (student?.skills || ["Python", "SQL"]).join(", ");
+    document.querySelector("#sf-skills").value = (student?.skills || []).join(", ");
     document.querySelector("#sf-eligible").checked = student ? Boolean(student.is_eligible) : true;
     formModal.hidden = false;
   }
@@ -299,5 +313,11 @@
     }
   });
 
-  fetchStudents();
+  api.getSettings()
+    .then((settings) => {
+      const preferredSize = settings?.admin_preferences?.records_per_page;
+      if (preferredSize) state.page_size = Number(preferredSize);
+    })
+    .catch(() => {})
+    .finally(() => fetchStudents());
 })();

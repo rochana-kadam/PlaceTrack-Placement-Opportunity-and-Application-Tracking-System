@@ -36,14 +36,14 @@
     notifPrefs = { ...(res.notification_preferences || {}) };
     document.querySelector("#set-name").textContent = res.name || "—";
     document.querySelector("#set-email").textContent = res.email || "—";
-    document.querySelector("#set-phone").textContent = res.contact_number || "+91 98765 43210";
+    document.querySelector("#set-phone").textContent = res.contact_number || "—";
     document.querySelector("#set-role").textContent = res.role_display || "Training & Placement Officer";
     document.querySelector("#set-inst").textContent = res.institution || "—";
 
     const admin = res.admin_preferences || {};
     document.querySelector("#pref-year").value = admin.default_academic_year || "2026–2027";
     document.querySelector("#pref-view").value = admin.default_application_view || "All Applications";
-    document.querySelector("#pref-rows").value = String(admin.records_per_page || 5);
+    document.querySelector("#pref-rows").value = String(admin.records_per_page || 25);
 
     document.querySelector("#ep-name").value = res.name || "";
     document.querySelector("#ep-phone").value = res.contact_number || "";
@@ -102,7 +102,11 @@
         institution: document.querySelector("#ep-inst").value.trim(),
       });
       const currentUser = api.getUser() || {};
-      api.saveSession(api.getToken(), { ...currentUser, name: updated.name });
+      const nextUser = { ...currentUser, name: updated.name, institution: updated.institution };
+      if (api.getToken()) {
+        api.saveSession(api.getToken(), nextUser);
+      }
+      window.dispatchEvent(new CustomEvent("placetrack:profile-updated", { detail: nextUser }));
       applySettings(updated);
       profileModal.hidden = true;
       api.showToast("Profile details updated.");
@@ -169,7 +173,8 @@
   document.querySelector("#set-logout-btn")?.addEventListener("click", async () => {
     await api.logout();
     api.clearSession();
-    window.location.href = "../index.html";
+    sessionStorage.removeItem("tpo_demo_dismissed");
+    window.location.reload();
   });
 
   loadSettings();
