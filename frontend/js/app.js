@@ -7,8 +7,11 @@ signInForm.addEventListener("submit", (event) => {
   if (!signInForm.reportValidity()) return;
 
   // Frontend-only sign-in state. Passwords are never persisted.
-  window.PlaceTrackAuth.signIn(document.querySelector("#email").value.trim());
-  window.location.href = "pages/student-dashboard.html";
+  const email = document.querySelector("#email").value.trim();
+  const role = /coordinator/.test(email.toLowerCase()) ? "coordinator" : /tpo|placement/.test(email.toLowerCase()) ? "tpo" : "student";
+  window.PlaceTrackAuth.signIn(email, role);
+  window.PlaceTrackAuth.setRole(role);
+  window.location.href = role === "coordinator" ? "pages/coordinator-dashboard.html" : role === "tpo" ? "pages/tpo-dashboard.html" : "pages/student-dashboard.html";
 });
 
 passwordToggle.addEventListener("click", () => {
