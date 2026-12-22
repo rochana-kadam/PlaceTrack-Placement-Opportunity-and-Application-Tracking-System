@@ -32,6 +32,8 @@
 
   async function request(path, options = {}, fallbackFn) {
     const token = getToken();
+    const method = String(options.method || "GET").toUpperCase();
+    const isRead = method === "GET";
     if (!token && fallbackFn) {
       return fallbackFn();
     }
@@ -44,10 +46,10 @@
 
     try {
       const res = await fetch(`${getApiBase()}${path}`, { ...options, headers });
-      if (res.status === 401 && !window.location.pathname.endsWith("index.html")) {
+      if (res.status === 401) {
         clearSession();
-        window.location.href = "../index.html";
-        throw new Error("Session expired. Please sign in again.");
+        window.dispatchEvent(new CustomEvent("placetrack:auth-required"));
+        throw new Error("Session expired. Please sign in to the MySQL backend again.");
       }
       if (!res.ok) {
         let detail = `Request failed (${res.status})`;
@@ -64,8 +66,10 @@
       if (res.status === 204) return null;
       return res.json();
     } catch (err) {
-      if ((err.message === "Failed to fetch" || err.name === "TypeError") && fallbackFn) {
-        return fallbackFn();
+      // Never silently fake database writes in localStorage when authenticated
+      if ((err.message === "Failed to fetch" || err.name === "TypeError")) {
+        if (!token && isRead && fallbackFn) return fallbackFn();
+        throw new Error("Cannot reach FastAPI backend on port 8000. Changes were NOT saved to MySQL.");
       }
       throw err;
     }
@@ -151,6 +155,10 @@
     getToken,
     saveSession,
     clearSession,
+    checkHealth: () =>
+      fetch(`${getApiBase().replace(/\/api\/v1\/?$/, "")}/health`)
+        .then((res) => res.ok)
+        .catch(() => false),
     escapeHtml,
     showToast,
     formatDate,
