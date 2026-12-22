@@ -139,7 +139,8 @@
         <form id="drive-crud-form" class="tpo-crud-form">
           <div class="field">
             <label for="d-company">Company Name *</label>
-            <input id="d-company" type="text" required />
+            <input id="d-company" list="drives-companies-datalist" type="text" placeholder="Select or type partner company" required />
+            <datalist id="drives-companies-datalist"></datalist>
           </div>
           <div class="field">
             <label for="d-title">Drive / Event Title *</label>
