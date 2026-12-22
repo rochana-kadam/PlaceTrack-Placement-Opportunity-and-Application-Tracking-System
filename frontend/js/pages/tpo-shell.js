@@ -102,7 +102,100 @@
   async function doLogout() {
     await api.logout();
     api.clearSession();
-    window.location.href = "../index.html";
+    sessionStorage.removeItem("tpo_demo_dismissed");
+    window.location.reload();
+  }
+
+  // Database connection banner & built-in TPO sign-in modal (no DevTools needed)
+  const mainWrap = document.querySelector(".tpo-main");
+  const isLive = Boolean(api.getToken());
+  if (mainWrap && header) {
+    const connBar = document.createElement("div");
+    connBar.className = `tpo-conn-bar ${isLive ? "is-live" : "is-demo"}`;
+    connBar.id = "tpo-conn-bar";
+    connBar.innerHTML = isLive
+      ? `<span><strong class="tpo-conn-dot"></strong>Connected to live MySQL / FastAPI database</span>`
+      : `<span><strong>Demo Mode (Browser Only):</strong> Changes are NOT saving to MySQL yet.</span>
+         <button class="tpo-conn-btn" id="tpo-open-login-btn" type="button">Sign In to Save to MySQL</button>`;
+    header.insertAdjacentElement("afterend", connBar);
+  }
+
+  const loginModal = document.createElement("div");
+  loginModal.className = "tpo-modal-backdrop";
+  loginModal.id = "tpo-backend-login-modal";
+  loginModal.hidden = true;
+  loginModal.innerHTML = `
+    <div class="tpo-modal" role="dialog" aria-modal="true" aria-labelledby="tpo-login-modal-title">
+      <button class="tpo-modal__close" id="tpo-close-login-modal" type="button" aria-label="Close">×</button>
+      <h3 id="tpo-login-modal-title" style="margin:0 0 8px;font-family:'Poppins',sans-serif;font-size:18px;font-weight:600;color:var(--navy);">Sign In to PlaceTrack MySQL</h3>
+      <p style="margin:0 0 16px;font-size:13px;color:#475569;line-height:1.5;">
+        Sign in with your TPO officer account so every new job, drive, and update saves directly into your MySQL database.
+      </p>
+      <div class="tpo-alert-error" id="tpo-login-error" hidden></div>
+      <form id="tpo-backend-login-form" class="tpo-form-grid">
+        <div class="tpo-filter-field is-full">
+          <label for="tpo-login-email">TPO Email</label>
+          <input class="tpo-control" id="tpo-login-email" type="email" value="abhilasha@placetrack.edu" required />
+        </div>
+        <div class="tpo-filter-field is-full">
+          <label for="tpo-login-password">Password</label>
+          <input class="tpo-control" id="tpo-login-password" type="password" value="Admin@123" required />
+        </div>
+        <div class="is-full" style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">
+          <button class="tpo-btn tpo-btn--secondary" id="tpo-demo-only-btn" type="button">Use Demo Mode</button>
+          <button class="tpo-btn tpo-btn--primary" id="tpo-login-submit-btn" type="submit">Sign In &amp; Connect</button>
+        </div>
+      </form>
+    </div>`;
+  document.body.appendChild(loginModal);
+
+  function openLoginModal() {
+    loginModal.hidden = false;
+  }
+
+  function closeLoginModal() {
+    loginModal.hidden = true;
+    sessionStorage.setItem("tpo_demo_dismissed", "1");
+  }
+
+  document.querySelector("#tpo-open-login-btn")?.addEventListener("click", openLoginModal);
+  document.querySelector("#tpo-close-login-modal")?.addEventListener("click", closeLoginModal);
+  document.querySelector("#tpo-demo-only-btn")?.addEventListener("click", closeLoginModal);
+
+  window.addEventListener("placetrack:auth-required", () => {
+    openLoginModal();
+  });
+
+  document.querySelector("#tpo-backend-login-form")?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const errEl = document.querySelector("#tpo-login-error");
+    const submitBtn = document.querySelector("#tpo-login-submit-btn");
+    const email = document.querySelector("#tpo-login-email").value.trim();
+    const password = document.querySelector("#tpo-login-password").value;
+    if (errEl) errEl.hidden = true;
+    submitBtn.disabled = true;
+    try {
+      const res = await api.login(email, password);
+      if (res?.user?.role !== "tpo") {
+        throw new Error("Please sign in with a TPO officer account.");
+      }
+      api.saveSession(res.access_token, res.user);
+      sessionStorage.removeItem("tpo_demo_dismissed");
+      window.location.reload();
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = err.message || "Unable to connect to FastAPI on port 8000.";
+        errEl.hidden = false;
+      }
+    } finally {
+      submitBtn.disabled = false;
+    }
+  });
+
+  if (!isLive && !sessionStorage.getItem("tpo_demo_dismissed")) {
+    api.checkHealth().then((online) => {
+      if (online) openLoginModal();
+    });
   }
 
   document.querySelector("#tpo-logout-btn")?.addEventListener("click", doLogout);
