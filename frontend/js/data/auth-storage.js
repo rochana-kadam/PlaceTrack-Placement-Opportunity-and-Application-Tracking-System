@@ -9,8 +9,8 @@
     }
   }
 
-  function signIn(email) {
-    const session = { authenticated: true, email: String(email || "").trim(), signedInAt: new Date().toISOString() };
+  function signIn(email, role = "student") {
+    const session = { authenticated: true, email: String(email || "").trim(), role, signedInAt: new Date().toISOString() };
     try {
       sessionStorage.setItem(key, JSON.stringify(session));
     } catch {
@@ -27,5 +27,13 @@
     }
   }
 
-  window.PlaceTrackAuth = { read, signIn, signOut };
+  function setRole(role) {
+    const session = read();
+    session.role = role;
+    try { sessionStorage.setItem(key, JSON.stringify(session)); } catch {}
+    try { sessionStorage.setItem("placetrack.role", role); } catch {}
+  }
+  function role() { return read().role || (() => { try { return sessionStorage.getItem("placetrack.role") || "student"; } catch { return "student"; } })(); }
+
+  window.PlaceTrackAuth = { read, signIn, signOut, setRole, role };
 })();
