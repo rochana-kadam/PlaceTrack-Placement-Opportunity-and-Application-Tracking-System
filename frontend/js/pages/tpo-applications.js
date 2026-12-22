@@ -248,5 +248,28 @@
     })
     .catch(() => {});
 
-  fetchApplications();
+  api.listStudents({ page_size: 1 })
+    .then((res) => {
+      if (!courseSelect || !Array.isArray(res.courses) || !res.courses.length) return;
+      const current = state.course;
+      courseSelect.innerHTML = [
+        '<option value="All">All Courses</option>',
+        ...res.courses.map((c) => `<option value="${api.escapeHtml(c)}">${api.escapeHtml(c)}</option>`),
+      ].join("");
+      courseSelect.value = res.courses.includes(current) ? current : "All";
+    })
+    .catch(() => {});
+
+  api.getSettings()
+    .then((settings) => {
+      const prefs = settings?.admin_preferences || {};
+      if (prefs.records_per_page) state.page_size = Number(prefs.records_per_page);
+      if (!qs.get("status") && prefs.default_application_view) {
+        if (prefs.default_application_view === "Shortlisted Only") state.status = "Shortlisted";
+        else if (prefs.default_application_view === "Pending Review") state.status = "Pending Review";
+        if (statusSelect) statusSelect.value = state.status;
+      }
+    })
+    .catch(() => {})
+    .finally(() => fetchApplications());
 })();
