@@ -78,6 +78,8 @@ class StudentStats(BaseModel):
 
 class StudentListResponse(BaseModel):
     stats: StudentStats
+    courses: list[str] = Field(default_factory=list)
+    academic_years: list[str] = Field(default_factory=list)
     items: list[StudentOut]
     total: int
     page: int
