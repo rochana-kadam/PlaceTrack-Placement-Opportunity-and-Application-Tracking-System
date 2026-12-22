@@ -137,10 +137,17 @@ def get_dashboard_summary(db: Session, current_user: User) -> DashboardResponse:
 
 def get_placement_reports(db: Session, academic_year: str = "2026â€“2027") -> ReportsResponse:
     """Compute placement KPIs and chart breakdowns for the selected academic year."""
-    student_stmt = select(StudentProfile)
+    all_students = db.scalars(select(StudentProfile)).all()
+    available_years = sorted(
+        {s.academic_year for s in all_students if s.academic_year},
+        reverse=True,
+    )
+    all_courses = sorted({s.course for s in all_students if s.course})
+
     if academic_year and academic_year != "All Years":
-        student_stmt = student_stmt.where(StudentProfile.academic_year == academic_year)
-    students = db.scalars(student_stmt).all()
+        students = [s for s in all_students if s.academic_year == academic_year]
+    else:
+        students = all_students
 
     total_registered = len(students)
     eligible_students = sum(1 for s in students if s.is_eligible)
@@ -160,11 +167,11 @@ def get_placement_reports(db: Session, academic_year: str = "2026â€“2027") -> Re
     ]
 
     course_counter = Counter(s.course for s in placed_students)
-    for default_course in ("MCA", "BCA", "BBA(CA)"):
-        course_counter.setdefault(default_course, 0)
+    for course in all_courses:
+        course_counter.setdefault(course, 0)
     course_wise = [
         CoursePlacementItem(course=course, placed_count=count)
-        for course, count in sorted(course_counter.items(), key=lambda item: -item[1])
+        for course, count in sorted(course_counter.items(), key=lambda item: (-item[1], item[0]))
     ]
 
     company_counter = Counter(
@@ -172,16 +179,21 @@ def get_placement_reports(db: Session, academic_year: str = "2026â€“2027") -> Re
     )
     company_wise = [
         CompanyPlacementItem(company_name=company, selected_count=count)
-        for company, count in company_counter.most_common(5)
+        for company, count in company_counter.most_common(8)
     ]
 
     month_counter = Counter(s.placed_month for s in placed_students if s.placed_month)
+    months = list(MONTH_ORDER)
+    for m in month_counter:
+        if m not in months:
+            months.append(m)
     monthly_trends = [
-        MonthlyTrendItem(month=m, placed_count=month_counter.get(m, 0)) for m in MONTH_ORDER
+        MonthlyTrendItem(month=m, placed_count=month_counter.get(m, 0)) for m in months
     ]
 
     return ReportsResponse(
         academic_year=academic_year,
+        available_academic_years=available_years,
         kpis=ReportKPIs(
             total_registered_students=total_registered,
             eligible_students=eligible_students,
@@ -203,11 +215,10 @@ def export_report_csv(db: Session, report_type: str, academic_year: str = "2026â
 
     if report_type == "students":
         writer.writerow(["Student ID", "Name", "Course", "Academic Year", "Email", "Graduation %", "Placement Status", "Placed Company"])
-        rows = db.scalars(
-            select(StudentProfile)
-            .options(joinedload(StudentProfile.user))
-            .where(StudentProfile.academic_year == academic_year)
-        ).all()
+        stmt = select(StudentProfile).options(joinedload(StudentProfile.user))
+        if academic_year and academic_year != "All Years":
+            stmt = stmt.where(StudentProfile.academic_year == academic_year)
+        rows = db.scalars(stmt).all()
         for prof in rows:
             writer.writerow([
                 prof.student_code,
@@ -228,20 +239,25 @@ def export_report_csv(db: Session, report_type: str, academic_year: str = "2026â
             writer.writerow([item.company_name, item.selected_count])
         return output.getvalue(), "company_wise_placement_report.csv"
 
-    writer.writerow(["Application ID", "Student Name", "Course", "Company", "Job Title", "Status", "Applied Date"])
-    apps = db.scalars(
+    writer.writerow(["Application ID", "Student Name", "Course", "Academic Year", "Company", "Job Title", "Status", "Applied Date"])
+    stmt = (
         select(Application)
+        .join(Application.student)
         .options(
             joinedload(Application.student).joinedload(StudentProfile.user),
             joinedload(Application.job),
         )
         .order_by(Application.applied_at.desc())
-    ).all()
+    )
+    if academic_year and academic_year != "All Years":
+        stmt = stmt.where(StudentProfile.academic_year == academic_year)
+    apps = db.scalars(stmt).all()
     for app in apps:
         writer.writerow([
             app.application_code,
             app.student.user.name,
             app.student.course,
+            app.student.academic_year,
             app.job.company_name,
             app.job.title,
             app.status,

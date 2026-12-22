@@ -52,6 +52,7 @@ class MonthlyTrendItem(BaseModel):
 
 class ReportsResponse(BaseModel):
     academic_year: str
+    available_academic_years: list[str] = Field(default_factory=list)
     kpis: ReportKPIs
     status_distribution: list[StageCount]
     total_applications: int
