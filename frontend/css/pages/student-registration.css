@@ -376,7 +376,7 @@
   }
 
   .registration-step__label {
-    font-size: 10px;
+    font-size: 11px;
     line-height: 14px;
   }
 
@@ -695,11 +695,6 @@
 }
 
 @media (max-width: 760px) {
-  .registration-layout {
-    display: flex;
-    flex-direction: column;
-  }
-
   .registration-brand {
     min-height: 0;
     padding: 28px 28px 20px;
