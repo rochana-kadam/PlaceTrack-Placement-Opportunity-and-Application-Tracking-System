@@ -1,13 +1,11 @@
-(() => {
+ (async () => {
   if (!window.PlaceTrackAuth.read().authenticated) return;
 
-  const profile = window.PlaceTrackProfile.read();
-  const activity = profile.opportunityActivity || {};
-  const records = Array.isArray(activity.applicationRecords) ? activity.applicationRecords : [];
+  const records = await window.PlaceTrackAPI.applications();
   const params = new URLSearchParams(window.location.search);
   const applicationId = params.get("applicationId") || "";
-  const record = records.find((item) => item.applicationId === applicationId);
-  const opportunities = window.PlaceTrackOpportunitiesSample || [];
+  const raw = records.find(item => item.application_id === applicationId || String(item.id) === applicationId);
+  const record = raw && {...raw,applicationId:raw.application_id,companyName:raw.company,jobTitle:raw.job_title,jobType:raw.job_type,submissionDate:raw.applied_at,applicationStatus:raw.status};
   const unavailable = document.querySelector("#application-details-unavailable");
   const content = document.querySelector(".application-details-intro");
   const overview = document.querySelector(".application-overview-card");
@@ -21,12 +19,11 @@
     return;
   }
 
-  const opportunity = opportunities.find((item) => item.id === record.opportunityId) || {};
-  const company = record.companyName || opportunity.company || "Company";
-  const jobTitle = record.jobTitle || opportunity.role || "Position";
-  const jobType = record.jobType || opportunity.type || "";
-  const location = record.location || opportunity.location || "";
-  const salary = record.salary || record.stipend || opportunity.salary || "";
+  const company = record.companyName || "Company";
+  const jobTitle = record.jobTitle || "Position";
+  const jobType = record.jobType || "";
+  const location = record.location || "";
+  const salary = record.salary || "";
   const submittedAt = record.submissionDate || record.appliedAt || record.dateApplied || "";
   const rawHistory = record.statusHistory || record.applicationStatusHistory || record.history || [];
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[character]);
@@ -43,7 +40,7 @@
     return new Intl.DateTimeFormat("en-GB", options).format(new Date(timestamp));
   };
   const history = (Array.isArray(rawHistory) ? rawHistory : []).map((entry, index) => {
-    const updatedAt = firstValue(entry.updatedAt, entry.changedAt, entry.timestamp, entry.dateTime, entry.date, entry.createdAt);
+    const updatedAt = firstValue(entry.updatedAt, entry.updated_at, entry.changedAt, entry.timestamp, entry.dateTime, entry.date, entry.createdAt, entry.created_at);
     return {
       previousStatus:firstValue(entry.previousStatus, entry.previous_status, entry.fromStatus, entry.from, ""),
       newStatus:firstValue(entry.newStatus, entry.new_status, entry.toStatus, entry.to, entry.status, entry.applicationStatus, ""),
@@ -58,7 +55,7 @@
   const latestDate = latestHistory?.updatedAt || submittedAt;
   const initials = String(company).trim().split(/\s+/).slice(0, 2).map((word) => word[0]).join("").toUpperCase();
 
-  document.querySelector("#details-company-mark").textContent = opportunity.monogram || initials || "\u2014";
+  document.querySelector("#details-company-mark").textContent = initials || "\u2014";
   document.querySelector("#details-company").textContent = company;
   document.querySelector("#details-job-title").textContent = jobTitle;
   document.querySelector("#details-job-type").textContent = jobType || "Job type unavailable";
@@ -67,6 +64,56 @@
   const statusBadge = document.querySelector("#details-current-status");
   statusBadge.textContent = currentStatus;
   statusBadge.dataset.status = currentStatus.toLocaleLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const actionPanel = document.querySelector("#application-actions");
+  const withdrawButton = document.querySelector("#application-withdraw");
+  const actionStatus = document.querySelector("#application-action-status");
+  const withdrawDialog = document.querySelector("#withdraw-dialog");
+  const withdrawDialogRole = document.querySelector("#withdraw-dialog-role");
+  const withdrawDialogError = document.querySelector("#withdraw-dialog-error");
+  const cancelWithdrawButton = document.querySelector("#cancel-withdraw");
+  const confirmWithdrawButton = document.querySelector("#confirm-withdraw");
+  const canWithdraw = ["Applied", "Assessment", "Under Review"].includes(record.source_status || currentStatus);
+  actionPanel.hidden = !canWithdraw;
+  withdrawButton.hidden = !canWithdraw;
+  if (withdrawDialogRole) withdrawDialogRole.textContent = `${jobTitle} at ${company}`;
+  if (params.get("withdrawn") === "1") {
+    actionPanel.hidden = false;
+    withdrawButton.hidden = true;
+    actionStatus.textContent = "Application withdrawn.";
+    params.delete("withdrawn");
+    const cleanQuery = params.toString();
+    window.history.replaceState(null, "", `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ""}`);
+  }
+  withdrawButton.addEventListener("click", () => {
+    withdrawDialogError.textContent = "";
+    withdrawDialogError.hidden = true;
+    confirmWithdrawButton.disabled = false;
+    confirmWithdrawButton.textContent = "Confirm Withdrawal";
+    withdrawDialog.showModal();
+  });
+  cancelWithdrawButton.addEventListener("click", () => withdrawDialog.close());
+  withdrawDialog.addEventListener("click", (event) => {
+    if (event.target === withdrawDialog) withdrawDialog.close();
+  });
+  confirmWithdrawButton.addEventListener("click", async () => {
+    confirmWithdrawButton.disabled = true;
+    confirmWithdrawButton.textContent = "Withdrawing…";
+    withdrawButton.disabled = true;
+    withdrawDialogError.hidden = true;
+    try {
+      await window.PlaceTrackAPI.request(`/student/applications/${record.id}/withdraw`, { method: "PATCH" });
+      withdrawDialog.close();
+      const nextParams = new URLSearchParams(window.location.search);
+      nextParams.set("withdrawn", "1");
+      window.location.href = `${window.location.pathname}?${nextParams.toString()}`;
+    } catch (error) {
+      withdrawDialogError.textContent = error.message || "Could not withdraw this application.";
+      withdrawDialogError.hidden = false;
+      confirmWithdrawButton.disabled = false;
+      confirmWithdrawButton.textContent = "Confirm Withdrawal";
+      withdrawButton.disabled = false;
+    }
+  });
   document.querySelector("#details-application-id").textContent = record.applicationId || "\u2014";
   document.querySelector("#details-applied-date").textContent = formatDate(submittedAt);
   document.querySelector("#info-application-id").textContent = record.applicationId || "\u2014";
