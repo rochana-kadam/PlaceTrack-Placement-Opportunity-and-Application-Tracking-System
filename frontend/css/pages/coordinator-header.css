@@ -13,5 +13,11 @@
 .tpo-app[data-page] .coord-user b,.tpo-app[data-page] .coord-detail-profile b,.tpo-app[data-page] .settings-header-user b{color:#172d4b;font:500 13px/18px Inter,Arial,sans-serif}
 .tpo-app[data-page] .coord-user small,.tpo-app[data-page] .coord-detail-profile small,.tpo-app[data-page] .settings-header-user small{color:#64748b;font:400 11px/15px Inter,Arial,sans-serif}
 .tpo-app[data-page] .coord-menu,.tpo-app[data-page] .coord-detail-chevron,.tpo-app[data-page] .settings-header-chevron{display:none!important}
+.tpo-app[data-page] .coord-profile-wrap{position:relative;flex:0 0 auto}
+.tpo-app[data-page] .coord-profile-trigger{display:flex;align-items:center;gap:10px;padding:4px 8px;border:0;border-radius:10px;background:transparent;text-align:left;cursor:pointer}
+.tpo-app[data-page] .coord-profile-trigger:hover{background:#f3f6fa}
+.tpo-app[data-page] .coord-profile-trigger .coord-user,.tpo-app[data-page] .coord-profile-trigger .coord-detail-profile,.tpo-app[data-page] .coord-profile-trigger .settings-header-user{flex:0 1 auto;min-width:0}
+.tpo-app[data-page] .coord-profile-caret{width:14px;height:14px;flex:0 0 14px;fill:none;stroke:#64748b;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-left:2px}
+.tpo-app[data-page] .coord-profile-wrap .tpo-profile__menu{top:52px;right:0;z-index:40}
 @media(max-width:900px){.tpo-app[data-page] .coord-user,.tpo-app[data-page] .coord-detail-profile,.tpo-app[data-page] .settings-header-user{display:none}.tpo-app[data-page] .coord-search,.tpo-app[data-page] .coord-detail-search,.tpo-app[data-page] .settings-header-search{width:min(328px,40vw);max-width:328px}}
 @media(max-width:640px){.tpo-app[data-page] .tpo-header{height:68px;min-height:68px;padding:0 14px;gap:10px}.tpo-app[data-page] .tpo-header h1{display:none}.tpo-app[data-page] .coord-search,.tpo-app[data-page] .coord-detail-search,.tpo-app[data-page] .settings-header-search{display:flex;width:auto;max-width:none;flex:1;margin:0;padding:0 8px}.tpo-app[data-page] .coord-photo,.tpo-app[data-page] .coord-avatar,.tpo-app[data-page] .coord-detail-avatar,.tpo-app[data-page] .settings-header-avatar{width:32px;height:32px;flex-basis:32px}.tpo-app[data-page] .coord-divider,.tpo-app[data-page] .coord-detail-divider,.tpo-app[data-page] .settings-header-divider{display:none}}
