@@ -22,7 +22,7 @@ CREATE USER 'placetrack_user'@'localhost' IDENTIFIED BY 'replace-with-a-unique-p
 GRANT ALL PRIVILEGES ON placetrack.* TO 'placetrack_user'@'localhost';
 ```
 
-The example URL is `mysql+pymysql://placetrack_user:...@127.0.0.1:3306/placetrack?charset=utf8mb4`. For an existing TPO database, first verify its shared schema against [`docs/mysql-compatibility-review.md`](docs/mysql-compatibility-review.md), then rehearse `backend/migrations/001_student_module.sql` on a restored clone. The migration requires existing InnoDB `student_profiles.id` and `job_opportunities.id` columns of signed `INT`; it stops before changes otherwise. This repository does not include a baseline migration for shared TPO tables. The API no longer calls `create_all()` or inserts demo records at startup; provision the complete schema before starting it.
+The example URL is `mysql+pymysql://placetrack_user:...@127.0.0.1:3306/placetrack?charset=utf8mb4`. For a brand-new database, apply the migrations in order (`000_baseline.sql`, `001_student_module.sql`, `002_coordinator_module.sql`, `003_add_work_mode.sql`). For an existing TPO database, first verify its shared schema against [`docs/mysql-compatibility-review.md`](docs/mysql-compatibility-review.md), then rehearse `backend/migrations/001_student_module.sql` and `002_coordinator_module.sql` on a restored clone. Those additive migrations require existing InnoDB parent tables with signed `INT` primary keys; they stop before changes otherwise. The API no longer calls `create_all()` or inserts demo records at startup; provision the complete schema before starting it.
 
 Start the API from `backend`:
 
@@ -51,6 +51,8 @@ Student endpoints require a Bearer access token unless stated otherwise.
 |---|---|---|
 | POST | `/api/v1/auth/register` | Create student user/profile and return token |
 | POST | `/api/v1/auth/login` | Login |
+| POST | `/api/v1/auth/forgot-password` | Request a password reset link (generic 200; logs local link to server console without SMTP) |
+| POST | `/api/v1/auth/reset-password` | Reset password using single-use reset token |
 | GET | `/api/v1/student/profile` | Read own profile |
 | PUT | `/api/v1/student/profile` | Update supported personal fields |
 | GET/PUT | `/api/v1/student/academics` | Read/update education history |
@@ -70,6 +72,9 @@ Student endpoints require a Bearer access token unless stated otherwise.
 | GET/POST | `/api/v1/student/applications` | List/apply (POST JSON `{ "opportunity_id": 1 }`) |
 | GET | `/api/v1/student/applications/{id}` | Own application and status history |
 | PATCH | `/api/v1/student/applications/{id}/withdraw` | Withdraw when allowed |
+| GET | `/api/v1/student/interviews` | List own scheduled/past interviews |
+| GET/POST | `/api/v1/student/support` | List own support tickets or submit a new ticket |
+| POST | `/api/v1/student/support/{ticket_id}/messages` | Reply on an own support ticket |
 | GET | `/api/v1/student/notifications` | Own notifications; optional `unread_only=true` |
 | GET | `/api/v1/student/notifications/unread-count` | Unread count |
 | PATCH | `/api/v1/student/notifications/{id}/read` | Mark one read |
