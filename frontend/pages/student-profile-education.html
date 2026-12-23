@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script src="../js/data/api.js" defer></script>
+
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#172d4b">
@@ -11,8 +13,10 @@
     <link rel="stylesheet" href="../css/shared.css">
     <link rel="stylesheet" href="../css/pages/student-profile-personal.css">
     <link rel="stylesheet" href="../css/pages/student-profile-education.css">
+    <script src="../js/data/auth-storage.js" defer></script>
     <script src="../js/data/profile-storage.js" defer></script>
     <script src="../js/pages/student-profile-education.js" defer></script>
+    <script src="../js/pages/student-profile-notifications.js" defer></script>
   </head>
   <body>
     <div class="profile-app">
@@ -57,9 +61,9 @@
               <div class="header-popover notification-popover" id="notification-popover" hidden>You’re all caught up.</div>
             </div>
             <span class="header-divider" aria-hidden="true"></span>
-            <img class="top-avatar" src="../assets/images/student-avatar-profile.png" alt="">
+            <img class="top-avatar" src="../assets/images/student-avatar-small.png" alt="">
             <button class="account-button" type="button" aria-expanded="false" aria-controls="account-popover">
-              <span class="account-button__text"><strong>Aarav Sharma</strong><small>Student</small></span>
+              <span class="account-button__text"><strong>Student</strong><small>Student</small></span>
               <span class="account-chevron"><img src="../assets/icons/account-chevron.svg" alt=""></span>
             </button>
             <div class="header-popover account-popover" id="account-popover" hidden>
@@ -93,7 +97,7 @@
             <a class="profile-step" href="student-profile-skills.html">
               <span class="profile-step__number">3</span><span class="profile-step__copy"><strong>Skills &amp; certifications</strong><small>Not started</small></span>
             </a>
-            <a class="profile-step" href="#resume">
+            <a class="profile-step" href="student-profile-resume.html">
               <span class="profile-step__number">4</span><span class="profile-step__copy"><strong>Resume</strong><small>Not started</small></span>
             </a>
           </nav>
@@ -106,29 +110,29 @@
                 <div class="education-card__fields education-card__fields--top">
                   <div class="education-field">
                     <label for="tenth-institution">Institution name</label>
-                    <input id="tenth-institution" name="tenthInstitution" type="text" value="Kendriya Vidyalaya, Pune" required maxlength="120" aria-describedby="tenth-institution-error">
+                    <input id="tenth-institution" name="tenthInstitution" type="text" placeholder="Enter school name" required maxlength="120" aria-describedby="tenth-institution-error">
                     <span class="education-field__error" id="tenth-institution-error"></span>
                   </div>
                   <div class="education-field">
                     <label for="tenth-board">Board</label>
-                    <input id="tenth-board" name="tenthBoard" type="text" value="CBSE" required maxlength="60" aria-describedby="tenth-board-error">
+                    <input id="tenth-board" name="tenthBoard" type="text" placeholder="e.g. CBSE" required maxlength="60" aria-describedby="tenth-board-error">
                     <span class="education-field__error" id="tenth-board-error"></span>
                   </div>
                 </div>
                 <div class="education-card__fields education-card__fields--bottom">
                   <div class="education-field">
                     <label for="tenth-course">Course / Qualification</label>
-                    <input id="tenth-course" name="tenthCourse" type="text" value="Secondary school" required maxlength="80" aria-describedby="tenth-course-error">
+                    <input id="tenth-course" name="tenthCourse" type="text" placeholder="e.g. Secondary school" required maxlength="80" aria-describedby="tenth-course-error">
                     <span class="education-field__error" id="tenth-course-error"></span>
                   </div>
                   <div class="education-field education-field--numeric">
                     <label for="tenth-year">Passing year</label>
-                    <input id="tenth-year" name="tenthYear" type="text" inputmode="numeric" value="2019" data-validation="year" required aria-describedby="tenth-year-error">
+                    <input id="tenth-year" name="tenthYear" type="text" inputmode="numeric" placeholder="e.g. 2019" data-validation="year" required aria-describedby="tenth-year-error">
                     <span class="education-field__error" id="tenth-year-error"></span>
                   </div>
                   <div class="education-field education-field--numeric">
                     <label for="tenth-percentage">Percentage</label>
-                    <input id="tenth-percentage" name="tenthPercentage" type="text" inputmode="decimal" value="92.4%" data-validation="percentage" required aria-describedby="tenth-percentage-error">
+                    <input id="tenth-percentage" name="tenthPercentage" type="text" inputmode="decimal" placeholder="e.g. 92.4%" data-validation="percentage" required aria-describedby="tenth-percentage-error">
                     <span class="education-field__error" id="tenth-percentage-error"></span>
                   </div>
                 </div>
@@ -140,29 +144,29 @@
                 <div class="education-card__fields education-card__fields--top">
                   <div class="education-field">
                     <label for="twelfth-institution">Institution name</label>
-                    <input id="twelfth-institution" name="twelfthInstitution" type="text" value="Fergusson Junior College" required maxlength="120" aria-describedby="twelfth-institution-error">
+                    <input id="twelfth-institution" name="twelfthInstitution" type="text" placeholder="Enter junior college / diploma name" required maxlength="120" aria-describedby="twelfth-institution-error">
                     <span class="education-field__error" id="twelfth-institution-error"></span>
                   </div>
                   <div class="education-field">
                     <label for="twelfth-board">Board</label>
-                    <input id="twelfth-board" name="twelfthBoard" type="text" value="MSBSHSE" required maxlength="60" aria-describedby="twelfth-board-error">
+                    <input id="twelfth-board" name="twelfthBoard" type="text" placeholder="e.g. MSBSHSE" required maxlength="60" aria-describedby="twelfth-board-error">
                     <span class="education-field__error" id="twelfth-board-error"></span>
                   </div>
                 </div>
                 <div class="education-card__fields education-card__fields--bottom">
                   <div class="education-field">
                     <label for="twelfth-course">Course / Qualification</label>
-                    <input id="twelfth-course" name="twelfthCourse" type="text" value="Science (PCM)" required maxlength="80" aria-describedby="twelfth-course-error">
+                    <input id="twelfth-course" name="twelfthCourse" type="text" placeholder="e.g. Science (PCM)" required maxlength="80" aria-describedby="twelfth-course-error">
                     <span class="education-field__error" id="twelfth-course-error"></span>
                   </div>
                   <div class="education-field education-field--numeric">
                     <label for="twelfth-year">Passing year</label>
-                    <input id="twelfth-year" name="twelfthYear" type="text" inputmode="numeric" value="2021" data-validation="year" required aria-describedby="twelfth-year-error">
+                    <input id="twelfth-year" name="twelfthYear" type="text" inputmode="numeric" placeholder="e.g. 2021" data-validation="year" required aria-describedby="twelfth-year-error">
                     <span class="education-field__error" id="twelfth-year-error"></span>
                   </div>
                   <div class="education-field education-field--numeric">
                     <label for="twelfth-percentage">Percentage</label>
-                    <input id="twelfth-percentage" name="twelfthPercentage" type="text" inputmode="decimal" value="89.2%" data-validation="percentage" required aria-describedby="twelfth-percentage-error">
+                    <input id="twelfth-percentage" name="twelfthPercentage" type="text" inputmode="decimal" placeholder="e.g. 89.2%" data-validation="percentage" required aria-describedby="twelfth-percentage-error">
                     <span class="education-field__error" id="twelfth-percentage-error"></span>
                   </div>
                 </div>
@@ -174,24 +178,24 @@
                 <div class="education-card__fields education-card__fields--top">
                   <div class="education-field">
                     <label for="graduation-institution">Institution name</label>
-                    <input id="graduation-institution" name="graduationInstitution" type="text" value="Fergusson College, Pune" required maxlength="120" aria-describedby="graduation-institution-error">
+                    <input id="graduation-institution" name="graduationInstitution" type="text" placeholder="Enter college name" required maxlength="120" aria-describedby="graduation-institution-error">
                     <span class="education-field__error" id="graduation-institution-error"></span>
                   </div>
                   <div class="education-field">
                     <label for="graduation-university">University</label>
-                    <input id="graduation-university" name="graduationUniversity" type="text" value="SPPU" required maxlength="80" aria-describedby="graduation-university-error">
+                    <input id="graduation-university" name="graduationUniversity" type="text" placeholder="e.g. SPPU" required maxlength="80" aria-describedby="graduation-university-error">
                     <span class="education-field__error" id="graduation-university-error"></span>
                   </div>
                 </div>
                 <div class="education-card__fields education-card__fields--bottom">
                   <div class="education-field">
                     <label for="graduation-course">Course / Qualification</label>
-                    <input id="graduation-course" name="graduationCourse" type="text" value="B.Sc. Computer Sci." required maxlength="80" aria-describedby="graduation-course-error">
+                    <input id="graduation-course" name="graduationCourse" type="text" placeholder="e.g. B.Sc. Computer Sci." required maxlength="80" aria-describedby="graduation-course-error">
                     <span class="education-field__error" id="graduation-course-error"></span>
                   </div>
                   <div class="education-field education-field--numeric">
                     <label for="graduation-year">Passing year</label>
-                    <input id="graduation-year" name="graduationYear" type="text" inputmode="numeric" value="2024" data-validation="year" required aria-describedby="graduation-year-error">
+                    <input id="graduation-year" name="graduationYear" type="text" inputmode="numeric" placeholder="e.g. 2024" data-validation="year" required aria-describedby="graduation-year-error">
                     <span class="education-field__error" id="graduation-year-error"></span>
                   </div>
                   <div class="education-field education-field--numeric">
@@ -203,12 +207,13 @@
                 <div class="education-card__fields education-card__fields--backlogs">
                   <div class="education-field">
                     <label for="graduation-active-backlogs">Active backlogs (number)</label>
-                    <input id="graduation-active-backlogs" name="graduationActiveBacklogs" type="number" inputmode="numeric" min="0" step="1" value="0" data-validation="backlog-count" required aria-describedby="graduation-active-backlogs-error">
+                    <input id="graduation-active-backlogs" name="graduationActiveBacklogs" type="number" inputmode="numeric" min="0" step="1" placeholder="0" data-validation="backlog-count" required aria-describedby="graduation-active-backlogs-error">
                     <span class="education-field__error" id="graduation-active-backlogs-error"></span>
                   </div>
                   <div class="education-field">
                     <label for="graduation-past-backlogs">Past backlogs (cleared)</label>
-                    <input id="graduation-past-backlogs" name="graduationPastBacklogs" type="number" inputmode="numeric" min="0" step="1" value="0" data-validation="backlog-count" required aria-describedby="graduation-past-backlogs-error">
+                    <input id="graduation-past-backlogs" name="graduationPastBacklogs" type="number" inputmode="numeric" min="0" step="1" placeholder="0" data-validation="backlog-count" required aria-describedby="graduation-past-backlogs-error">
+                    <span class="education-field__error" id="graduation-past-backlogs-error"></span>
                   </div>
                 </div>
               </section>
@@ -219,24 +224,24 @@
                 <div class="education-card__fields education-card__fields--top">
                   <div class="education-field">
                     <label for="current-institution">Institution name</label>
-                    <input id="current-institution" name="currentInstitution" type="text" value="Modern College, Pune" required maxlength="120" aria-describedby="current-institution-error">
+                    <input id="current-institution" name="currentInstitution" type="text" placeholder="Enter current college name" required maxlength="120" aria-describedby="current-institution-error">
                     <span class="education-field__error" id="current-institution-error"></span>
                   </div>
                   <div class="education-field">
                     <label for="current-university">University</label>
-                    <input id="current-university" name="currentUniversity" type="text" value="SPPU" required maxlength="80" aria-describedby="current-university-error">
+                    <input id="current-university" name="currentUniversity" type="text" placeholder="e.g. SPPU" required maxlength="80" aria-describedby="current-university-error">
                     <span class="education-field__error" id="current-university-error"></span>
                   </div>
                 </div>
                 <div class="education-card__fields education-card__fields--bottom">
                   <div class="education-field">
                     <label for="current-course">Course / Qualification</label>
-                    <input id="current-course" name="currentCourse" type="text" value="MCA" required maxlength="80" aria-describedby="current-course-error">
+                    <input id="current-course" name="currentCourse" type="text" placeholder="e.g. MCA" required maxlength="80" aria-describedby="current-course-error">
                     <span class="education-field__error" id="current-course-error"></span>
                   </div>
                   <div class="education-field">
                     <label for="current-year">Expected passing year</label>
-                    <input id="current-year" name="currentYear" type="text" inputmode="numeric" value="2026" data-validation="year" required aria-describedby="current-year-error">
+                    <input id="current-year" name="currentYear" type="text" inputmode="numeric" placeholder="e.g. 2026" data-validation="year" required aria-describedby="current-year-error">
                     <span class="education-field__error" id="current-year-error"></span>
                   </div>
                   <div class="education-field education-field--numeric">
@@ -248,12 +253,12 @@
                 <div class="education-card__fields education-card__fields--backlogs">
                   <div class="education-field">
                     <label for="current-active-backlogs">Active backlogs (number)</label>
-                    <input id="current-active-backlogs" name="currentActiveBacklogs" type="number" inputmode="numeric" min="0" step="1" value="0" data-validation="backlog-count" required aria-describedby="current-active-backlogs-error">
+                    <input id="current-active-backlogs" name="currentActiveBacklogs" type="number" inputmode="numeric" min="0" step="1" placeholder="0" data-validation="backlog-count" required aria-describedby="current-active-backlogs-error">
                     <span class="education-field__error" id="current-active-backlogs-error"></span>
                   </div>
                   <div class="education-field">
                     <label for="current-past-backlogs">Past backlogs (cleared)</label>
-                    <input id="current-past-backlogs" name="currentPastBacklogs" type="number" inputmode="numeric" min="0" step="1" value="0" data-validation="backlog-count" required aria-describedby="current-past-backlogs-error">
+                    <input id="current-past-backlogs" name="currentPastBacklogs" type="number" inputmode="numeric" min="0" step="1" placeholder="0" data-validation="backlog-count" required aria-describedby="current-past-backlogs-error">
                     <span class="education-field__error" id="current-past-backlogs-error"></span>
                   </div>
                 </div>

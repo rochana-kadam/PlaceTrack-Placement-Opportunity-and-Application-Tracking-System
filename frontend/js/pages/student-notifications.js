@@ -1,98 +1,17 @@
-(() => {
-  if (!window.PlaceTrackAuth.read().authenticated) return;
-
-  const profile = window.PlaceTrackProfile.read();
-  const records = profile.opportunityActivity?.applicationRecords || [];
-  const notificationStore = window.PlaceTrackNotifications;
-  const list = document.querySelector("#notification-list");
-  const empty = document.querySelector("#notifications-empty");
-  const markAllButton = document.querySelector("#notifications-mark-all");
-  const tabs = [...document.querySelectorAll("[data-filter]")];
-  let activeFilter = "all";
-
-  const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[character]);
-  const allNotifications = () => notificationStore.getAll(records);
-  const formatDate = (value) => {
-    const parsed = Date.parse(value || "");
-    if (!parsed) return "Date unavailable";
-    return new Intl.DateTimeFormat("en-GB", { day:"numeric", month:"long", year:"numeric" }).format(new Date(parsed));
-  };
-  const typeFor = (item) => item.type === "application" && item.category === "Interview" ? "application-interview" : item.type;
-  const iconFor = (type) => {
-    if (type === "interview" || type === "application-interview") return '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M6.5 2.5v3M13.5 2.5v3M3 8h14M6.5 11h2m3 0h2m-7 3h2"/></svg>';
-    if (type === "opportunity" || type === "announcement") return '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="6" width="15" height="11" rx="1.8"/><path d="M7 6V3h6v3m-10 4.5c4 2.5 10 2.5 14 0M10 10v3"/></svg>';
-    if (type === "deadline") return '<svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 1.5"/></svg>';
-    return '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.8h7l3 3V17H5zM12 3v3h3M7.5 10h5m-5 3h5"/></svg>';
-  };
-  const destinationFor = (item) => {
-    if (item.applicationId) return `student-application-details.html?applicationId=${encodeURIComponent(item.applicationId)}`;
-    if (item.relatedOpportunityId) return `student-opportunities.html?opportunityId=${encodeURIComponent(item.relatedOpportunityId)}`;
-    return "";
-  };
-
-  function render() {
-    const items = allNotifications();
-    const unreadCount = items.filter((item) => !item.isRead).length;
-    const readCount = items.length - unreadCount;
-    document.querySelector("#notifications-unread-summary").textContent = `${unreadCount} unread`;
-    document.querySelector("#notification-count-all").textContent = String(items.length);
-    document.querySelector("#notification-count-unread").textContent = String(unreadCount);
-    document.querySelector("#notification-count-read").textContent = String(readCount);
-    markAllButton.disabled = unreadCount === 0;
-
-    tabs.forEach((tab) => {
-      const active = tab.dataset.filter === activeFilter;
-      tab.classList.toggle("is-active", active);
-      tab.setAttribute("aria-pressed", String(active));
-    });
-    const shown = items.filter((item) => activeFilter === "all" || (activeFilter === "unread" ? !item.isRead : item.isRead));
-    empty.hidden = shown.length > 0;
-    list.hidden = shown.length === 0;
-    list.innerHTML = shown.map((item) => {
-      const type = typeFor(item);
-      const destination = destinationFor(item);
-      const actionLabel = item.applicationId ? "View Application" : item.relatedOpportunityId ? "View Opportunity" : "";
-      const action = destination ? `<a class="notification-card__link" data-notification-action="${escapeHtml(item.id)}" href="${destination}">${actionLabel}</a>` : "";
-      const dateTimeAttribute = item.createdAt ? escapeHtml(item.createdAt) : "";
-      return `<article class="notification-card${item.isRead ? "" : " is-unread"}" data-notification-id="${escapeHtml(item.id)}" data-type="${escapeHtml(type)}" tabindex="0" aria-label="${escapeHtml(item.title)}${item.isRead ? ", read" : ", unread"}">
-        <span class="notification-card__icon" aria-hidden="true">${iconFor(type)}</span>
-        <div class="notification-card__content"><div class="notification-card__top"><h3 class="notification-card__title">${escapeHtml(item.title)}</h3><time class="notification-card__date" datetime="${dateTimeAttribute}">${escapeHtml(formatDate(item.createdAt))}</time></div>
-          <p class="notification-card__description">${escapeHtml(item.description)}</p><div class="notification-card__actions"><span class="notification-card__badge">${escapeHtml(item.category)}</span>${action}</div></div>
-        <span class="notification-card__unread-dot" aria-label="Unread" ${item.isRead ? "hidden" : ""}></span>
-      </article>`;
-    }).join("");
-  }
-
-  tabs.forEach((tab) => tab.addEventListener("click", () => {
-    activeFilter = tab.dataset.filter;
-    render();
-  }));
-  markAllButton.addEventListener("click", () => {
-    notificationStore.markAllRead(allNotifications());
-    render();
-    window.dispatchEvent(new CustomEvent("placetrack:notifications-changed"));
-  });
-  list.addEventListener("click", (event) => {
-    const link = event.target.closest("[data-notification-action]");
-    if (link) {
-      notificationStore.markRead(link.dataset.notificationAction);
-      window.dispatchEvent(new CustomEvent("placetrack:notifications-changed"));
-      return;
-    }
-    const card = event.target.closest("[data-notification-id]");
-    if (!card) return;
-    notificationStore.markRead(card.dataset.notificationId);
-    render();
-    window.dispatchEvent(new CustomEvent("placetrack:notifications-changed"));
-  });
-  list.addEventListener("keydown", (event) => {
-    if (!(["Enter", " "].includes(event.key))) return;
-    const card = event.target.closest("[data-notification-id]");
-    if (!card || event.target.closest("a")) return;
-    event.preventDefault();
-    notificationStore.markRead(card.dataset.notificationId);
-    render();
-    window.dispatchEvent(new CustomEvent("placetrack:notifications-changed"));
-  });
+(async () => {
+  if(!PlaceTrackAuth.read().authenticated)return;
+  const list=document.querySelector("#notification-list"),empty=document.querySelector("#notifications-empty"),markAll=document.querySelector("#notifications-mark-all"),tabs=[...document.querySelectorAll("[data-filter]")];
+  let items=(await PlaceTrackAPI.notifications()).map(n=>({id:n.id,title:n.title,description:n.message,category:n.category,actionLabel:n.action_label,actionTarget:n.action_target,isRead:n.is_read,createdAt:n.created_at,type:(n.category||"").toLowerCase().includes("deadline")?"deadline":"application"})),filter="all";
+  const escape=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const safeHref=value=>{const raw=String(value??"").trim();return (/^https?:\/\//i.test(raw)||/^[a-z0-9_/-]+\.html(?:\?[^#\s]*)?(?:#[^\s]*)?$/i.test(raw))?raw:"";};
+  const iconSvg = type => type === "deadline"
+    ? '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="3" y="4" width="14" height="13" rx="2"/><path d="M7 2.5v3m6-3v3M3 8.5h14"/></svg>'
+    : '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3a4.5 4.5 0 0 0-4.5 4.5v3.2L4 13.5h12l-1.5-2.8V7.5A4.5 4.5 0 0 0 10 3Z"/><path d="M8.3 15.5a2 2 0 0 0 3.4 0"/></svg>';
+  function render(){const unread=items.filter(x=>!x.isRead).length,read=items.length-unread;document.querySelector("#notifications-unread-summary").textContent=`${unread} unread`;document.querySelector("#notification-count-all").textContent=items.length;document.querySelector("#notification-count-unread").textContent=unread;document.querySelector("#notification-count-read").textContent=read;markAll.disabled=!unread;tabs.forEach(t=>{const active=t.dataset.filter===filter;t.classList.toggle("is-active",active);t.setAttribute("aria-pressed",String(active));});const shown=items.filter(x=>filter==="all"||(filter==="unread"?!x.isRead:x.isRead));empty.hidden=shown.length>0;list.hidden=!shown.length;list.innerHTML=shown.map(x=>{const target=safeHref(x.actionTarget);return `<article class="notification-card${x.isRead?"":" is-unread"}" data-notification-id="${x.id}" data-type="${escape(x.type)}" tabindex="0" aria-label="${escape(x.title)}${x.isRead?", read":", unread"}"><span class="notification-card__icon" aria-hidden="true">${iconSvg(x.type)}</span><div class="notification-card__content"><div class="notification-card__top"><h3 class="notification-card__title">${escape(x.title)}</h3><time class="notification-card__date">${escape(new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"long",year:"numeric"}).format(new Date(x.createdAt)))}</time></div><p class="notification-card__description">${escape(x.description)}</p><div class="notification-card__actions"><span class="notification-card__badge">${escape(x.category)}</span>${target?`<a class="notification-card__link" data-notification-action="${x.id}" href="${escape(target)}">${escape(x.actionLabel||"View details")}</a>`:""}</div></div><span class="notification-card__unread-dot" ${x.isRead?"hidden":""}></span></article>`;}).join("");}
+  async function readOne(id){const item=items.find(x=>String(x.id)===String(id));if(!item||item.isRead)return;await PlaceTrackAPI.request(`/student/notifications/${id}/read`,{method:"PATCH"});item.isRead=true;render();window.dispatchEvent(new CustomEvent("placetrack:notifications-changed"));}
+  tabs.forEach(tab=>tab.addEventListener("click",()=>{filter=tab.dataset.filter;render();}));
+  markAll.addEventListener("click",async()=>{await PlaceTrackAPI.request("/student/notifications/read-all",{method:"POST"});items.forEach(x=>x.isRead=true);render();window.dispatchEvent(new CustomEvent("placetrack:notifications-changed"));});
+  list.addEventListener("click",async event=>{const actionLink=event.target.closest("[data-notification-action]");if(actionLink){const card=actionLink.closest("[data-notification-id]");const id=card?.dataset.notificationId;const item=items.find(x=>String(x.id)===String(id));if(item&&!item.isRead){event.preventDefault();try{await readOne(id);}catch{}window.location.href=actionLink.href;}return;}const item=event.target.closest("[data-notification-id]");if(item)readOne(item.dataset.notificationId).catch(()=>{});});
+  list.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){const item=event.target.closest("[data-notification-id]");if(item){event.preventDefault();readOne(item.dataset.notificationId);}}});
   render();
-})();
+})().catch(error=>{const status=document.querySelector("#notifications-unread-summary");if(status)status.textContent=error.message;});

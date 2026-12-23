@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script src="../js/data/api.js" defer></script>
+
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#172d4b">
@@ -12,11 +14,7 @@
     <link rel="stylesheet" href="../css/pages/student-dashboard.css">
     <link rel="stylesheet" href="../css/pages/student-application-details.css">
     <script src="../js/data/auth-storage.js" defer></script>
-    <script src="../js/data/registration-storage.js" defer></script>
     <script src="../js/data/profile-storage.js" defer></script>
-    <script src="../js/data/dashboard-sample-data.js" defer></script>
-    <script src="../js/data/opportunities-sample-data.js" defer></script>
-    <script src="../js/data/notifications-data.js" defer></script>
     <script src="../js/pages/student-shell.js" defer></script>
     <script src="../js/pages/student-application-details.js" defer></script>
   </head>
@@ -49,6 +47,10 @@
             <div class="application-overview-footer">
               <span>Application ID: <strong id="details-application-id"></strong></span>
               <span>Applied on: <strong id="details-applied-date"></strong></span>
+              <div class="application-actions" id="application-actions" hidden>
+                <button type="button" class="application-withdraw-button" id="application-withdraw">Withdraw application</button>
+                <span id="application-action-status" role="status" aria-live="polite"></span>
+              </div>
             </div>
           </section>
 
@@ -84,5 +86,16 @@
         </main>
       </div>
     </div>
+
+    <dialog class="withdraw-dialog" id="withdraw-dialog" aria-labelledby="withdraw-dialog-title" aria-describedby="withdraw-dialog-description">
+      <div class="withdraw-dialog__warning" aria-hidden="true">!</div>
+      <h2 id="withdraw-dialog-title">Withdraw this application?</h2>
+      <p class="withdraw-dialog__description" id="withdraw-dialog-description">Are you sure you want to withdraw your application for <strong id="withdraw-dialog-role">this role</strong>? This action cannot be undone.</p>
+      <p class="withdraw-dialog__error" id="withdraw-dialog-error" role="alert" hidden></p>
+      <div class="withdraw-dialog__actions">
+        <button type="button" class="withdraw-dialog__button withdraw-dialog__button--cancel" id="cancel-withdraw" autofocus>Cancel</button>
+        <button type="button" class="withdraw-dialog__button withdraw-dialog__button--confirm" id="confirm-withdraw">Confirm Withdrawal</button>
+      </div>
+    </dialog>
   </body>
 </html>

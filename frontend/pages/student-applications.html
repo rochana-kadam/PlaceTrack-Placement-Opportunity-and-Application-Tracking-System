@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script src="../js/data/api.js" defer></script>
+
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#172d4b">
@@ -12,11 +14,7 @@
     <link rel="stylesheet" href="../css/pages/student-dashboard.css">
     <link rel="stylesheet" href="../css/pages/student-applications.css">
     <script src="../js/data/auth-storage.js" defer></script>
-    <script src="../js/data/registration-storage.js" defer></script>
     <script src="../js/data/profile-storage.js" defer></script>
-    <script src="../js/data/dashboard-sample-data.js" defer></script>
-    <script src="../js/data/opportunities-sample-data.js" defer></script>
-    <script src="../js/data/notifications-data.js" defer></script>
     <script src="../js/pages/student-shell.js" defer></script>
     <script src="../js/pages/student-applications.js" defer></script>
   </head>
@@ -33,8 +31,8 @@
 
           <section class="application-stats" aria-label="Application statistics">
             <article class="application-stat"><strong id="stat-total">00</strong><span>Total Applications</span><span class="application-stat__icon application-stat__icon--blue"><img src="../assets/icons/applications-submitted.svg" alt=""></span></article>
-            <article class="application-stat"><strong id="stat-review">00</strong><span>Under Review</span><span class="application-stat__icon application-stat__icon--orange"><img src="../assets/icons/applications-review.svg" alt=""></span></article>
-            <article class="application-stat"><strong id="stat-shortlisted">00</strong><span>Shortlisted</span><span class="application-stat__icon application-stat__icon--green"><img src="../assets/icons/applications-shortlisted.svg" alt=""></span></article>
+            <article class="application-stat"><strong id="stat-review">00</strong><span>Assessment</span><span class="application-stat__icon application-stat__icon--orange"><img src="../assets/icons/applications-review.svg" alt=""></span></article>
+            <article class="application-stat"><strong id="stat-shortlisted">00</strong><span>Interview</span><span class="application-stat__icon application-stat__icon--green"><img src="../assets/icons/applications-shortlisted.svg" alt=""></span></article>
             <article class="application-stat"><strong id="stat-offers">00</strong><span>Offers Received</span><span class="application-stat__icon application-stat__icon--green"><img src="../assets/icons/applications-offer.svg" alt=""></span></article>
           </section>
 
@@ -64,13 +62,5 @@
         </main>
       </div>
     </div>
-
-    <dialog class="application-details-dialog" id="application-details-dialog" aria-labelledby="application-details-title">
-      <form method="dialog" class="application-dialog-close-form"><button class="application-dialog-close" aria-label="Close application details">×</button></form>
-      <p class="application-dialog-company" id="application-details-company"></p>
-      <h2 id="application-details-title"></h2>
-      <dl class="application-dialog-summary"><div><dt>Application ID</dt><dd id="application-details-id"></dd></div><div><dt>Applied Date</dt><dd id="application-details-date"></dd></div><div><dt>Job Type</dt><dd id="application-details-type"></dd></div><div><dt>Current Status</dt><dd id="application-details-status"></dd></div></dl>
-      <button type="button" class="application-dialog-done" id="application-details-done">Close</button>
-    </dialog>
   </body>
 </html>

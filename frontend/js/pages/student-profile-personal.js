@@ -1,3 +1,5 @@
+(() => {
+if (!window.PlaceTrackAuth.requireStudentSession()) return;
 const profileStatus = document.querySelector(".profile-status");
 const photoInput = document.querySelector("#profile-photo-input");
 const photoPreview = document.querySelector(".profile-photo");
@@ -32,6 +34,10 @@ function showStatus(message, isError = false) {
 }
 
 function renderCompletion() {
+  if (window.PlaceTrackProfileCompletion) {
+    window.PlaceTrackProfileCompletion.refresh();
+    return;
+  }
   const savedSections = window.PlaceTrackProfile.read().savedSections || [];
   const savedCount = savedSections.length;
   const percent = Math.round((savedCount / 4) * 100);
@@ -43,38 +49,8 @@ function renderCompletion() {
 }
 
 function restoreProfile() {
-  const profile = window.PlaceTrackProfile.read();
-  const registration = window.PlaceTrackRegistration.read();
-  const registered = registration.personalDetails || {};
   const session = window.PlaceTrackAuth.read();
-  const registeredName = registered.fullName || "";
-  const email = profile.personalDetails?.email || registered.collegeEmail || session.email || "";
-  const emailName = email.includes("@")
-    ? email.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())
-    : "";
-  document.querySelector("#profile-student-name").textContent =
-    profile.personalDetails?.fullName || registeredName || emailName || "Student";
-
-  const registrationFallback = {
-    fullName: registered.fullName,
-    email: registered.collegeEmail || session.email,
-    phone: registered.contactNumber,
-  };
-
-  controls.forEach(({ input }) => {
-    if (Object.prototype.hasOwnProperty.call(profile.personalDetails || {}, input.name)) {
-      input.value = profile.personalDetails[input.name];
-    } else if (registrationFallback[input.name]) {
-      input.value = registrationFallback[input.name];
-    }
-  });
-
-  if (profile.personalPhoto?.dataUrl) {
-    photoPreview.src = profile.personalPhoto.dataUrl;
-    photoPreview.alt = "Selected profile photo";
-    topAvatar.src = profile.personalPhoto.dataUrl;
-  }
-
+  document.querySelector("#profile-student-name").textContent = session.user?.name || "Student";
   renderCompletion();
 }
 
@@ -138,19 +114,30 @@ function isValidProfileUrl(value, expectedDomain) {
   }
 }
 
-function saveProfile(markSaved) {
-  window.PlaceTrackProfile.save("personalDetails", readProfileDetails());
+function normalizeProfileUrl(value) {
+  const trimmed = value.trim();
+  return trimmed && !/^https?:\/\//i.test(trimmed) ? `https://${trimmed}` : trimmed;
+}
+
+async function saveProfile(markSaved) {
+  const details = readProfileDetails();
+  await window.PlaceTrackAPI.updateProfile({full_name:details.fullName,contact_number:details.phone,gender:details.gender,city:details.city,linkedin_url:normalizeProfileUrl(details.linkedin),github_url:normalizeProfileUrl(details.github),portfolio_url:normalizeProfileUrl(details.portfolio)});
   if (markSaved) window.PlaceTrackProfile.markSectionSaved("personalDetails");
   renderCompletion();
 }
 
 restoreProfile();
+window.PlaceTrackAPI.profile().then((data) => {
+  const values = {fullName:data.full_name,email:data.email,phone:data.contact_number,gender:data.gender,city:data.city,linkedin:data.linkedin_url,github:data.github_url,portfolio:data.portfolio_url};
+  controls.forEach(({input}) => { if (values[input.name] !== undefined && values[input.name] !== null) input.value = values[input.name]; });
+  document.querySelector("#profile-student-name").textContent = data.full_name;
+}).catch(error => showStatus(error.message, true));
+window.PlaceTrackAPI.asset("/student/profile/photo").then(url=>{photoPreview.src=url;topAvatar.src=url;}).catch(()=>{});
 
 controls.forEach((control) => {
   control.input.addEventListener("input", () => {
     clearFieldError(control);
     profileStatus.classList.remove("is-visible");
-    window.PlaceTrackProfile.save("personalDetails", readProfileDetails());
     if (control.input.name === "fullName") {
       const name = control.input.value.trim();
       const email = document.querySelector("#profile-email").value.trim();
@@ -164,7 +151,6 @@ controls.forEach((control) => {
   control.input.addEventListener("change", () => {
     clearFieldError(control);
     profileStatus.classList.remove("is-visible");
-    window.PlaceTrackProfile.save("personalDetails", readProfileDetails());
   });
 });
 
@@ -189,42 +175,37 @@ photoInput.addEventListener("change", () => {
     return;
   }
 
-  const reader = new FileReader();
-  reader.addEventListener("load", () => {
-    if (typeof reader.result !== "string") return;
-    photoPreview.src = reader.result;
-    photoPreview.alt = "Selected profile photo";
-    topAvatar.src = reader.result;
-    window.PlaceTrackProfile.save("personalPhoto", { dataUrl: reader.result });
-  });
-  reader.readAsDataURL(file);
+  const data=new FormData();data.append("file",file);
+  window.PlaceTrackAPI.request("/student/profile/photo",{method:"POST",body:data}).then(async()=>{const url=await window.PlaceTrackAPI.asset("/student/profile/photo");photoPreview.src=url;topAvatar.src=url;photoPreview.alt="Saved profile photo";}).catch(error=>{photoError.textContent=error.message;photoError.classList.add("is-visible");});
 });
 
-document.querySelector(".draft-button").addEventListener("click", () => {
-  saveProfile(true);
-  showStatus("Personal details saved as a draft.");
+document.querySelector(".draft-button").addEventListener("click", async () => {
+  try { await saveProfile(true); showStatus("Personal details saved."); } catch (error) { showStatus(error.message, true); }
 });
 
-document.querySelector(".save-continue-button").addEventListener("click", () => {
+document.querySelector(".save-continue-button").addEventListener("click", async () => {
   profileStatus.classList.remove("is-visible");
   if (!validateProfile()) {
     showStatus("Check the highlighted fields before continuing.", true);
     return;
   }
 
-  saveProfile(true);
-  window.location.href = "student-profile-education.html";
+  try { await saveProfile(true); window.location.href = "student-profile-education.html"; } catch (error) { showStatus(error.message, true); }
 });
 
 document.querySelector(".skip-button").addEventListener("click", () => {
-  saveProfile(false);
-  showStatus("Your changes are saved. You can finish this section later.");
+  window.location.href = "student-profile-education.html";
 });
 
 const notificationButton = document.querySelector(".notification-button");
 const notificationPopover = document.querySelector(".notification-popover");
 const accountButton = document.querySelector(".account-button");
 const accountPopover = document.querySelector(".account-popover");
+accountPopover?.querySelector('a[href="../index.html"]')?.addEventListener("click", (event) => {
+  event.preventDefault();
+  window.PlaceTrackAuth.signOut();
+  window.location.href = "../index.html";
+});
 
 notificationButton.addEventListener("click", () => {
   const willOpen = notificationPopover.hidden;
@@ -261,3 +242,4 @@ document.addEventListener("keydown", (event) => {
     accountButton.setAttribute("aria-expanded", "false");
   }
 });
+})();

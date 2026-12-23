@@ -1,3 +1,16 @@
+(() => {
+const savedRegistration = window.PlaceTrackRegistration.read();
+const savedPersonal = savedRegistration.personalDetails || {};
+const savedAcademic = savedRegistration.academicDetails || {};
+if (!savedPersonal.fullName || !savedPersonal.collegeEmail || !savedPersonal.contactNumber || !savedPersonal.studentId) {
+  window.location.replace("student-registration.html");
+  return;
+}
+if (!savedAcademic.course || !savedAcademic.academicYear || !savedAcademic.division || !savedAcademic.department) {
+  window.location.replace("student-academic.html");
+  return;
+}
+
 const securityForm = document.querySelector(".security-form");
 const securityStatus = document.querySelector(".security-status");
 const backButton = document.querySelector(".security-back");
@@ -79,7 +92,7 @@ backButton.addEventListener("click", () => {
   window.location.href = "student-academic.html";
 });
 
-securityForm.addEventListener("submit", (event) => {
+securityForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   securityStatus.classList.remove("is-visible");
   securityStatus.textContent = "";
@@ -113,6 +126,19 @@ securityForm.addEventListener("submit", (event) => {
     return;
   }
 
-  // Passwords are intentionally not stored in session storage or sent to a backend.
-  window.location.href = "student-profile-personal.html";
+  const registration = window.PlaceTrackRegistration.read();
+  const personal = registration.personalDetails || {};
+  const academic = registration.academicDetails || {};
+  const submit = securityForm.querySelector('[type="submit"]');
+  submit.disabled = true;
+  try {
+    const result = await window.PlaceTrackAPI.register({ fullName:personal.fullName, collegeEmail:personal.collegeEmail,
+      contactNumber:personal.contactNumber, studentId:personal.studentId, course:academic.course,
+      academicYear:academic.academicYear, division:academic.division, department:academic.department, password:passwordInput.value });
+    window.PlaceTrackAuth.signIn(result.user.email, "student", result.access_token, result.user);
+    window.PlaceTrackRegistration.save("accountDetails", { role: "student", createdAt: new Date().toISOString() });
+    window.location.href = "student-account-created.html";
+  } catch (error) { securityStatus.textContent = error.message; securityStatus.classList.add("is-visible"); securityStatus.classList.add("is-error"); }
+  finally { submit.disabled = false; }
 });
+})();

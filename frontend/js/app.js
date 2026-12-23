@@ -2,16 +2,23 @@ const passwordField = document.querySelector("#password");
 const passwordToggle = document.querySelector(".password-toggle");
 const signInForm = document.querySelector(".credentials");
 
-signInForm.addEventListener("submit", (event) => {
+signInForm.addEventListener("submit", async (event) => {
   event.preventDefault();
   if (!signInForm.reportValidity()) return;
 
-  // Frontend-only sign-in state. Passwords are never persisted.
   const email = document.querySelector("#email").value.trim();
-  const role = /coordinator/.test(email.toLowerCase()) ? "coordinator" : /tpo|placement/.test(email.toLowerCase()) ? "tpo" : "student";
-  window.PlaceTrackAuth.signIn(email, role);
+  const submit = signInForm.querySelector('[type="submit"]'); submit.disabled = true;
+  try {
+    const result = await window.PlaceTrackAPI.login({ email, password: passwordField.value });
+    const role = result.user.role;
+    window.PlaceTrackAuth.signIn(email, role, result.access_token, result.user);
   window.PlaceTrackAuth.setRole(role);
   window.location.href = role === "coordinator" ? "pages/coordinator-dashboard.html" : role === "tpo" ? "pages/tpo-dashboard.html" : "pages/student-dashboard.html";
+  } catch (error) {
+    let message = document.querySelector("#login-error");
+    if (!message) { message = document.createElement("p"); message.id = "login-error"; message.setAttribute("role", "alert"); signInForm.append(message); }
+    message.textContent = error.message;
+  } finally { submit.disabled = false; }
 });
 
 passwordToggle.addEventListener("click", () => {

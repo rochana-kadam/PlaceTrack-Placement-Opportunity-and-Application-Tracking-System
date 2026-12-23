@@ -21,5 +21,13 @@
     }
   }
 
-  window.PlaceTrackRegistration = { read, save };
+  function clear() {
+    try {
+      window.localStorage.removeItem(storageKey);
+    } catch {
+      // Navigation should remain available when browser storage is unavailable.
+    }
+  }
+
+  window.PlaceTrackRegistration = { read, save, clear };
 })();

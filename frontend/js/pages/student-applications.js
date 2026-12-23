@@ -1,17 +1,9 @@
-(() => {
+ (async () => {
   if (!window.PlaceTrackAuth.read().authenticated) return;
 
-  const profileStore = window.PlaceTrackProfile;
-  const getRecords = () => {
-    const activity = profileStore.read().opportunityActivity || {};
-    return Array.isArray(activity.applicationRecords) ? activity.applicationRecords : [];
-  };
-  const opportunities = window.PlaceTrackOpportunitiesSample || [];
+  const apiRecords = await window.PlaceTrackAPI.applications();
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[character]);
-  const records = getRecords().map((record) => {
-    const opportunity = opportunities.find((item) => item.id === record.opportunityId);
-    return { ...record, companyName:record.companyName || opportunity?.company || "Company", jobTitle:record.jobTitle || opportunity?.role || "Position", jobType:record.jobType || opportunity?.type || "—" };
-  });
+  const records = apiRecords.map(record => ({...record,applicationId:record.application_id,opportunityId:String(record.opportunity_id),companyName:record.company,jobType:record.job_type,submissionDate:record.applied_at,applicationStatus:record.status}));
   const pageSize = 4;
   const state = { query:"", status:"", type:"", sort:"newest", page:1 };
   const statusFilter = document.querySelector("#application-status-filter");
@@ -23,7 +15,7 @@
     const latest = Array.isArray(history) ? history.filter((entry) => entry.newStatus || entry.new_status || entry.toStatus || entry.to || entry.status || entry.applicationStatus).map((entry, index) => ({
       entry,
       index,
-      time:Date.parse(entry.updatedAt || entry.changedAt || entry.timestamp || entry.dateTime || entry.date || entry.createdAt || "") || 0,
+      time:Date.parse(entry.updatedAt || entry.updated_at || entry.changedAt || entry.timestamp || entry.dateTime || entry.date || entry.createdAt || entry.created_at || "") || 0,
     })).sort((a,b) => a.time - b.time || a.index - b.index).at(-1)?.entry : null;
     return String(latest?.newStatus || latest?.new_status || latest?.toStatus || latest?.to || latest?.status || latest?.applicationStatus || record.applicationStatus || record.status || "Applied");
   };
@@ -57,16 +49,6 @@
     return filtered.sort((a,b) => state.sort === "oldest" ? submittedTime(a) - submittedTime(b) : state.sort === "company" ? a.companyName.localeCompare(b.companyName) : submittedTime(b) - submittedTime(a));
   };
 
-  const showDetails = (record) => {
-    document.querySelector("#application-details-company").textContent = record.companyName;
-    document.querySelector("#application-details-title").textContent = record.jobTitle;
-    document.querySelector("#application-details-id").textContent = record.applicationId || "—";
-    document.querySelector("#application-details-date").textContent = formatDate(record);
-    document.querySelector("#application-details-type").textContent = record.jobType;
-    document.querySelector("#application-details-status").textContent = statusName(record);
-    document.querySelector("#application-details-dialog").showModal();
-  };
-
   const renderPagination = (total, pageCount) => {
     const nav = document.querySelector("#application-page-controls");
     nav.innerHTML = "";
@@ -94,9 +76,9 @@
     const visible = filtered.slice((state.page-1)*pageSize,state.page*pageSize);
     const noSubmitted = records.length === 0;
     document.querySelector("#stat-total").textContent = String(records.length).padStart(2,"0");
-    document.querySelector("#stat-review").textContent = String(records.filter((record) => ["assessment","interview"].includes(statusName(record).toLocaleLowerCase())).length).padStart(2,"0");
-    document.querySelector("#stat-shortlisted").textContent = String(records.filter((record) => statusName(record).toLocaleLowerCase() === "shortlisted").length).padStart(2,"0");
-    document.querySelector("#stat-offers").textContent = String(records.filter((record) => statusName(record).toLocaleLowerCase() === "offer").length).padStart(2,"0");
+    document.querySelector("#stat-review").textContent = String(records.filter((record) => ["assessment","under review"].includes(statusName(record).toLocaleLowerCase())).length).padStart(2,"0");
+    document.querySelector("#stat-shortlisted").textContent = String(records.filter((record) => ["interview","shortlisted"].includes(statusName(record).toLocaleLowerCase())).length).padStart(2,"0");
+    document.querySelector("#stat-offers").textContent = String(records.filter((record) => ["offer","selected"].includes(statusName(record).toLocaleLowerCase())).length).padStart(2,"0");
     document.querySelector("#application-count").textContent = `${total} ${total === 1 ? "application" : "applications"}`;
     document.querySelector("#applications-empty").hidden = !noSubmitted;
     document.querySelector("#applications-no-matches").hidden = noSubmitted || total > 0;
@@ -145,10 +127,7 @@
     const applicationId = record.applicationId;
     if (applicationId) {
       window.location.href = `student-application-details.html?applicationId=${encodeURIComponent(applicationId)}`;
-      return;
     }
-    showDetails(record);
   });
-  document.querySelector("#application-details-done").addEventListener("click", () => document.querySelector("#application-details-dialog").close());
   render();
 })();

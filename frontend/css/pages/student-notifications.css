@@ -12,7 +12,7 @@
 .notification-filter:first-child { padding-left:10px; }
 .notification-filter.is-active { color:#315e91; font-weight:500; }
 .notification-filter.is-active::after { position:absolute; right:0; bottom:-1px; left:0; height:3px; border-radius:1px; background:#315e91; content:""; }
-.notification-filter span { display:inline-grid; min-width:20px; height:18px; place-items:center; padding:0 4px; border-radius:5px; background:#e9eef5; color:#64748b; font-size:10px; line-height:16px; }
+.notification-filter span { display:inline-grid; min-width:20px; height:19px; place-items:center; padding:0 5px; border-radius:5px; background:#e9eef5; color:#64748b; font-size:11px; line-height:16px; }
 .notification-filter.is-active span { background:#e6eef8; color:#315e91; }
 .notification-list { display:flex; flex-direction:column; gap:12px; margin-top:24px; }
 .notification-card { position:relative; display:grid; min-height:120px; grid-template-columns:44px minmax(0,1fr) 8px; align-items:start; gap:20px; padding:16px 18px 12px 19px; border:1px solid #e2e8f0; border-radius:12px; background:#fff; box-shadow:0 2px 6px rgb(23 45 75 / 3%); cursor:pointer; transition:border-color 120ms ease, background 120ms ease; }
@@ -26,7 +26,7 @@
 .notification-card__content { min-width:0; }
 .notification-card__top { display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
 .notification-card__title { margin:0; color:var(--navy); font-family:"Poppins",Arial,sans-serif; font-size:16px; font-weight:600; line-height:26px; }
-.notification-card__date { flex:0 0 auto; color:#71849d; font-size:10px; line-height:18px; }
+.notification-card__date { flex:0 0 auto; color:#71849d; font-size:12px; line-height:18px; }
 .notification-card__description { margin:6px 0 0; color:#647b97; font-size:13px; line-height:22px; }
 .notification-card__actions { display:flex; min-height:22px; align-items:center; gap:16px; margin-top:12px; }
 .notification-card__badge { display:inline-flex; min-height:22px; align-items:center; padding:0 10px; border-radius:5px; background:#e9f1fa; color:#315e91; font-size:11px; line-height:20px; }
@@ -40,8 +40,8 @@
 .notification-card__unread-dot[hidden] { display:none; }
 .notification-card:focus-visible, .notification-filter:focus-visible, .notifications-mark-all:focus-visible, .notification-card__link:focus-visible { outline:3px solid rgb(49 94 145 / 28%); outline-offset:2px; }
 .notifications-empty { display:grid; min-height:245px; place-content:center; gap:8px; border:1px solid #e2e8f0; border-radius:12px; background:#fff; color:var(--muted); text-align:center; }
-.notifications-empty strong { color:var(--navy); font-family:"Poppins",Arial,sans-serif; font-size:15px; }
-.notifications-empty span { font-size:11px; line-height:18px; }
+.notifications-empty strong { color:var(--navy); font-family:"Poppins",Arial,sans-serif; font-size:16px; }
+.notifications-empty span { font-size:13px; line-height:19px; }
 .notifications-empty[hidden], .notification-list[hidden] { display:none; }
 @media (max-width:900px) {
   .notifications-content { padding-right:24px; padding-left:24px; }
@@ -51,7 +51,7 @@
   .notifications-intro { min-height:90px; padding-right:0; }
   .notifications-intro h2 { font-size:23px; line-height:32px; }
   .notifications-intro__heading { gap:10px; }
-  .notifications-intro__heading > span { min-width:auto; min-height:23px; font-size:10px; }
+  .notifications-intro__heading > span { min-width:auto; min-height:23px; font-size:11px; }
   .notifications-intro p { margin-top:4px; font-size:12px; line-height:19px; }
   .notifications-mark-all { top:54px; left:0; right:auto; font-size:11px; }
   .notification-filters { gap:9px; margin-top:12px; }
@@ -59,10 +59,10 @@
   .notification-list { gap:9px; margin-top:14px; }
   .notification-card, .notification-card.is-unread { grid-template-columns:34px minmax(0,1fr) 7px; gap:10px; padding:12px 10px; }
   .notification-card__icon { width:34px; height:34px; }
-  .notification-card__title { font-size:12px; line-height:18px; }
-  .notification-card__top { flex-direction:column; gap:0; }
-  .notification-card__date { order:2; font-size:9px; }
-  .notification-card__description { font-size:10px; line-height:16px; }
+  .notification-card__title { font-size:14px; line-height:20px; }
+  .notification-card__top { flex-direction:column; gap:2px; }
+  .notification-card__date { order:2; font-size:11px; }
+  .notification-card__description { font-size:12px; line-height:18px; }
   .notification-card__actions { flex-wrap:wrap; gap:6px 12px; margin-top:5px; }
   .notification-card__unread-dot { margin-top:14px; }
 }
