@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field, field_validator
 
 OfferingStatus = Literal["Active", "Draft", "Closed"]
 JobTypeOption = Literal["Full-time", "Internship"]
+WorkModeOption = Literal["On-site", "Hybrid", "Remote"]
 
 
 class CompanyCreate(BaseModel):
@@ -44,6 +45,7 @@ class OpportunityBase(BaseModel):
     title: str = Field(..., min_length=1, max_length=180)
     description: str = ""
     job_type: JobTypeOption = "Full-time"
+    work_mode: WorkModeOption = "On-site"
     location: str = ""
     salary_package: str = ""
     deadline: date
@@ -99,6 +101,7 @@ class OpportunityOut(BaseModel):
     title: str
     description: str
     job_type: str
+    work_mode: str = "On-site"
     location: str
     salary_package: str
     deadline: date
@@ -114,9 +117,23 @@ class OpportunityOut(BaseModel):
     is_verified: bool
     applicant_count: int = 0
     eligible_count: int = 0
+    assigned_coordinator_ids: list[int] = Field(default_factory=list)
     created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class CoordinatorSummaryOut(BaseModel):
+    id: int
+    name: str
+    email: str
+    institution: str
+
+    model_config = {"from_attributes": True}
+
+
+class OpportunityCoordinatorAssignRequest(BaseModel):
+    coordinator_ids: list[int] = Field(default_factory=list)
 
 
 class OpportunityStats(BaseModel):
