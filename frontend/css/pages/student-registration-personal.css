@@ -217,7 +217,7 @@
   .registration-intro p { font-size: 14px; }
   .registration-steps { height: auto; min-height: 78px; }
   .registration-step { width: 31%; gap: 8px; }
-  .registration-step__label { font-size: 10px; line-height: 14px; }
+  .registration-step__label { font-size: 11px; line-height: 14px; }
   .registration-steps::before { top: 15px; right: calc(15.5% + 16px); left: calc(15.5% + 16px); }
   .registration-section-heading h3 { font-size: 17px; }
   .registration-section-heading span { font-size: 12px; }
