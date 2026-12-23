@@ -86,7 +86,11 @@
     document.querySelector("#applications-pagination").hidden = total === 0;
     tableBody.innerHTML = visible.map((record) => {
       const status = statusName(record);
-      return `<tr><td title="${escapeHtml(record.companyName)}">${escapeHtml(record.companyName)}</td><td title="${escapeHtml(record.jobTitle)}">${escapeHtml(record.jobTitle)}</td><td>${escapeHtml(record.jobType)}</td><td>${escapeHtml(formatDate(record))}</td><td><span class="application-status-badge application-status-badge--${escapeHtml(statusClass(status))}">${escapeHtml(status)}</span></td><td><button class="application-view-details" type="button" data-application-id="${escapeHtml(record.applicationId || "")}" data-record-index="${records.indexOf(record)}">View Details</button></td></tr>`;
+      const isWithdrawn = status.toLocaleLowerCase() === "withdrawn";
+      const reapplyBtn = isWithdrawn && record.opportunityId
+        ? `<button class="application-reapply" type="button" data-reapply-opportunity-id="${escapeHtml(record.opportunityId)}">Re-apply</button>`
+        : "";
+      return `<tr><td title="${escapeHtml(record.companyName)}">${escapeHtml(record.companyName)}</td><td title="${escapeHtml(record.jobTitle)}">${escapeHtml(record.jobTitle)}</td><td>${escapeHtml(record.jobType)}</td><td>${escapeHtml(formatDate(record))}</td><td><span class="application-status-badge application-status-badge--${escapeHtml(statusClass(status))}">${escapeHtml(status)}</span></td><td><div class="application-row-actions"><button class="application-view-details" type="button" data-application-id="${escapeHtml(record.applicationId || "")}" data-record-index="${records.indexOf(record)}">View Details</button>${reapplyBtn}</div></td></tr>`;
     }).join("");
     const start = total ? (state.page-1)*pageSize+1 : 0;
     const end = Math.min(state.page*pageSize,total);
@@ -120,6 +124,13 @@
   document.querySelector("#clear-application-filters").addEventListener("click", clearFilters);
   document.querySelector("#empty-clear-application-filters").addEventListener("click", clearFilters);
   tableBody.addEventListener("click", (event) => {
+    const reapplyBtn = event.target.closest("[data-reapply-opportunity-id]");
+    if (reapplyBtn) {
+      const oppId = reapplyBtn.dataset.reapplyOpportunityId;
+      window.PlaceTrackProfile?.save?.("opportunityActivity", { pendingOpportunityId: oppId });
+      window.location.href = `student-application-confirmation.html?opportunityId=${encodeURIComponent(oppId)}&reapply=1`;
+      return;
+    }
     const button = event.target.closest("[data-application-id]");
     if (!button) return;
     const record = records[Number(button.dataset.recordIndex)];
