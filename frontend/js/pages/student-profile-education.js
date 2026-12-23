@@ -1,5 +1,9 @@
+(() => {
+if (!window.PlaceTrackAuth.requireStudentSession()) return;
 const educationForm = document.querySelector(".education-form");
 const educationStatus = document.querySelector(".education-status");
+window.PlaceTrackAPI.profile().then(profile=>{const name=document.querySelector(".account-button__text strong");if(name)name.textContent=profile.full_name;}).catch(()=>{});
+window.PlaceTrackAPI.asset("/student/profile/photo").then(url=>{const avatar=document.querySelector(".top-avatar");if(avatar)avatar.src=url;}).catch(()=>{});
 const educationFields = [...document.querySelectorAll(".education-field input")].map((input) => ({
   input,
   error: document.querySelector(`#${input.id}-error`),
@@ -12,8 +16,12 @@ function readEducationDetails() {
 }
 
 function renderCompletion() {
+  if (window.PlaceTrackProfileCompletion) {
+    window.PlaceTrackProfileCompletion.refresh();
+    return;
+  }
   const savedSections = window.PlaceTrackProfile.read().savedSections || [];
-  const savedCount = Math.max(1, savedSections.length);
+  const savedCount = savedSections.length;
   const percent = Math.round((savedCount / 4) * 100);
   const progressBar = document.querySelector(".completion-track");
 
@@ -23,8 +31,8 @@ function renderCompletion() {
   progressBar.setAttribute("aria-valuenow", String(percent));
 }
 
-function saveEducation(markSaved = false) {
-  window.PlaceTrackProfile.save("educationalDetails", readEducationDetails());
+async function saveEducation(markSaved = false) {
+  await window.PlaceTrackAPI.updateAcademics(readEducationDetails());
   if (markSaved) window.PlaceTrackProfile.markSectionSaved("educationalDetails");
   renderCompletion();
 }
@@ -32,13 +40,13 @@ function saveEducation(markSaved = false) {
 function clearFieldError(field) {
   field.input.removeAttribute("aria-invalid");
   field.input.closest(".education-field").classList.remove("has-error");
-  field.error.textContent = "";
+  if (field.error) field.error.textContent = "";
 }
 
 function setFieldError(field, message) {
   field.input.setAttribute("aria-invalid", "true");
   field.input.closest(".education-field").classList.add("has-error");
-  field.error.textContent = message;
+  if (field.error) field.error.textContent = message;
 }
 
 function validateField(field) {
@@ -96,50 +104,63 @@ function showStatus(message, isError = false) {
   educationStatus.classList.toggle("is-error", isError);
 }
 
-const savedEducation = window.PlaceTrackProfile.read().educationalDetails || {};
+window.PlaceTrackAPI.academics().then(({details={}}) => {
+  educationFields.forEach(({input}) => { if (details[input.name] !== undefined) input.value = details[input.name]; });
+}).catch(error => showStatus(error.message, true));
 educationFields.forEach((field) => {
-  if (savedEducation[field.input.name] !== undefined) {
-    field.input.value = savedEducation[field.input.name];
-  }
 
   field.input.addEventListener("input", () => {
     clearFieldError(field);
     educationStatus.classList.remove("is-visible");
-    window.PlaceTrackProfile.save("educationalDetails", readEducationDetails());
   });
 
   field.input.addEventListener("change", () => {
     clearFieldError(field);
     educationStatus.classList.remove("is-visible");
-    window.PlaceTrackProfile.save("educationalDetails", readEducationDetails());
   });
 });
 
-document.querySelector(".profile-back-button").addEventListener("click", () => {
-  saveEducation();
-  window.location.href = "student-profile-personal.html";
+document.querySelector(".profile-back-button").addEventListener("click", async () => {
+  try { await saveEducation(); window.location.href = "student-profile-personal.html"; } catch (error) { showStatus(error.message, true); }
 });
 
 document.querySelector(".skip-button").addEventListener("click", () => {
-  saveEducation();
-  showStatus("Your changes are saved. You can finish this section later.");
-});
-
-document.querySelector(".draft-button").addEventListener("click", () => {
-  saveEducation(true);
-  showStatus("Educational details saved as a draft.");
-});
-
-educationForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  saveEducation(true);
   window.location.href = "student-profile-skills.html";
+});
+
+document.querySelector(".draft-button").addEventListener("click", async () => {
+  try { await saveEducation(true); showStatus("Educational details saved."); } catch (error) { showStatus(error.message, true); }
+});
+
+educationForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  let firstInvalid = null;
+  educationFields.forEach((field) => {
+    const message = validateField(field);
+    if (message) {
+      setFieldError(field, message);
+      firstInvalid ||= field.input;
+    } else {
+      clearFieldError(field);
+    }
+  });
+  if (firstInvalid) {
+    firstInvalid.focus();
+    showStatus("Check the highlighted fields before continuing.", true);
+    return;
+  }
+  try { await saveEducation(true); window.location.href = "student-profile-skills.html"; } catch (error) { showStatus(error.message, true); }
 });
 
 const notificationButton = document.querySelector(".notification-button");
 const notificationPopover = document.querySelector(".notification-popover");
 const accountButton = document.querySelector(".account-button");
 const accountPopover = document.querySelector(".account-popover");
+accountPopover?.querySelector('a[href="../index.html"]')?.addEventListener("click", (event) => {
+  event.preventDefault();
+  window.PlaceTrackAuth.signOut();
+  window.location.href = "../index.html";
+});
 
 notificationButton.addEventListener("click", () => {
   const willOpen = notificationPopover.hidden;
@@ -176,3 +197,4 @@ document.addEventListener("keydown", (event) => {
     accountButton.setAttribute("aria-expanded", "false");
   }
 });
+})();
