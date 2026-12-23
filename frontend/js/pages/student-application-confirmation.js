@@ -1,37 +1,31 @@
-(() => {
+ (async () => {
   if (!window.PlaceTrackAuth.read().authenticated) return;
 
   const profileStore = window.PlaceTrackProfile;
-  const profile = profileStore.read();
-  const activity = profile.opportunityActivity || {};
-  const opportunity = window.PlaceTrackOpportunitiesSample.find((item) => item.id === activity.pendingOpportunityId);
-  if (!opportunity || opportunity.status !== "Open") {
+  const activity = profileStore.read().opportunityActivity || {};
+  const opportunityId = new URLSearchParams(window.location.search).get("opportunityId") || activity.pendingOpportunityId;
+  if (opportunityId && activity.pendingOpportunityId !== opportunityId) {
+    profileStore.save("opportunityActivity", { pendingOpportunityId: opportunityId });
+  }
+  const [opportunity,student,academics,resume,applications] = opportunityId ? await Promise.all([window.PlaceTrackAPI.request(`/student/opportunities/${encodeURIComponent(opportunityId)}`).catch(()=>null),window.PlaceTrackAPI.profile(),window.PlaceTrackAPI.academics(),window.PlaceTrackAPI.request("/student/resume"),window.PlaceTrackAPI.applications()]) : [null,null,null,null,[]];
+  if (!opportunity || !opportunity.eligible) {
     window.location.replace("student-opportunities.html");
     return;
   }
 
-  const appliedIds = activity.appliedOpportunityIds || [];
-  if (appliedIds.includes(opportunity.id)) {
+  const appliedIds = applications.map(item=>String(item.opportunity_id));
+  if (appliedIds.includes(String(opportunity.id))) {
     profileStore.save("opportunityActivity", { pendingOpportunityId:"" });
     window.location.replace("student-opportunities.html");
     return;
   }
 
-  const registration = window.PlaceTrackRegistration.read();
-  const personal = profile.personalDetails || {};
-  const registered = registration.personalDetails || {};
-  const education = profile.educationalDetails || {};
-  const studentName = personal.fullName || registered.fullName || "Aarav Sharma";
-  const studentEmail = personal.email || registered.collegeEmail || "aarav.sharma@college.edu";
-  const studentPhone = personal.phone || registered.contactNumber || "+91 98765 43210";
-  const course = education.currentCourse || education.graduationCourse || "MCA";
-  const academicYear = education.currentYear || education.graduationYear || "2026";
-  const resume = profile.resume || {};
+  const studentName=student.full_name,studentEmail=student.email,studentPhone=student.contact_number,course=academics.details.currentCourse||student.course,academicYear=academics.details.currentYear||student.academic_year;
   const checkbox = document.querySelector("#application-confirmation-checkbox");
   const validationMessage = document.querySelector("#application-validation-message");
   const confirmButton = document.querySelector("#application-confirm");
 
-  document.querySelector("#application-company-mark").textContent = opportunity.monogram;
+  document.querySelector("#application-company-mark").textContent = opportunity.company.slice(0,3).toUpperCase();
   document.querySelector("#application-company").textContent = opportunity.company;
   document.querySelector("#application-role").textContent = opportunity.role;
   document.querySelector("#application-type").textContent = opportunity.type;
@@ -41,9 +35,9 @@
   document.querySelector("#applicant-email").textContent = studentEmail;
   document.querySelector("#applicant-phone").textContent = studentPhone;
   document.querySelector("#applicant-course").textContent = `${course} · ${academicYear} graduating batch`;
-  document.querySelector("#attached-resume-name").textContent = resume.fileName || "No resume uploaded";
-  document.querySelector("#attached-resume-status").textContent = resume.fileName ? "Uploaded" : "Not attached";
-  document.querySelector("#attached-resume-status").classList.toggle("is-missing", !resume.fileName);
+  document.querySelector("#attached-resume-name").textContent = resume?.file_name || "No resume uploaded";
+  document.querySelector("#attached-resume-status").textContent = resume ? "Uploaded" : "Not attached";
+  document.querySelector("#attached-resume-status").classList.toggle("is-missing", !resume);
 
   checkbox.addEventListener("change", () => {
     validationMessage.hidden = true;
@@ -55,7 +49,7 @@
     window.location.href = "student-opportunities.html";
   });
 
-  document.querySelector("#application-confirmation-form").addEventListener("submit", (event) => {
+  document.querySelector("#application-confirmation-form").addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!checkbox.checked) {
       validationMessage.textContent = "Please confirm that your information is accurate before continuing.";
@@ -65,9 +59,8 @@
       return;
     }
 
-    const currentActivity = profileStore.read().opportunityActivity || {};
-    const existingApplications = currentActivity.appliedOpportunityIds || [];
-    if (existingApplications.includes(opportunity.id)) {
+    const currentApplications = await window.PlaceTrackAPI.applications();
+    if (currentApplications.some(item=>String(item.opportunity_id)===String(opportunity.id))) {
       validationMessage.textContent = "You have already applied for this opportunity.";
       validationMessage.hidden = false;
       return;
@@ -75,29 +68,11 @@
 
     confirmButton.disabled = true;
     confirmButton.textContent = "Submitting…";
-    const existingRecords = Array.isArray(currentActivity.applicationRecords) ? currentActivity.applicationRecords : [];
-    let applicationId;
-    do {
-      const randomPart = globalThis.crypto?.randomUUID
-        ? globalThis.crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()
-        : Math.random().toString(36).slice(2, 10).toUpperCase();
-      applicationId = `APP-${Date.now().toString(36).toUpperCase()}-${randomPart}`;
-    } while (existingRecords.some((record) => record.applicationId === applicationId));
-    const submittedAt = new Date().toISOString();
-    const applicationRecord = {
-      applicationId,
-      opportunityId: opportunity.id,
-      companyName: opportunity.company,
-      jobTitle: opportunity.role,
-      submissionDate: submittedAt,
-      applicationStatus: "Applied",
-    };
-    profileStore.save("opportunityActivity", {
-      appliedOpportunityIds: [...existingApplications, opportunity.id],
-      applicationRecords: [...existingRecords, applicationRecord],
-      lastApplicationId: applicationId,
-      pendingOpportunityId: "",
-    });
+    try {
+    const result = await window.PlaceTrackAPI.request("/student/applications", { method:"POST", body:JSON.stringify({ opportunity_id:opportunity.id }) });
+    const applicationId = result.application_id;
+    profileStore.save("opportunityActivity", {lastApplicationId:applicationId,pendingOpportunityId:""});
     window.location.href = "student-application-success.html";
+    } catch (error) { validationMessage.textContent = error.message; validationMessage.hidden = false; confirmButton.disabled = false; confirmButton.textContent = "Submit Application"; }
   });
 })();
