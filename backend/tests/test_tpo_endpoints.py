@@ -64,6 +64,7 @@ def test_opportunity_validation_create_and_safe_delete(
             "title": "Backend Engineer",
             "description": "FastAPI microservices",
             "job_type": "Full-time",
+            "work_mode": "Hybrid",
             "location": "Pune",
             "salary_package": "7 LPA",
             "deadline": "2026-12-25",
@@ -79,6 +80,7 @@ def test_opportunity_validation_create_and_safe_delete(
     assert create_resp.status_code == 201
     created_data = create_resp.json()
     created_id = created_data["id"]
+    assert created_data["work_mode"] == "Hybrid"
     assert created_data["eligible_count"] >= 1
 
     opp_list = client.get("/api/v1/tpo/opportunities", headers=headers)
