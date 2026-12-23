@@ -4,10 +4,10 @@
   const session = window.PlaceTrackAuth.read();
   const isCreatedStudent = registration.accountDetails?.role === "student"
     && Boolean(details.fullName && details.collegeEmail && details.contactNumber)
-    && session.authenticated;
+    && Boolean(session.authenticated && session.token);
 
   if (!isCreatedStudent) {
-    window.location.replace("student-registration.html");
+    window.location.replace(session.authenticated && session.token ? "student-dashboard.html" : "student-registration.html");
     return;
   }
 
@@ -19,6 +19,7 @@
     if (navigated) return;
     navigated = true;
     window.clearTimeout(redirectTimer);
+    window.PlaceTrackRegistration.clear();
     window.location.replace(profileUrl);
   }
 
