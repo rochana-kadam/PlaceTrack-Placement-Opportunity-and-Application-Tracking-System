@@ -1,6 +1,10 @@
-(() => {
+ (async () => {
   if (!window.PlaceTrackAuth.read().authenticated) return;
-  const opportunities = window.PlaceTrackOpportunitiesSample;
+  const rows = await window.PlaceTrackAPI.opportunities().catch(() => []);
+  const opportunities = rows.map(item => ({...item, id:String(item.id), monogram:item.company.slice(0,3).toUpperCase(), workMode:item.workMode || "On-site", status:"Open", postedAt:item.posted_at||item.deadline, salaryValue:Number(item.salary.match(/[\d.]+/)?.[0]||0)}));
+  const records = await window.PlaceTrackAPI.applications().catch(() => []);
+  const appliedIds = () => records.map(a=>String(a.opportunity_id));
+  let savedSet = new Set((await window.PlaceTrackAPI.savedOpportunities().catch(()=>[])).map(String));
   const profileStore = window.PlaceTrackProfile;
   const pageSize = 4;
   let currentPage = 1;
@@ -37,16 +41,14 @@
   const calendarIcon = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3.5" width="12" height="10.5" rx="1.5"/><path d="M5 2v3m6-3v3M2 6.5h12"/></svg>';
 
   function savedIds() {
-    return profileStore.read().savedOpportunities?.ids || [];
-  }
-  function appliedIds() {
-    return profileStore.read().opportunityActivity?.appliedOpportunityIds || [];
+    return [...savedSet];
   }
 
   function renderCard(item) {
     const bookmarked = savedIds().includes(item.id);
     const applied = appliedIds().includes(item.id);
     const closed = item.status !== "Open";
+    const ineligible = item.eligible === false;
     return `<article class="listing-card" data-opportunity-id="${escapeHtml(item.id)}">
       <div class="listing-card__top">
         <span class="listing-company-mark ${item.monogram.length > 1 ? "listing-company-mark--word" : ""}">${escapeHtml(item.monogram)}</span>
@@ -58,7 +60,7 @@
       <div class="listing-skills">${item.skills.map((skill) => `<span class="listing-skill">${escapeHtml(skill)}</span>`).join("")}</div>
       <div class="listing-eligibility">${eligibilityIcon}<span>${escapeHtml(item.eligibility)}</span></div>
       <div class="listing-card__salary-deadline"><span class="listing-salary">${salaryIcon}${escapeHtml(item.salary)}</span><span class="listing-deadline">${calendarIcon}${escapeHtml(item.status === "Open" ? `Apply by ${item.deadline}` : item.deadline)}</span></div>
-      <div class="listing-card__actions"><button class="listing-action" type="button" data-details="${escapeHtml(item.id)}">View Details</button><button class="listing-action listing-action--primary" type="button" data-apply="${escapeHtml(item.id)}" ${closed || applied ? "disabled" : ""}>${applied ? "Applied" : "Apply Now"}</button></div>
+      <div class="listing-card__actions"><button class="listing-action" type="button" data-details="${escapeHtml(item.id)}">View Details</button><button class="listing-action listing-action--primary" type="button" data-apply="${escapeHtml(item.id)}" ${closed || applied || ineligible ? "disabled" : ""}>${applied ? "Applied" : ineligible ? "Not Eligible" : "Apply Now"}</button></div>
     </article>`;
   }
 
@@ -66,8 +68,8 @@
     if (!value) return true;
     if (value === "Portfolio required") return item.eligibility.toLocaleLowerCase().includes("portfolio");
     const threshold = Number(value.match(/[\d.]+/)?.[0]);
-    const itemThreshold = Number(item.eligibility.match(/CGPA\s*≥\s*([\d.]+)/i)?.[1]);
-    return Number.isFinite(threshold) && itemThreshold === threshold;
+    const itemThreshold = Number(item.min_grad_pct) / 10;
+    return Number.isFinite(threshold) && itemThreshold >= threshold;
   }
 
   function getFilteredOpportunities() {
@@ -177,21 +179,23 @@
     document.querySelector("#detail-deadline").textContent = item.status === "Open" ? `Apply by ${item.deadline}` : item.deadline;
     const applyButton = document.querySelector("#detail-apply-button");
     const applied = appliedIds().includes(item.id);
+    const ineligible = item.eligible === false;
     applyButton.dataset.opportunityId = item.id;
-    applyButton.disabled = item.status !== "Open" || applied;
-    applyButton.textContent = applied ? "Applied" : item.status === "Open" ? "Apply Now" : "Applications closed";
+    applyButton.disabled = item.status !== "Open" || applied || ineligible;
+    applyButton.textContent = applied ? "Applied" : ineligible ? "Not Eligible" : item.status === "Open" ? "Apply Now" : "Applications closed";
     const status = document.querySelector("#detail-status");
-    status.hidden = !applied;
-    status.textContent = applied ? "Your demo application is saved on this device." : "";
+    status.hidden = !applied && !ineligible;
+    status.classList.toggle("is-ineligible", !applied && ineligible);
+    status.textContent = applied ? "You have already applied to this opportunity." : ineligible ? "Your profile does not currently meet the eligibility criteria for this opportunity." : "";
     detailDialog.showModal();
   }
 
   function applyToOpportunity(id) {
     const item = opportunities.find((opportunity) => opportunity.id === id);
-    if (!item || item.status !== "Open" || appliedIds().includes(id)) return;
+    if (!item || item.status !== "Open" || item.eligible === false || appliedIds().includes(id)) return;
     if (detailDialog.open) detailDialog.close();
     profileStore.save("opportunityActivity", { pendingOpportunityId:id });
-    window.location.href = "student-application-confirmation.html";
+    window.location.href = `student-application-confirmation.html?opportunityId=${encodeURIComponent(id)}`;
   }
 
   document.addEventListener("click", (event) => {
@@ -202,17 +206,19 @@
     const bookmarkButton = event.target.closest("[data-bookmark]");
     if (bookmarkButton) {
       const id = bookmarkButton.dataset.bookmark;
-      const ids = savedIds();
-      const updatedIds = ids.includes(id) ? ids.filter((savedId) => savedId !== id) : [...ids, id];
-      profileStore.save("savedOpportunities", { ids:updatedIds });
-      render();
-      const item = opportunities.find((opportunity) => opportunity.id === id);
-      window.dispatchEvent(new CustomEvent("placetrack:notice", { detail:`${ids.includes(id) ? "Removed" : "Saved"} ${item.company} opportunity.` }));
+      const wasSaved=savedSet.has(id);
+      (wasSaved?window.PlaceTrackAPI.request(`/student/saved-opportunities/${id}`,{method:"DELETE"}):window.PlaceTrackAPI.request(`/student/saved-opportunities/${id}`,{method:"POST"})).then(()=>{if(wasSaved)savedSet.delete(id);else savedSet.add(id);render();const item=opportunities.find(opportunity=>opportunity.id===id);window.dispatchEvent(new CustomEvent("placetrack:notice",{detail:`${wasSaved?"Removed":"Saved"} ${item.company} opportunity.`}));}).catch(error=>window.dispatchEvent(new CustomEvent("placetrack:notice",{detail:error.message})));
     }
   });
   document.querySelector("#detail-apply-button").addEventListener("click", (event) => applyToOpportunity(event.currentTarget.dataset.opportunityId));
 
+  const initialParams = new URLSearchParams(window.location.search);
+  const initialSearch = initialParams.get("search") || "";
+  if (initialSearch) {
+    searchInput.value = initialSearch;
+    headerSearch.value = initialSearch;
+  }
   render();
-  const linkedOpportunityId = new URLSearchParams(window.location.search).get("opportunityId");
+  const linkedOpportunityId = initialParams.get("opportunityId");
   if (linkedOpportunityId && opportunities.some((item) => item.id === linkedOpportunityId)) showDetails(linkedOpportunityId);
 })();
