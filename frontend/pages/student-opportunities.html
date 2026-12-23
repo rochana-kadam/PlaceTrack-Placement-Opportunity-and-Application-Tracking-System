@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script src="../js/data/api.js" defer></script>
+
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#172d4b">
@@ -12,11 +14,7 @@
     <link rel="stylesheet" href="../css/pages/student-dashboard.css">
     <link rel="stylesheet" href="../css/pages/student-opportunities.css">
     <script src="../js/data/auth-storage.js" defer></script>
-    <script src="../js/data/registration-storage.js" defer></script>
     <script src="../js/data/profile-storage.js" defer></script>
-    <script src="../js/data/dashboard-sample-data.js" defer></script>
-    <script src="../js/data/opportunities-sample-data.js" defer></script>
-    <script src="../js/data/notifications-data.js" defer></script>
     <script src="../js/pages/student-shell.js" defer></script>
     <script src="../js/pages/student-opportunities.js" defer></script>
   </head>
@@ -42,12 +40,12 @@
 
           <section class="opportunity-results" aria-labelledby="results-heading">
             <div class="results-toolbar">
-              <div class="results-summary"><h3 id="results-heading"><span id="result-count">12</span> opportunities</h3><span class="results-breakdown" id="results-breakdown">10 open · 2 closed</span></div>
+              <div class="results-summary"><h3 id="results-heading"><span id="result-count">0</span> opportunities</h3><span class="results-breakdown" id="results-breakdown">Loading opportunities…</span></div>
               <label class="sort-control"><span>Sort by:</span><select id="sort-order" aria-label="Sort opportunities"><option value="newest">Newest</option><option value="oldest">Oldest</option><option value="salary-high">Salary: high to low</option><option value="salary-low">Salary: low to high</option></select><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg></label>
             </div>
             <div class="opportunity-card-grid" id="opportunity-card-grid"></div>
             <div class="opportunity-empty" id="opportunity-empty" role="status" hidden><strong>No opportunities found</strong><span>Try changing your search or filters.</span><button type="button" id="empty-clear-filters">Clear filters</button></div>
-            <nav class="opportunity-pagination" aria-label="Opportunity result pages"><p id="pagination-summary">Showing 1–4 of 12 opportunities</p><div class="pagination-controls" id="pagination-controls"></div></nav>
+            <nav class="opportunity-pagination" aria-label="Opportunity result pages"><p id="pagination-summary"></p><div class="pagination-controls" id="pagination-controls"></div></nav>
           </section>
         </main>
       </div>
