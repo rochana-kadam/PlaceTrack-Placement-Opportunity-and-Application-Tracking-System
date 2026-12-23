@@ -17,6 +17,13 @@ class Settings(BaseSettings):
         "http://127.0.0.1:8080,http://localhost:8080,"
         "http://127.0.0.1:8001,http://localhost:8001"
     )
+    frontend_base_url: str = "http://127.0.0.1:5500"
+    smtp_host: str = ""
+    smtp_port: int = 587
+    smtp_user: str = ""
+    smtp_password: str = ""
+    smtp_from_email: str = ""
+    smtp_use_tls: bool = True
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
