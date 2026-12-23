@@ -15,7 +15,8 @@
     <link rel="stylesheet" href="../css/tpo-shared.css" />
     <link rel="stylesheet" href="../css/pages/tpo-add-opportunity.css" />
     <script src="../js/data/tpo-sample-data.js" defer></script>
-    <script src="../js/data/tpo-api.js" defer></script>
+    <script src="../js/data/auth-storage.js" defer></script>
+  <script src="../js/data/tpo-api.js" defer></script>
     <script src="../js/pages/tpo-shell.js" defer></script>
     <script src="../js/pages/tpo-add-opportunity.js" defer></script>
   </head>
@@ -73,6 +74,15 @@
                     <option value="">Select Job Type</option>
                     <option value="Full-time">Full-time</option>
                     <option value="Internship">Internship</option>
+                  </select>
+                </div>
+
+                <div class="tpo-filter-field">
+                  <label for="opp-work-mode">Work Mode *</label>
+                  <select id="opp-work-mode" class="tpo-control" required>
+                    <option value="On-site">On-site</option>
+                    <option value="Hybrid">Hybrid</option>
+                    <option value="Remote">Remote</option>
                   </select>
                 </div>
 
