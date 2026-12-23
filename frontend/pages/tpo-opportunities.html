@@ -15,7 +15,8 @@
     <link rel="stylesheet" href="../css/tpo-shared.css" />
     <link rel="stylesheet" href="../css/pages/tpo-opportunities.css" />
     <script src="../js/data/tpo-sample-data.js" defer></script>
-    <script src="../js/data/tpo-api.js" defer></script>
+    <script src="../js/data/auth-storage.js" defer></script>
+  <script src="../js/data/tpo-api.js" defer></script>
     <script src="../js/pages/tpo-shell.js" defer></script>
     <script src="../js/pages/tpo-opportunities.js" defer></script>
   </head>
@@ -168,6 +169,23 @@
         </h3>
         <p id="eligible-modal-subtitle" style="margin:4px 0 14px;color:#64748b;font-size:13px;"></p>
         <div class="tpo-eligible-list" id="eligible-students-list"></div>
+      </div>
+    </div>
+
+    <!-- Assign Coordinator Modal -->
+    <div class="tpo-modal-backdrop" id="assign-coord-modal" hidden>
+      <div class="tpo-modal" role="dialog" aria-modal="true" aria-labelledby="assign-coord-title">
+        <button class="tpo-modal__close" id="close-assign-coord-modal" type="button">×</button>
+        <h3 id="assign-coord-title" style="margin:0;font-family:Poppins,sans-serif;font-size:20px;">
+          Assign Coordinators
+        </h3>
+        <p id="assign-coord-subtitle" style="margin:4px 0 14px;color:#64748b;font-size:13px;"></p>
+        <div class="tpo-alert-error" id="assign-coord-error" hidden></div>
+        <div class="tpo-coord-list" id="assign-coord-list"></div>
+        <div class="tpo-opp-modal-actions">
+          <button class="tpo-btn tpo-btn--secondary" id="cancel-assign-coord-btn" type="button">Cancel</button>
+          <button class="tpo-btn tpo-btn--primary" id="save-assign-coord-btn" type="button">Save Assignments</button>
+        </div>
       </div>
     </div>
 
