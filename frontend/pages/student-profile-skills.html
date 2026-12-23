@@ -28,11 +28,17 @@
           <a class="sidebar-link is-active" href="student-profile-personal.html" aria-current="page"><span class="sidebar-link__icon"><img src="../assets/icons/my-profile.svg" alt=""></span><span>My Profile</span></a>
           <a class="sidebar-link" href="student-opportunities.html"><span class="sidebar-link__icon"><img src="../assets/icons/opportunities.svg" alt=""></span><span>Opportunities</span></a>
           <a class="sidebar-link" href="student-applications.html"><span class="sidebar-link__icon"><img src="../assets/icons/applications.svg" alt=""></span><span>My Applications</span></a>
+          <a class="sidebar-link" href="student-interviews.html"><span class="sidebar-link__icon"><img src="../assets/icons/applications.svg" alt=""></span><span>Interviews</span></a>
+          <a class="sidebar-link" href="student-support.html"><span class="sidebar-link__icon"><img src="../assets/icons/support.svg" alt=""></span><span>Support</span></a>
           <a class="sidebar-link" href="student-notifications.html"><span class="sidebar-link__icon"><img src="../assets/icons/notifications.svg" alt=""></span><span>Notifications</span></a>
           <a class="sidebar-link" href="student-settings.html"><span class="sidebar-link__icon"><img src="../assets/icons/settings.svg" alt=""></span><span>Settings</span></a>
         </nav>
-        <aside class="placement-support" aria-label="Placement support"><span class="support-icon"><img src="../assets/icons/support.svg" alt=""></span><h2>Need a hand?</h2><p>Your placement team<br>is here to help.</p></aside>
-        <p class="sidebar-footer">PlaceTrack Student Portal</p>
+        <div class="sidebar-bottom">
+          <button type="button" class="sidebar-logout" id="sidebar-logout-button">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v12h4M11 6l4 4-4 4m4-4H7"/></svg>
+            <span>Logout</span>
+          </button>
+        </div>
       </aside>
 
       <div class="profile-main">
@@ -48,11 +54,11 @@
 
         <main class="profile-workspace">
           <section class="profile-overview" aria-labelledby="page-heading"><div><h1 id="page-heading">Complete your profile</h1><p>Help placement teams understand your qualifications and skills.</p></div>
-            <div class="completion-summary" aria-live="polite"><div class="completion-summary__label"><span>Profile completion</span><strong id="completion-percent">50%</strong></div><div class="completion-track" role="progressbar" aria-label="Profile completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span id="completion-fill" style="width:50%"></span></div><p id="completion-sections">2 of 4 sections saved</p></div>
+            <div class="completion-summary" aria-live="polite"><div class="completion-summary__label"><span>Profile completion</span><strong id="completion-percent">0%</strong></div><div class="completion-track" role="progressbar" aria-label="Profile completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="completion-fill" style="width:0%"></span></div><p id="completion-sections">0 of 4 sections saved</p></div>
           </section>
           <nav class="profile-steps" aria-label="Profile sections">
-            <a class="profile-step is-complete" href="student-profile-personal.html"><span class="profile-step__number"><span class="skills-step-check"><img src="../assets/icons/profile-step-check.svg" alt=""></span></span><span class="profile-step__copy"><strong>Personal details</strong><small>Completed</small></span></a>
-            <a class="profile-step is-complete" href="student-profile-education.html"><span class="profile-step__number"><span class="skills-step-check"><img src="../assets/icons/profile-step-check.svg" alt=""></span></span><span class="profile-step__copy"><strong>Educational details</strong><small>Completed</small></span></a>
+            <a class="profile-step" href="student-profile-personal.html"><span class="profile-step__number">1</span><span class="profile-step__copy"><strong>Personal details</strong><small>Not started</small></span></a>
+            <a class="profile-step" href="student-profile-education.html"><span class="profile-step__number">2</span><span class="profile-step__copy"><strong>Educational details</strong><small>Not started</small></span></a>
             <a class="profile-step is-current" href="student-profile-skills.html" aria-current="step"><span class="profile-step__number">3</span><span class="profile-step__copy"><strong>Skills &amp; certifications</strong><small>In progress</small></span></a>
             <a class="profile-step" href="student-profile-resume.html"><span class="profile-step__number">4</span><span class="profile-step__copy"><strong>Resume</strong><small>Not started</small></span></a>
           </nav>
