@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script src="../js/data/api.js" defer></script>
+
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#172d4b">
@@ -11,8 +13,10 @@
     <link rel="stylesheet" href="../css/shared.css">
     <link rel="stylesheet" href="../css/pages/student-profile-personal.css">
     <link rel="stylesheet" href="../css/pages/student-profile-resume.css">
+    <script src="../js/data/auth-storage.js" defer></script>
     <script src="../js/data/profile-storage.js" defer></script>
     <script src="../js/pages/student-profile-resume.js" defer></script>
+    <script src="../js/pages/student-profile-notifications.js" defer></script>
   </head>
   <body>
     <div class="profile-app">
@@ -36,8 +40,8 @@
           <nav class="breadcrumbs" aria-label="Breadcrumb"><a href="student-profile-personal.html">My Profile</a><span class="breadcrumb-chevron"><img src="../assets/icons/chevron-right.svg" alt=""></span><span aria-current="page">Profile setup</span></nav>
           <div class="top-navigation__actions">
             <div class="notification-control"><button class="icon-button notification-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notification-popover"><span class="notification-icon"><img src="../assets/icons/notification-bell.svg" alt=""></span><span class="notification-dot"><img src="../assets/icons/notification-unread.svg" alt=""></span></button><div class="header-popover notification-popover" id="notification-popover" hidden>You're all caught up.</div></div>
-            <span class="header-divider" aria-hidden="true"></span><img class="top-avatar" src="../assets/images/student-avatar-profile.png" alt="">
-            <button class="account-button" type="button" aria-expanded="false" aria-controls="account-popover"><span class="account-button__text"><strong>Aarav Sharma</strong><small>Student</small></span><span class="account-chevron"><img src="../assets/icons/account-chevron.svg" alt=""></span></button>
+            <span class="header-divider" aria-hidden="true"></span><img class="top-avatar" src="../assets/images/student-avatar-small.png" alt="">
+            <button class="account-button" type="button" aria-expanded="false" aria-controls="account-popover"><span class="account-button__text"><strong>Student</strong><small>Student</small></span><span class="account-chevron"><img src="../assets/icons/account-chevron.svg" alt=""></span></button>
             <div class="header-popover account-popover" id="account-popover" hidden><a href="student-profile-personal.html">My Profile</a><a href="../index.html">Sign out</a></div>
           </div>
         </header>
