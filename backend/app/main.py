@@ -9,6 +9,7 @@ from app.routers.tpo import (
     applications,
     audit_logs,
     companies,
+    coordinators as tpo_coordinators,
     dashboard,
     drives,
     jobs,
@@ -34,6 +35,7 @@ app.include_router(coordinator.router, prefix=prefix)
 app.include_router(student.router, prefix=prefix)
 app.include_router(dashboard.router, prefix=prefix)
 app.include_router(companies.router, prefix=prefix)
+app.include_router(tpo_coordinators.router, prefix=prefix)
 app.include_router(jobs.router, prefix=prefix)
 app.include_router(drives.router, prefix=prefix)
 app.include_router(applications.router, prefix=prefix)
