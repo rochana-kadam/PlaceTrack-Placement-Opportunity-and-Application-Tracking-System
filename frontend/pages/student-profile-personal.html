@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script src="../js/data/api.js" defer></script>
+
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#172d4b">
@@ -14,6 +16,7 @@
     <script src="../js/data/registration-storage.js" defer></script>
     <script src="../js/data/profile-storage.js" defer></script>
     <script src="../js/pages/student-profile-personal.js" defer></script>
+    <script src="../js/pages/student-profile-notifications.js" defer></script>
   </head>
   <body>
     <div class="profile-app">
@@ -103,10 +106,10 @@
             <a class="profile-step" href="student-profile-education.html">
               <span class="profile-step__number">2</span><span class="profile-step__copy"><strong>Educational details</strong><small>Not started</small></span>
             </a>
-            <a class="profile-step" href="#skills">
+            <a class="profile-step" href="student-profile-skills.html">
               <span class="profile-step__number">3</span><span class="profile-step__copy"><strong>Skills &amp; certifications</strong><small>Not started</small></span>
             </a>
-            <a class="profile-step" href="#resume">
+            <a class="profile-step" href="student-profile-resume.html">
               <span class="profile-step__number">4</span><span class="profile-step__copy"><strong>Resume</strong><small>Not started</small></span>
             </a>
           </nav>
@@ -136,7 +139,7 @@
                 </div>
                 <div class="profile-field">
                   <label for="profile-email">Email address</label>
-                  <input id="profile-email" name="email" type="email" autocomplete="email" maxlength="254" required aria-describedby="profile-email-error">
+                  <input id="profile-email" name="email" type="email" autocomplete="email" maxlength="254" required readonly aria-readonly="true" title="Your registered college email cannot be edited here" aria-describedby="profile-email-error">
                   <span class="profile-field__error" id="profile-email-error"></span>
                 </div>
                 <div class="profile-field">
