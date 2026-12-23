@@ -1,9 +1,5 @@
 (() => {
-  const auth = window.PlaceTrackAuth.read();
-  if (!auth.authenticated) {
-    window.location.replace("../index.html");
-    return;
-  }
+  if (!window.PlaceTrackAuth.requireStudentSession()) return;
 
   const app = document.querySelector(".dashboard-app");
   const page = app.dataset.page || "dashboard";
@@ -30,33 +26,32 @@
     <h1>${pageTitle}</h1>
     <label class="dashboard-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.5"/><path d="m13 13 4 4"/></svg><input id="opportunity-search" type="search" placeholder="Search opportunities, companies..." aria-label="Search opportunities and companies"></label>
     <div class="dashboard-header__actions">
-      <div class="dashboard-notifications"><button class="dashboard-icon-button" id="notifications-button" type="button" aria-label="Notifications, 3 unread" aria-expanded="false" aria-controls="notifications-popover"><img src="../assets/icons/notification-bell.svg" alt=""><span class="dashboard-unread-dot" id="header-unread-dot"></span></button>
-        <section class="dashboard-popover notifications-popover" id="notifications-popover" aria-label="Notifications" hidden><div class="popover-heading"><h2>Notifications</h2><button type="button" id="mark-notifications-read">Mark all read</button></div><div id="notifications-list"></div></section>
+      <div class="dashboard-notifications"><button class="dashboard-icon-button" id="notifications-button" type="button" aria-label="Notifications" aria-expanded="false" aria-controls="notifications-popover"><img src="../assets/icons/notification-bell.svg" alt=""><span class="dashboard-unread-dot is-hidden" id="header-unread-dot"></span></button>
+        <section class="dashboard-popover notifications-popover" id="notifications-popover" aria-label="Notifications" hidden><div class="popover-heading"><h2>Notifications</h2><button type="button" id="mark-notifications-read" disabled>Mark all read</button></div><div id="notifications-list"></div></section>
       </div>
-      <span class="dashboard-header__divider" aria-hidden="true"></span><img class="dashboard-avatar" id="student-avatar" src="../assets/images/rochana-student-portrait.jpeg" alt="">
-      <div class="dashboard-account"><button class="dashboard-account__button" id="account-button" type="button" aria-expanded="false" aria-controls="account-popover"><span><strong id="student-name">Rochana</strong><small>Student</small></span><img src="../assets/icons/account-chevron.svg" alt=""></button><div class="dashboard-popover account-popover" id="account-popover" hidden><a href="student-profile-personal.html">My Profile</a><button type="button" data-logout>Logout</button></div></div>
+      <span class="dashboard-header__divider" aria-hidden="true"></span><img class="dashboard-avatar" id="student-avatar" src="../assets/images/student-avatar-small.png" alt="">
+      <div class="dashboard-account"><button class="dashboard-account__button" id="account-button" type="button" aria-expanded="false" aria-controls="account-popover"><span><strong id="student-name">Student</strong><small>Student</small></span><img src="../assets/icons/account-chevron.svg" alt=""></button><div class="dashboard-popover account-popover" id="account-popover" hidden><a href="student-profile-personal.html">My Profile</a><button type="button" data-logout>Logout</button></div></div>
     </div>`;
 
-  const registration = window.PlaceTrackRegistration.read();
-  const profile = window.PlaceTrackProfile.read();
   const session = window.PlaceTrackAuth.read();
-  const details = profile.personalDetails || {};
-  const registered = registration.personalDetails || {};
-  const email = details.email || registered.collegeEmail || session.email || "";
-  const emailName = email.includes("@") ? email.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()) : "";
-  const displayName = details.fullName || registered.fullName || emailName || window.PlaceTrackDashboardSample?.student.name || "Student";
+  const displayName = session.user?.name || "Student";
   document.querySelector("#student-name").textContent = displayName;
-  if (profile.personalPhoto?.dataUrl) document.querySelector("#student-avatar").src = profile.personalPhoto.dataUrl;
+  window.PlaceTrackAPI.profile().then(profile=>{document.querySelector("#student-name").textContent=profile.full_name;}).catch(()=>{});
+  window.PlaceTrackAPI.asset("/student/profile/photo").then(url=>{const avatar=document.querySelector("#student-avatar");if(avatar)avatar.src=url;}).catch(()=>{});
 
-  const getNotifications = () => {
-    const latestProfile = window.PlaceTrackProfile.read();
-    return window.PlaceTrackNotifications?.getAll(latestProfile.opportunityActivity?.applicationRecords || []) || [];
-  };
+  let notificationItems = [];
+  const getNotifications = () => notificationItems;
   const notificationsButton = document.querySelector("#notifications-button");
   const notificationsPopover = document.querySelector("#notifications-popover");
   const accountButton = document.querySelector("#account-button");
   const accountPopover = document.querySelector("#account-popover");
   const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[character]);
+  const safeHref = (value) => {
+    const raw = String(value ?? "").trim();
+    if (!raw) return "student-notifications.html";
+    if (/^https?:\/\//i.test(raw) || /^[a-z0-9_/-]+\.html(?:\?[^#\s]*)?(?:#[^\s]*)?$/i.test(raw)) return raw;
+    return "student-notifications.html";
+  };
   const updateUnread = () => {
     const items = getNotifications();
     const unread = items.filter((item) => !item.isRead).length;
@@ -66,13 +61,17 @@
     document.querySelector("#header-unread-dot").classList.toggle("is-hidden", unread === 0);
     notificationsButton.setAttribute("aria-label", `Notifications, ${unread} unread`);
     const preview = items.slice(0, 3);
-    document.querySelector("#notifications-list").innerHTML = preview.map((item) => {
-      const destination = item.applicationId ? `student-application-details.html?applicationId=${encodeURIComponent(item.applicationId)}` : item.relatedOpportunityId ? `student-opportunities.html?opportunityId=${encodeURIComponent(item.relatedOpportunityId)}` : "student-notifications.html";
-      return `<a class="notification-item${item.isRead ? "" : " notification-item--unread"}" href="${destination}" data-notification-preview="${escapeHtml(item.id || "")}"><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.description || item.detail || "")}</p></a>`;
-    }).join("") + '<a class="notification-preview-all" href="student-notifications.html">View all notifications</a>';
+    const previewHtml = preview.length
+      ? preview.map((item) => {
+          const destination = safeHref(item.actionTarget || (item.applicationId ? `student-application-details.html?applicationId=${encodeURIComponent(item.applicationId)}` : item.relatedOpportunityId ? `student-opportunities.html?opportunityId=${encodeURIComponent(item.relatedOpportunityId)}` : "student-notifications.html"));
+          return `<a class="notification-item${item.isRead ? "" : " notification-item--unread"}" href="${escapeHtml(destination)}" data-notification-preview="${escapeHtml(item.id || "")}"><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.description || item.detail || "")}</p></a>`;
+        }).join("")
+      : '<p class="notification-empty">No notifications yet.</p>';
+    document.querySelector("#notifications-list").innerHTML = previewHtml + '<a class="notification-preview-all" href="student-notifications.html">View all notifications</a>';
     document.querySelector("#mark-notifications-read").disabled = unread === 0;
   };
-  updateUnread();
+  const refreshNotifications = async () => { try { notificationItems=(await window.PlaceTrackAPI.notifications()).map(item=>({id:item.id,title:item.title,description:item.message,isRead:item.is_read,createdAt:item.created_at,category:item.category,actionTarget:item.action_target}));updateUnread(); } catch {} };
+  refreshNotifications();
 
   const toggle = (popover, button) => {
     const willOpen = popover.hidden;
@@ -85,17 +84,20 @@
   };
   notificationsButton.addEventListener("click", () => toggle(notificationsPopover, notificationsButton));
   accountButton.addEventListener("click", () => toggle(accountPopover, accountButton));
-  document.querySelector("#mark-notifications-read").addEventListener("click", () => {
-    const items = getNotifications();
-    if (window.PlaceTrackNotifications) window.PlaceTrackNotifications.markAllRead(items);
-    updateUnread();
-    window.dispatchEvent(new CustomEvent("placetrack:notice", { detail:"All notifications marked as read." }));
+  document.querySelector("#mark-notifications-read").addEventListener("click", async () => {
+    try {
+      await window.PlaceTrackAPI.request("/student/notifications/read-all",{method:"POST"});
+      await refreshNotifications();
+      window.dispatchEvent(new CustomEvent("placetrack:notice", { detail:"All notifications marked as read." }));
+    } catch (error) {
+      window.dispatchEvent(new CustomEvent("placetrack:notice", { detail:error.message || "Could not mark notifications as read." }));
+    }
   });
   document.querySelector("#notifications-list").addEventListener("click", (event) => {
     const preview = event.target.closest("[data-notification-preview]");
-    if (preview && preview.dataset.notificationPreview) window.PlaceTrackNotifications?.markRead(preview.dataset.notificationPreview);
+    if (preview && preview.dataset.notificationPreview) window.PlaceTrackAPI.request(`/student/notifications/${preview.dataset.notificationPreview}/read`,{method:"PATCH"}).then(refreshNotifications).catch(()=>{});
   });
-  window.addEventListener("placetrack:notifications-changed", updateUnread);
+  window.addEventListener("placetrack:notifications-changed", refreshNotifications);
   document.querySelectorAll("#logout-button, [data-logout]").forEach((button) => button.addEventListener("click", () => {
     window.PlaceTrackAuth.signOut();
     window.location.href = "../index.html";
@@ -130,6 +132,16 @@
     window.clearTimeout(noticeTimer);
     noticeTimer = window.setTimeout(() => { notice.hidden = true; }, 3200);
   });
+  const globalSearchInput = document.querySelector("#opportunity-search");
+  if (globalSearchInput && !["dashboard", "opportunities", "applications"].includes(page)) {
+    globalSearchInput.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        const query = globalSearchInput.value.trim();
+        window.location.href = query ? `student-opportunities.html?search=${encodeURIComponent(query)}` : "student-opportunities.html";
+      }
+    });
+  }
   const applicationNotice = sessionStorage.getItem("placetrack.application.notice");
   if (applicationNotice) {
     sessionStorage.removeItem("placetrack.application.notice");
