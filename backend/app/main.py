@@ -1,12 +1,9 @@
-from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
-from app.core.database import Base, SessionLocal, engine
-from app.models import *  # noqa: F401, F403
 from app.routers import auth
+from app.routers import student
 from app.routers.tpo import (
     applications,
     audit_logs,
@@ -20,22 +17,7 @@ from app.routers.tpo import (
     settings as tpo_settings,
     students,
 )
-from app.services.seed_service import seed_initial_data
-
-
-@asynccontextmanager
-async def lifespan(_: FastAPI):
-    """Ensure tables exist and seed initial demo records when empty."""
-    Base.metadata.create_all(bind=engine)
-    db = SessionLocal()
-    try:
-        seed_initial_data(db)
-    finally:
-        db.close()
-    yield
-
-
-app = FastAPI(title=settings.app_name, lifespan=lifespan)
+app = FastAPI(title=settings.app_name)
 
 app.add_middleware(
     CORSMiddleware,
@@ -47,6 +29,7 @@ app.add_middleware(
 
 prefix = settings.api_v1_prefix
 app.include_router(auth.router, prefix=prefix)
+app.include_router(student.router, prefix=prefix)
 app.include_router(dashboard.router, prefix=prefix)
 app.include_router(companies.router, prefix=prefix)
 app.include_router(jobs.router, prefix=prefix)
