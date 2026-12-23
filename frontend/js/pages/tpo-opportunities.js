@@ -11,6 +11,7 @@
     page: 1,
     page_size: 5,
     deleteTarget: null,
+    assignTarget: null,
     openMenuId: null,
   };
 
@@ -91,7 +92,7 @@
           <td>
             <div class="tpo-opp-title">
               <strong>${api.escapeHtml(opp.title)}</strong>
-              <small>${api.escapeHtml(opp.location || "Remote / Campus")}</small>
+              <small>${api.escapeHtml(opp.location || "Remote / Campus")} · ${api.escapeHtml(opp.work_mode || "On-site")}</small>
             </div>
           </td>
           <td>${api.escapeHtml(opp.company_name)}</td>
@@ -114,6 +115,9 @@
               <button class="tpo-dots-btn" type="button" data-menu-btn="${opp.id}" aria-label="Actions">⋯</button>
               <div class="tpo-dropdown-menu" id="opp-menu-${opp.id}" ${state.openMenuId === opp.id ? "" : "hidden"}>
                 <button type="button" data-action="edit" data-id="${opp.id}">Edit Opportunity</button>
+                <button type="button" data-action="assign" data-id="${opp.id}" data-title="${api.escapeHtml(opp.title)}">
+                  Assign Coordinator${opp.assigned_coordinator_ids?.length ? ` (${opp.assigned_coordinator_ids.length})` : ""}
+                </button>
                 <button type="button" data-action="verify" data-id="${opp.id}" data-next="${!opp.is_verified}">
                   ${opp.is_verified ? "Unverify Listing" : "Verify Listing"}
                 </button>
@@ -155,6 +159,47 @@
         : '<p style="color:#64748b;font-size:13px;text-align:center;padding:18px;">No students currently meet all eligibility rules.</p>';
     } catch (err) {
       list.innerHTML = `<p style="color:#a54356;font-size:13px;">${api.escapeHtml(err.message)}</p>`;
+    }
+  }
+
+  async function openAssignCoordModal(id, title) {
+    state.assignTarget = { id: Number(id), title };
+    const modal = document.querySelector("#assign-coord-modal");
+    const list = document.querySelector("#assign-coord-list");
+    const errEl = document.querySelector("#assign-coord-error");
+    const saveBtn = document.querySelector("#save-assign-coord-btn");
+    document.querySelector("#assign-coord-subtitle").textContent = title;
+    errEl.hidden = true;
+    saveBtn.disabled = true;
+    list.innerHTML = '<p style="color:#64748b;font-size:13px;">Loading coordinators...</p>';
+    modal.hidden = false;
+    try {
+      const [coordinators, assigned] = await Promise.all([
+        api.listCoordinators(),
+        api.getOpportunityCoordinators(id),
+      ]);
+      const assignedIds = new Set((assigned || []).map((c) => Number(c.id)));
+      if (!coordinators?.length) {
+        list.innerHTML = '<p style="color:#64748b;font-size:13px;text-align:center;padding:18px;">No active coordinator accounts found.</p>';
+        return;
+      }
+      list.innerHTML = coordinators
+        .map(
+          (c) => `
+          <label class="tpo-coord-option">
+            <input type="checkbox" value="${c.id}" ${assignedIds.has(Number(c.id)) ? "checked" : ""} />
+            <div>
+              <strong>${api.escapeHtml(c.name)}</strong>
+              <small>${api.escapeHtml(c.email)}${c.institution ? ` · ${api.escapeHtml(c.institution)}` : ""}</small>
+            </div>
+          </label>`
+        )
+        .join("");
+      saveBtn.disabled = false;
+    } catch (err) {
+      list.innerHTML = "";
+      errEl.textContent = err.message || "Could not load coordinators.";
+      errEl.hidden = false;
     }
   }
 
@@ -219,6 +264,8 @@
       state.openMenuId = null;
       if (action === "edit") {
         window.location.href = `tpo-add-opportunity.html?id=${id}`;
+      } else if (action === "assign") {
+        openAssignCoordModal(id, title);
       } else if (action === "verify") {
         try {
           const isVerified = next === "true";
@@ -252,6 +299,37 @@
 
   document.querySelector("#close-eligible-modal")?.addEventListener("click", () => {
     document.querySelector("#eligible-modal").hidden = true;
+  });
+  document.querySelector("#close-assign-coord-modal")?.addEventListener("click", () => {
+    document.querySelector("#assign-coord-modal").hidden = true;
+  });
+  document.querySelector("#cancel-assign-coord-btn")?.addEventListener("click", () => {
+    document.querySelector("#assign-coord-modal").hidden = true;
+  });
+  document.querySelector("#save-assign-coord-btn")?.addEventListener("click", async () => {
+    if (!state.assignTarget) return;
+    const errEl = document.querySelector("#assign-coord-error");
+    const saveBtn = document.querySelector("#save-assign-coord-btn");
+    const checkedIds = [
+      ...document.querySelectorAll('#assign-coord-list input[type="checkbox"]:checked'),
+    ].map((input) => Number(input.value));
+    errEl.hidden = true;
+    saveBtn.disabled = true;
+    try {
+      await api.assignOpportunityCoordinators(state.assignTarget.id, checkedIds);
+      document.querySelector("#assign-coord-modal").hidden = true;
+      api.showToast(
+        checkedIds.length
+          ? `Assigned ${checkedIds.length} coordinator(s) to "${state.assignTarget.title}".`
+          : `Cleared coordinator assignments for "${state.assignTarget.title}".`
+      );
+      fetchList();
+    } catch (err) {
+      errEl.textContent = err.message || "Could not save coordinator assignments.";
+      errEl.hidden = false;
+    } finally {
+      saveBtn.disabled = false;
+    }
   });
   document.querySelector("#close-delete-modal")?.addEventListener("click", () => {
     document.querySelector("#delete-opp-modal").hidden = true;
