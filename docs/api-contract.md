@@ -5,6 +5,8 @@ Base URL: `/api/v1`
 All protected endpoints require `Authorization: Bearer <access_token>` (JWT).
 TPO endpoints (`/api/v1/tpo/...`) require `role === "tpo"` and return `403 Forbidden` for student tokens.
 
+Student endpoints (`/api/v1/student/...`) require a valid JWT and student role, then scope profile, files, applications, saved listings and notifications to that authenticated student. Student application responses translate shared TPO values: `Under Review` → `Assessment`, `Shortlisted` → `Interview`, and `Selected` → `Offer`. The persisted shared status is unchanged. See [student frontend mapping](student-frontend-api-mapping.md) for the page mapping and [schema notes](student-database-schema.md) for migration caveats.
+
 ## Authentication (`/api/v1/auth`)
 
 | Method | Endpoint | Auth | Description |
@@ -12,6 +14,34 @@ TPO endpoints (`/api/v1/tpo/...`) require `role === "tpo"` and return `403 Forbi
 | `POST` | `/api/v1/auth/login` | Public | Authenticate user (`email`, `password`) and return `access_token`, `token_type`, and `user` |
 | `GET` | `/api/v1/auth/me` | Any authenticated | Return current authenticated user |
 | `POST` | `/api/v1/auth/logout` | Any authenticated | Acknowledge session sign-out |
+
+## Student Module
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `POST` | `/api/v1/auth/register` | Public | Register a student only and return a JWT |
+| `GET`, `PUT` | `/api/v1/student/profile` | Student | Read/update own contact/profile fields |
+| `GET`, `PUT` | `/api/v1/student/academics` | Student | Read/store existing education fields and sync eligibility summary columns |
+| `GET`, `PUT`, `POST`, `DELETE` | `/api/v1/student/skills` and `/api/v1/student/skills/{id}` | Student | Manage categorized skills |
+| `GET`, `POST`, `PUT`, `DELETE` | `/api/v1/student/certifications[/{id}]` | Student | Manage own certifications |
+| `GET`, `POST`, `PUT`, `DELETE` | `/api/v1/student/projects[/{id}]` | Student | Manage own projects |
+| `GET`, `POST` | `/api/v1/student/profile/photo` | Student | Fetch/upload own JPG/PNG profile photo |
+| `GET`, `POST`, `DELETE` | `/api/v1/student/resume` | Student | Resume metadata, PDF upload/replace and delete |
+| `GET` | `/api/v1/student/resume/file` | Student | Download own stored PDF |
+| `GET` | `/api/v1/student/opportunities` | Student | Search active/unexpired listings and eligibility |
+| `GET` | `/api/v1/student/opportunities/{id}` | Student | Read opportunity details |
+| `GET`, `POST`, `DELETE` | `/api/v1/student/saved-opportunities[/{id}]` | Student | List/save/unsave own listings |
+| `GET`, `POST` | `/api/v1/student/applications` | Student | List own applications or apply once to an eligible opportunity |
+| `GET` | `/api/v1/student/applications/{id}` | Student | Read own application and history |
+| `PATCH` | `/api/v1/student/applications/{id}/withdraw` | Student | Withdraw from permitted stages |
+| `GET` | `/api/v1/student/dashboard` | Student | Database-derived statistics and recent/upcoming items |
+| `GET` | `/api/v1/student/notifications` | Student | List own notifications (`unread_only=true` supported) |
+| `GET` | `/api/v1/student/notifications/unread-count` | Student | Get unread count |
+| `PATCH`, `POST` | `/api/v1/student/notifications/{id}/read`, `/api/v1/student/notifications/read-all` | Student | Mark one or all read |
+| `GET`, `PUT` | `/api/v1/student/settings` and `/api/v1/student/settings/profile` | Student | Read or update supported account fields |
+| `PUT` | `/api/v1/student/settings/preferences` | Student | Update supported notification preferences |
+| `PUT` | `/api/v1/student/settings/password` | Student | Change password after current-password verification |
+| `DELETE` | `/api/v1/student/account` | Student | Delete own account and owned data |
 
 ## TPO Dashboard & Search
 
