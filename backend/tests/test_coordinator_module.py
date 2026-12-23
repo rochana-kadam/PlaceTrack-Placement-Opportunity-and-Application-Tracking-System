@@ -163,6 +163,22 @@ def test_coordinator_interview_scheduling_reschedule_cancel_and_results(
     assert cancelled.status_code == 200
     assert cancelled.json()["interview_status"] == "Cancelled"
 
+    # Cancelled interview can be rescheduled cleanly back to Rescheduled
+    re_day = (date.today() + timedelta(days=9)).isoformat()
+    reopened = client.post(
+        f"/api/v1/coordinator/interviews/{interview_code}/reschedule",
+        headers=headers,
+        json={
+            "interview_date": re_day,
+            "interview_time": "16:30",
+            "interview_mode": "Online",
+            "meeting_link": "https://meet.example.com/rescheduled-after-cancel",
+        },
+    )
+    assert reopened.status_code == 200
+    assert reopened.json()["interview_status"] == "Rescheduled"
+    assert len(reopened.json()["history"]) == 4
+
 
 def test_coordinator_support_tickets_notifications_and_settings(
     client: TestClient, db_session: Session
@@ -322,3 +338,141 @@ def test_coordinator_past_interview_result_validation_and_progression(
     assert ok.json()["interview_status"] == "Completed"
     app_detail = client.get("/api/v1/coordinator/applications/2", headers=headers)
     assert app_detail.json()["status"] == "Interview"
+
+
+def test_tpo_assigns_coordinator_and_student_notifications_link_correctly(
+    client: TestClient, db_session: Session
+) -> None:
+    tpo_headers = login_headers(client, "alex.johnson@example.com", "Admin@123")
+    coord_headers = _coord_headers(client)
+    stu_headers = login_headers(client, "rahul.sharma@example.com", "Student@123")
+
+    # Non-TPO callers cannot list or assign coordinators
+    assert client.get("/api/v1/tpo/coordinators", headers=coord_headers).status_code == 403
+    assert client.get("/api/v1/tpo/coordinators", headers=stu_headers).status_code == 403
+
+    coords_resp = client.get("/api/v1/tpo/coordinators", headers=tpo_headers)
+    assert coords_resp.status_code == 200
+    coords = coords_resp.json()
+    assert len(coords) >= 1
+    coord_id = coords[0]["id"]
+
+    # Reject non-coordinator user ID with 422
+    bad_assign = client.put(
+        "/api/v1/tpo/opportunities/4/coordinators",
+        headers=tpo_headers,
+        json={"coordinator_ids": [999999]},
+    )
+    assert bad_assign.status_code == 422
+
+    # Assign previously unassigned opportunity #4 to coordinator
+    assign_resp = client.put(
+        "/api/v1/tpo/opportunities/4/coordinators",
+        headers=tpo_headers,
+        json={"coordinator_ids": [coord_id]},
+    )
+    assert assign_resp.status_code == 200
+    assert [c["id"] for c in assign_resp.json()] == [coord_id]
+
+    # TPO opportunity detail reflects assigned_coordinator_ids
+    opp_detail = client.get("/api/v1/tpo/opportunities/4", headers=tpo_headers)
+    assert opp_detail.status_code == 200
+    assert coord_id in opp_detail.json()["assigned_coordinator_ids"]
+
+    # Coordinator now sees opportunity #4 and received notification
+    coord_opps = client.get("/api/v1/coordinator/opportunities", headers=coord_headers)
+    assert 4 in {o["id"] for o in coord_opps.json()}
+    coord_notifs = db_session.scalars(
+        select(Notification).where(
+            Notification.user_id == coord_id,
+            Notification.category == "assignedOpportunities",
+        )
+    ).all()
+    assert any("opportunity/4" in (n.action_target or "") or "opportunities/4" in (n.action_target or "") for n in coord_notifs)
+
+    # Clear assignment removes visibility again
+    clear_resp = client.put(
+        "/api/v1/tpo/opportunities/4/coordinators",
+        headers=tpo_headers,
+        json={"coordinator_ids": []},
+    )
+    assert clear_resp.status_code == 200
+    assert clear_resp.json() == []
+    assert 4 not in {
+        o["id"]
+        for o in client.get("/api/v1/coordinator/opportunities", headers=coord_headers).json()
+    }
+
+    # Verify interview notifications link to student-interviews.html
+    future_day = (date.today() + timedelta(days=5)).isoformat()
+    later_day = (date.today() + timedelta(days=7)).isoformat()
+    iv_resp = client.post(
+        "/api/v1/coordinator/interviews",
+        headers=coord_headers,
+        json={
+            "application_id": 2,
+            "interview_round": "HR Interview",
+            "interview_date": future_day,
+            "interview_time": "11:00",
+            "interview_mode": "Online",
+            "meeting_link": "https://meet.example.com/hr-notify",
+        },
+    )
+    assert iv_resp.status_code == 201
+    iv_code = iv_resp.json()["interview_id"]
+    client.post(
+        f"/api/v1/coordinator/interviews/{iv_code}/reschedule",
+        headers=coord_headers,
+        json={
+            "interview_date": later_day,
+            "interview_time": "15:00",
+            "interview_mode": "Offline",
+            "venue": "Seminar Hall",
+        },
+    )
+    client.post(
+        f"/api/v1/coordinator/interviews/{iv_code}/cancel",
+        headers=coord_headers,
+    )
+    iv_notifs = db_session.scalars(
+        select(Notification).where(Notification.category == "Interview Reminders")
+    ).all()
+    assert len(iv_notifs) >= 3
+    assert all(n.action_target == "student-interviews.html" for n in iv_notifs)
+
+    # Verify coordinator support reply and status change notify the student
+    sup_create = client.post(
+        "/api/v1/coordinator/support",
+        headers=coord_headers,
+        json={
+            "student_id": 1,
+            "subject": "Resume upload question",
+            "category": "General Queries",
+            "priority": "Low",
+            "description": "Which PDF size limit applies?",
+        },
+    )
+    assert sup_create.status_code == 201
+    tcode = sup_create.json()["ticket_id"]
+
+    assert (
+        client.post(
+            f"/api/v1/coordinator/support/{tcode}/responses",
+            headers=coord_headers,
+            json={"message": "Up to 5 MiB PDF is supported."},
+        ).status_code
+        == 200
+    )
+    assert (
+        client.patch(
+            f"/api/v1/coordinator/support/{tcode}/status",
+            headers=coord_headers,
+            json={"status": "Resolved"},
+        ).status_code
+        == 200
+    )
+    sup_notifs = db_session.scalars(
+        select(Notification).where(Notification.category == "Support Updates")
+    ).all()
+    assert any("Support reply" in n.title and tcode in n.title and n.action_target == "student-support.html" for n in sup_notifs)
+    assert any("Resolved" in n.title and tcode in n.title and n.action_target == "student-support.html" for n in sup_notifs)
