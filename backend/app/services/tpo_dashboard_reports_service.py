@@ -1,6 +1,7 @@
 import csv
 import io
 from collections import Counter
+from datetime import date
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, joinedload
@@ -67,6 +68,7 @@ def get_dashboard_summary(db: Session, current_user: User) -> DashboardResponse:
     drives = db.scalars(
         select(CampusDrive)
         .options(joinedload(CampusDrive.company))
+        .where(CampusDrive.drive_date >= date.today())
         .order_by(CampusDrive.drive_date.asc())
         .limit(5)
     ).all()
