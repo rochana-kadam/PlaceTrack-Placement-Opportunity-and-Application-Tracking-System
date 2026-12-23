@@ -259,6 +259,17 @@ def update_application_status(
             is_read=False,
         )
     )
+    db.add(
+        Notification(
+            user_id=app.student.user_id,
+            title="Application status updated",
+            message=f"Your application for {app.job.title} at {app.job.company_name} is now {payload.status}.",
+            category="Application Updates",
+            action_label="View Application",
+            action_target=f"student-application-details.html?applicationId={app.application_code}",
+            is_read=False,
+        )
+    )
 
     record_audit_log(
         db,
