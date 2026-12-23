@@ -29,3 +29,36 @@ def test_student_blocked_from_tpo_endpoints(client: TestClient) -> None:
 def test_unauthenticated_blocked_from_tpo_endpoints(client: TestClient) -> None:
     resp = client.get("/api/v1/tpo/opportunities")
     assert resp.status_code == 401
+
+
+def test_forgot_and_reset_password_flow(client: TestClient, db_session) -> None:
+    from sqlalchemy import select
+    from app.core.security import create_password_reset_token
+    from app.models.user import User
+
+    # Unknown email returns same generic 200 (no account enumeration)
+    unknown = client.post("/api/v1/auth/forgot-password", json={"email": "nobody@example.com"})
+    known = client.post("/api/v1/auth/forgot-password", json={"email": "rahul.sharma@example.com"})
+    assert unknown.status_code == 200 and known.status_code == 200
+    assert unknown.json()["message"] == known.json()["message"]
+    assert "token" not in known.json()
+
+    # Invalid email rejected cleanly
+    assert client.post("/api/v1/auth/forgot-password", json={"email": "not-an-email"}).status_code == 422
+
+    user = db_session.scalar(select(User).where(User.email == "rahul.sharma@example.com"))
+    token = create_password_reset_token(str(user.id), user.password_hash)
+
+    # Reset token cannot be used as a Bearer access token
+    assert client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {token}"}).status_code == 401
+
+    # Invalid token fails
+    assert client.post("/api/v1/auth/reset-password", json={"token": "invalid.token.value", "new_password": "NewPassword@123"}).status_code == 400
+
+    # Valid reset succeeds and enables login with the new password
+    reset = client.post("/api/v1/auth/reset-password", json={"token": token, "new_password": "NewPassword@123"})
+    assert reset.status_code == 200
+    assert client.post("/api/v1/auth/login", json={"email": "rahul.sharma@example.com", "password": "NewPassword@123"}).status_code == 200
+
+    # Single-use: replaying the same token after password change fails
+    assert client.post("/api/v1/auth/reset-password", json={"token": token, "new_password": "AnotherPassword@123"}).status_code == 400

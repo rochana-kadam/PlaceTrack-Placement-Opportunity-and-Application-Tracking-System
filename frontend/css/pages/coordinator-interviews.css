@@ -27,7 +27,7 @@
 .tpo-app[data-page="interviews"] .interview-table tbody tr:hover{background:#f9fbfd}
 .tpo-app[data-page="interviews"] .interview-table td:first-child b,.tpo-app[data-page="interviews"] .interview-table td:first-child small{display:block}
 .tpo-app[data-page="interviews"] .interview-table td:first-child b{color:#172d4b;font-weight:500}
-.tpo-app[data-page="interviews"] .interview-table td:first-child small{margin-top:2px;color:#64748b;font-size:10px}
+.tpo-app[data-page="interviews"] .interview-table td:first-child small{margin-top:2px;color:#64748b;font-size:11px}
 .tpo-app[data-page="interviews"] .interview-status{display:inline-flex;min-height:24px;align-items:center;padding:3px 9px;border-radius:5px;white-space:nowrap;font:500 11px/16px Inter,Arial}
 .tpo-app[data-page="interviews"] .interview-status--scheduled,.tpo-app[data-page="interviews"] .interview-status--rescheduled{background:#edf3fa;color:#315e91}
 .tpo-app[data-page="interviews"] .interview-status--completed{background:#e8f5ee;color:#216449}

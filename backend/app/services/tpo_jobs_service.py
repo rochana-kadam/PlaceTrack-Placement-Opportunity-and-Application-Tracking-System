@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from app.models.application import Application
 from app.models.company import Company
+from app.models.coordinator_assets import CoordinatorOpportunityAssignment
 from app.models.drive import CampusDrive
 from app.models.job import JobOpportunity
 from app.models.notification import Notification
@@ -15,6 +16,7 @@ from app.schemas.opportunity import (
     CompanyCreate,
     CompanyOut,
     CompanyUpdate,
+    CoordinatorSummaryOut,
     DriveCreate,
     DriveOut,
     DriveUpdate,
@@ -64,7 +66,10 @@ def _count_eligible_students(profiles: list[StudentProfile], job: JobOpportunity
 
 
 def _to_opportunity_out(
-    job: JobOpportunity, applicant_count: int, eligible_count: int = 0
+    job: JobOpportunity,
+    applicant_count: int,
+    eligible_count: int = 0,
+    assigned_coordinator_ids: list[int] | None = None,
 ) -> OpportunityOut:
     return OpportunityOut(
         id=job.id,
@@ -73,6 +78,7 @@ def _to_opportunity_out(
         title=job.title,
         description=job.description,
         job_type=job.job_type,
+        work_mode=job.work_mode or "On-site",
         location=job.location,
         salary_package=job.salary_package,
         deadline=job.deadline,
@@ -88,8 +94,26 @@ def _to_opportunity_out(
         is_verified=job.is_verified,
         applicant_count=applicant_count,
         eligible_count=eligible_count,
+        assigned_coordinator_ids=list(assigned_coordinator_ids or []),
         created_at=job.created_at,
     )
+
+
+def _assigned_coordinators_map(db: Session, opportunity_ids: list[int]) -> dict[int, list[int]]:
+    if not opportunity_ids:
+        return {}
+    rows = db.execute(
+        select(
+            CoordinatorOpportunityAssignment.opportunity_id,
+            CoordinatorOpportunityAssignment.coordinator_id,
+        )
+        .where(CoordinatorOpportunityAssignment.opportunity_id.in_(opportunity_ids))
+        .order_by(CoordinatorOpportunityAssignment.coordinator_id.asc())
+    ).all()
+    mapping: dict[int, list[int]] = {}
+    for opp_id, coord_id in rows:
+        mapping.setdefault(opp_id, []).append(coord_id)
+    return mapping
 
 
 def list_opportunities(
@@ -146,6 +170,7 @@ def list_opportunities(
             select(Application.job_id, func.count(Application.id)).group_by(Application.job_id)
         ).all()
     )
+    assign_map = _assigned_coordinators_map(db, [j.id for j in page_items])
     all_profiles = db.scalars(select(StudentProfile)).all()
 
     return OpportunityListResponse(
@@ -155,6 +180,7 @@ def list_opportunities(
                 job,
                 counts_map.get(job.id, 0),
                 _count_eligible_students(all_profiles, job),
+                assign_map.get(job.id, []),
             )
             for job in page_items
         ],
@@ -181,7 +207,129 @@ def get_opportunity_detail(db: Session, opportunity_id: int) -> OpportunityOut:
         select(func.count(Application.id)).where(Application.job_id == job.id)
     ) or 0
     profiles = db.scalars(select(StudentProfile)).all()
-    return _to_opportunity_out(job, count, _count_eligible_students(profiles, job))
+    assign_map = _assigned_coordinators_map(db, [job.id])
+    return _to_opportunity_out(
+        job,
+        count,
+        _count_eligible_students(profiles, job),
+        assign_map.get(job.id, []),
+    )
+
+
+def list_coordinators(db: Session) -> list[CoordinatorSummaryOut]:
+    """Return active placement coordinator accounts available for assignment."""
+    coordinators = db.scalars(
+        select(User)
+        .where(User.role == "coordinator", User.is_active.is_(True))
+        .order_by(User.name.asc(), User.id.asc())
+    ).all()
+    return [
+        CoordinatorSummaryOut(
+            id=u.id,
+            name=u.name,
+            email=u.email,
+            institution=u.institution,
+        )
+        for u in coordinators
+    ]
+
+
+def get_opportunity_coordinators(
+    db: Session, opportunity_id: int
+) -> list[CoordinatorSummaryOut]:
+    """Return coordinators currently assigned to an opportunity."""
+    get_opportunity_or_404(db, opportunity_id)
+    coordinators = db.scalars(
+        select(User)
+        .join(
+            CoordinatorOpportunityAssignment,
+            CoordinatorOpportunityAssignment.coordinator_id == User.id,
+        )
+        .where(CoordinatorOpportunityAssignment.opportunity_id == opportunity_id)
+        .order_by(User.name.asc(), User.id.asc())
+    ).all()
+    return [
+        CoordinatorSummaryOut(
+            id=u.id,
+            name=u.name,
+            email=u.email,
+            institution=u.institution,
+        )
+        for u in coordinators
+    ]
+
+
+def assign_opportunity_coordinators(
+    db: Session,
+    opportunity_id: int,
+    coordinator_ids: list[int],
+    actor: User,
+) -> list[CoordinatorSummaryOut]:
+    """Replace the coordinators assigned to an opportunity and notify newly assigned ones."""
+    job = get_opportunity_or_404(db, opportunity_id)
+    unique_ids = list(dict.fromkeys(coordinator_ids))
+
+    if unique_ids:
+        found = db.scalars(
+            select(User).where(
+                User.id.in_(unique_ids),
+                User.role == "coordinator",
+                User.is_active.is_(True),
+            )
+        ).all()
+        found_ids = {u.id for u in found}
+        invalid_ids = [cid for cid in unique_ids if cid not in found_ids]
+        if invalid_ids:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+                detail=f"Invalid or inactive coordinator ID(s): {invalid_ids}",
+            )
+    else:
+        found = []
+
+    existing_rows = db.scalars(
+        select(CoordinatorOpportunityAssignment).where(
+            CoordinatorOpportunityAssignment.opportunity_id == job.id
+        )
+    ).all()
+    existing_ids = {row.coordinator_id for row in existing_rows}
+    target_ids = set(unique_ids)
+
+    for row in existing_rows:
+        if row.coordinator_id not in target_ids:
+            db.delete(row)
+
+    newly_added_ids = [cid for cid in unique_ids if cid not in existing_ids]
+    for cid in newly_added_ids:
+        db.add(
+            CoordinatorOpportunityAssignment(
+                coordinator_id=cid,
+                opportunity_id=job.id,
+                assigned_by=actor.id,
+            )
+        )
+        db.add(
+            Notification(
+                user_id=cid,
+                title=f"Opportunity assigned: {job.title}",
+                message=f"{actor.name} assigned {job.company_name} — {job.title} to you.",
+                category="assignedOpportunities",
+                action_label="View Opportunity",
+                action_target=f"/coordinator/opportunities/{job.id}",
+                is_read=False,
+            )
+        )
+
+    record_audit_log(
+        db,
+        actor_id=actor.id,
+        action="ASSIGN_COORDINATORS",
+        entity_type="job_opportunity",
+        entity_id=job.id,
+        details=f"Assigned coordinators {sorted(target_ids)} to {job.title} ({job.company_name})",
+    )
+    db.commit()
+    return get_opportunity_coordinators(db, job.id)
 
 
 def create_opportunity(db: Session, payload: OpportunityCreate, actor: User) -> OpportunityOut:
@@ -193,6 +341,7 @@ def create_opportunity(db: Session, payload: OpportunityCreate, actor: User) -> 
         title=payload.title,
         description=payload.description.strip(),
         job_type=payload.job_type,
+        work_mode=payload.work_mode,
         location=payload.location.strip(),
         salary_package=payload.salary_package.strip(),
         deadline=payload.deadline,
@@ -249,6 +398,7 @@ def update_opportunity(
     job.title = payload.title
     job.description = payload.description.strip()
     job.job_type = payload.job_type
+    job.work_mode = payload.work_mode
     job.location = payload.location.strip()
     job.salary_package = payload.salary_package.strip()
     job.deadline = payload.deadline
@@ -274,7 +424,10 @@ def update_opportunity(
     db.refresh(job)
     count = db.scalar(select(func.count(Application.id)).where(Application.job_id == job.id)) or 0
     profiles = db.scalars(select(StudentProfile)).all()
-    return _to_opportunity_out(job, count, _count_eligible_students(profiles, job))
+    assign_map = _assigned_coordinators_map(db, [job.id])
+    return _to_opportunity_out(
+        job, count, _count_eligible_students(profiles, job), assign_map.get(job.id, [])
+    )
 
 
 def change_opportunity_status(
@@ -295,7 +448,10 @@ def change_opportunity_status(
     db.refresh(job)
     count = db.scalar(select(func.count(Application.id)).where(Application.job_id == job.id)) or 0
     profiles = db.scalars(select(StudentProfile)).all()
-    return _to_opportunity_out(job, count, _count_eligible_students(profiles, job))
+    assign_map = _assigned_coordinators_map(db, [job.id])
+    return _to_opportunity_out(
+        job, count, _count_eligible_students(profiles, job), assign_map.get(job.id, [])
+    )
 
 
 def verify_opportunity(
@@ -316,7 +472,10 @@ def verify_opportunity(
     db.refresh(job)
     count = db.scalar(select(func.count(Application.id)).where(Application.job_id == job.id)) or 0
     profiles = db.scalars(select(StudentProfile)).all()
-    return _to_opportunity_out(job, count, _count_eligible_students(profiles, job))
+    assign_map = _assigned_coordinators_map(db, [job.id])
+    return _to_opportunity_out(
+        job, count, _count_eligible_students(profiles, job), assign_map.get(job.id, [])
+    )
 
 
 def delete_opportunity(db: Session, opportunity_id: int, actor: User) -> None:

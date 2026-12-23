@@ -9,7 +9,17 @@
   const hasResume = Boolean(resume);
   const profilePercent = Math.round(([hasPersonal, hasRealAcademics, hasSkills, hasResume].filter(Boolean).length / 4) * 100);
   const fmt = value => new Intl.DateTimeFormat("en-GB",{day:"2-digit",month:"short",year:"numeric"}).format(new Date(value));
-  const viewModel = {student:{name:student.full_name,profileCompletion:profilePercent}, opportunities:opportunities.map(o=>({...o,id:String(o.id),monogram:o.company.slice(0,3).toUpperCase(),deadline:fmt(o.deadline)})),applications:dashboard.recent_applications.map(a=>({company:a.company,position:a.job_title,date:fmt(a.applied_at),status:a.status})),events:dashboard.upcoming_deadlines.map(o=>{const d=new Date(o.deadline);return{day:String(d.getDate()).padStart(2,"0"),month:new Intl.DateTimeFormat("en",{month:"short"}).format(d).toUpperCase(),title:`${o.company} · ${o.role}`,type:"Application deadline",time:"",place:o.location};}),announcement:{message:dashboard.recent_notifications[0]?.title||"Placement updates",detail:dashboard.recent_notifications[0]?.message||"View your latest placement updates."},stats:[{value:String(dashboard.total_applications),label:"Total Applications",icon:"document",tone:"blue",target:"student-applications.html"},{value:String(dashboard.under_review),label:"Applications Under Review",icon:"briefcase",tone:"blue",target:"student-applications.html"},{value:String(dashboard.interviews),label:"Interview-stage Applications",icon:"calendar",tone:"purple",target:"student-applications.html"},{value:String(dashboard.offers),label:"Offers Received",icon:"award",tone:"green",target:"student-applications.html"}]};
+  const rawEvents = Array.isArray(dashboard.upcoming_events)
+    ? dashboard.upcoming_events
+    : (dashboard.upcoming_deadlines || []).map((o) => ({
+        title: `${o.company} · ${o.role}`,
+        event_type: "Application deadline",
+        date: o.deadline,
+        time: "",
+        location: o.location,
+        target: "",
+      }));
+  const viewModel = {student:{name:student.full_name,profileCompletion:profilePercent}, opportunities:opportunities.map(o=>({...o,id:String(o.id),monogram:o.company.slice(0,3).toUpperCase(),deadline:fmt(o.deadline)})),applications:dashboard.recent_applications.map(a=>({company:a.company,position:a.job_title,date:fmt(a.applied_at),status:a.status})),events:rawEvents.map(ev=>{const d=new Date(`${String(ev.date).slice(0,10)}T00:00:00`);return{day:String(d.getDate()).padStart(2,"0"),month:new Intl.DateTimeFormat("en",{month:"short"}).format(d).toUpperCase(),title:ev.title,type:ev.event_type||"Campus event",time:ev.time||"",place:ev.location||"",target:ev.target||""};}),announcement:{message:dashboard.recent_notifications[0]?.title||"Placement updates",detail:dashboard.recent_notifications[0]?.message||"View your latest placement updates."},stats:[{value:String(dashboard.total_applications),label:"Total Applications",icon:"document",tone:"blue",target:"student-applications.html"},{value:String(dashboard.under_review),label:"Applications Under Review",icon:"briefcase",tone:"blue",target:"student-applications.html"},{value:String(dashboard.interviews),label:"Interview-stage Applications",icon:"calendar",tone:"purple",target:"student-applications.html"},{value:String(dashboard.offers),label:"Offers Received",icon:"award",tone:"green",target:"student-applications.html"}]};
   const welcomeName = document.querySelector("#welcome-name");
   if (welcomeName) welcomeName.textContent = (student.full_name || "Student").trim().split(/\s+/)[0];
   const savedSections = new Set([
@@ -76,9 +86,12 @@
   document.querySelector("#events-list").innerHTML = viewModel.events.length
     ? viewModel.events.map((item) => {
         const meta = [item.time, item.place].filter(Boolean).join(" · ") || "See details";
-        return `<article class="event-row"><time class="event-date"><small>${escapeHtml(item.month)}</small><strong>${escapeHtml(item.day)}</strong></time><div class="event-copy"><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.type)}</p><small><span aria-hidden="true">◷</span> ${escapeHtml(meta)}</small></div></article>`;
+        const body = `<time class="event-date"><small>${escapeHtml(item.month)}</small><strong>${escapeHtml(item.day)}</strong></time><div class="event-copy"><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.type)}</p><small><span aria-hidden="true">◷</span> ${escapeHtml(meta)}</small></div>`;
+        return item.target
+          ? `<a class="event-row event-row--link" href="${escapeHtml(item.target)}">${body}</a>`
+          : `<article class="event-row">${body}</article>`;
       }).join("")
-    : '<p class="events-empty">No upcoming deadlines scheduled right now.</p>';
+    : '<p class="events-empty">No upcoming interviews or campus events scheduled right now.</p>';
   document.querySelector("#announcement-message").textContent = viewModel.announcement.message;
   document.querySelector("#announcement-link").textContent = viewModel.announcement.detail;
 

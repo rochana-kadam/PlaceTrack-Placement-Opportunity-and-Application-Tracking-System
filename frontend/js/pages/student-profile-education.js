@@ -17,8 +17,7 @@ function readEducationDetails() {
 
 function renderCompletion() {
   if (window.PlaceTrackProfileCompletion) {
-    window.PlaceTrackProfileCompletion.refresh();
-    return;
+    return window.PlaceTrackProfileCompletion.refresh();
   }
   const savedSections = window.PlaceTrackProfile.read().savedSections || [];
   const savedCount = savedSections.length;
@@ -29,12 +28,13 @@ function renderCompletion() {
   document.querySelector("#completion-sections").textContent = `${savedCount} of 4 sections saved`;
   document.querySelector("#completion-fill").style.width = `${percent}%`;
   progressBar.setAttribute("aria-valuenow", String(percent));
+  return Promise.resolve();
 }
 
 async function saveEducation(markSaved = false) {
   await window.PlaceTrackAPI.updateAcademics(readEducationDetails());
   if (markSaved) window.PlaceTrackProfile.markSectionSaved("educationalDetails");
-  renderCompletion();
+  await renderCompletion();
 }
 
 function clearFieldError(field) {
@@ -120,8 +120,8 @@ educationFields.forEach((field) => {
   });
 });
 
-document.querySelector(".profile-back-button").addEventListener("click", async () => {
-  try { await saveEducation(); window.location.href = "student-profile-personal.html"; } catch (error) { showStatus(error.message, true); }
+document.querySelector(".profile-back-button").addEventListener("click", () => {
+  window.location.href = "student-profile-personal.html";
 });
 
 document.querySelector(".skip-button").addEventListener("click", () => {

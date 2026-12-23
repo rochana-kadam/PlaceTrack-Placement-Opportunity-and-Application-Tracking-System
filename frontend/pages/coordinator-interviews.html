@@ -17,10 +17,6 @@
     <link rel="stylesheet" href="../css/pages/coordinator-interviews.css">
     <script src="../js/data/auth-storage.js" defer></script>
     <script src="../js/data/coordinator-api.js" defer></script>
-    <script src="../js/data/coordinator-data.js" defer></script>
-    <script src="../js/data/coordinator-applications-data.js" defer></script>
-    <script src="../js/data/coordinator-application-service.js" defer></script>
-    <script src="../js/data/coordinator-interview-service.js" defer></script>
     <script src="../js/pages/coordinator.js" defer></script>
     <script src="../js/pages/coordinator-interviews.js" defer></script>
   <link rel="stylesheet" href="../css/pages/coordinator-header.css">
@@ -36,6 +32,21 @@
             </main>
         </div>
     </div>
+    <dialog class="coord-confirm-dialog" id="coord-cancel-interview-dialog" aria-labelledby="coord-cancel-interview-title">
+        <div class="coord-confirm-dialog__badge" aria-hidden="true">!</div>
+        <h2 id="coord-cancel-interview-title">Cancel this interview?</h2>
+        <p class="coord-confirm-dialog__text">
+            You are cancelling the scheduled interview for <strong id="coord-cancel-interview-student">this student</strong>. They will be notified right away.
+        </p>
+        <p class="coord-confirm-dialog__reason">
+            <span>Schedule:</span> <span id="coord-cancel-interview-meta"></span>
+        </p>
+        <p class="coord-confirm-dialog__error" id="coord-cancel-interview-error" role="alert" hidden></p>
+        <div class="coord-confirm-dialog__actions">
+            <button type="button" class="coord-confirm-dialog__cancel" id="coord-cancel-interview-keep">Keep Interview</button>
+            <button type="button" class="coord-confirm-dialog__confirm" id="coord-cancel-interview-confirm">Cancel Interview</button>
+        </div>
+    </dialog>
 </body>
 
 </html>

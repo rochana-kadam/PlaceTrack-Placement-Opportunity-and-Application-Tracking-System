@@ -66,20 +66,30 @@
   statusBadge.dataset.status = currentStatus.toLocaleLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
   const actionPanel = document.querySelector("#application-actions");
   const withdrawButton = document.querySelector("#application-withdraw");
+  const reapplyButton = document.querySelector("#application-reapply");
   const actionStatus = document.querySelector("#application-action-status");
   const withdrawDialog = document.querySelector("#withdraw-dialog");
   const withdrawDialogRole = document.querySelector("#withdraw-dialog-role");
   const withdrawDialogError = document.querySelector("#withdraw-dialog-error");
   const cancelWithdrawButton = document.querySelector("#cancel-withdraw");
   const confirmWithdrawButton = document.querySelector("#confirm-withdraw");
+  const isWithdrawn = (record.source_status || currentStatus) === "Withdrawn";
   const canWithdraw = ["Applied", "Assessment", "Under Review"].includes(record.source_status || currentStatus);
-  actionPanel.hidden = !canWithdraw;
+  actionPanel.hidden = !canWithdraw && !isWithdrawn;
   withdrawButton.hidden = !canWithdraw;
+  if (reapplyButton) {
+    reapplyButton.hidden = !isWithdrawn || !record.opportunity_id;
+    reapplyButton.addEventListener("click", () => {
+      if (!record.opportunity_id) return;
+      window.PlaceTrackProfile?.save?.("opportunityActivity", { pendingOpportunityId: String(record.opportunity_id) });
+      window.location.href = `student-application-confirmation.html?opportunityId=${encodeURIComponent(record.opportunity_id)}&reapply=1`;
+    });
+  }
   if (withdrawDialogRole) withdrawDialogRole.textContent = `${jobTitle} at ${company}`;
   if (params.get("withdrawn") === "1") {
     actionPanel.hidden = false;
     withdrawButton.hidden = true;
-    actionStatus.textContent = "Application withdrawn.";
+    actionStatus.textContent = "Application withdrawn. You can re-apply anytime before the deadline.";
     params.delete("withdrawn");
     const cleanQuery = params.toString();
     window.history.replaceState(null, "", `${window.location.pathname}${cleanQuery ? `?${cleanQuery}` : ""}`);

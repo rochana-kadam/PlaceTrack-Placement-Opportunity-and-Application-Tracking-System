@@ -129,7 +129,8 @@ def download_applicant_resume(
             return FileResponse(
                 disk_path,
                 media_type="application/pdf",
-                headers={"Content-Disposition": f'{disposition}; filename="{uploaded.file_name}"'},
+                filename=uploaded.file_name,
+                content_disposition_type=disposition,
             )
     detail = tpo_applications_service.get_application_detail(db, application_id)
     pdf_bytes = tpo_applications_service.build_resume_pdf_bytes(detail)

@@ -29,12 +29,20 @@
             <p>Discover internships and job opportunities that match your career goals.</p>
           </header>
 
+          <div class="opportunity-tabs" role="tablist" aria-label="Opportunity lists">
+            <button class="opportunity-tab is-active" id="tab-all-opportunities" type="button" role="tab" aria-selected="true" data-view-tab="all">
+              All Opportunities <span class="opportunity-tab__count" id="tab-count-all">0</span>
+            </button>
+            <button class="opportunity-tab" id="tab-saved-opportunities" type="button" role="tab" aria-selected="false" data-view-tab="saved">
+              Saved Jobs <span class="opportunity-tab__count" id="tab-count-saved">0</span>
+            </button>
+          </div>
+
           <form class="opportunity-filters" id="opportunity-filters" role="search">
             <label class="opportunity-filter-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.5"/><path d="m13 13 4 4"/></svg><input id="opportunity-filter-search" type="search" placeholder="Search companies or job roles..." aria-label="Search companies or job roles"></label>
             <label class="filter-control filter-control--job-type"><select id="job-type-filter" aria-label="Filter by job type"><option value="">Job type</option></select></label>
             <label class="filter-control"><select id="location-filter" aria-label="Filter by location"><option value="">Location</option></select></label>
             <label class="filter-control"><select id="skills-filter" aria-label="Filter by skills"><option value="">Skills</option></select></label>
-            <label class="filter-control filter-control--eligibility"><select id="eligibility-filter" aria-label="Filter by eligibility"><option value="">Eligibility</option></select></label>
             <button class="clear-filters-button" id="clear-filters" type="button">Clear Filters</button>
           </form>
 

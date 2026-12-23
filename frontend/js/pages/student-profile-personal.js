@@ -35,8 +35,7 @@ function showStatus(message, isError = false) {
 
 function renderCompletion() {
   if (window.PlaceTrackProfileCompletion) {
-    window.PlaceTrackProfileCompletion.refresh();
-    return;
+    return window.PlaceTrackProfileCompletion.refresh();
   }
   const savedSections = window.PlaceTrackProfile.read().savedSections || [];
   const savedCount = savedSections.length;
@@ -46,6 +45,7 @@ function renderCompletion() {
   completionPercent.textContent = `${percent}%`;
   completionFill.style.width = `${percent}%`;
   completionBar.setAttribute("aria-valuenow", String(percent));
+  return Promise.resolve();
 }
 
 function restoreProfile() {
@@ -123,7 +123,7 @@ async function saveProfile(markSaved) {
   const details = readProfileDetails();
   await window.PlaceTrackAPI.updateProfile({full_name:details.fullName,contact_number:details.phone,gender:details.gender,city:details.city,linkedin_url:normalizeProfileUrl(details.linkedin),github_url:normalizeProfileUrl(details.github),portfolio_url:normalizeProfileUrl(details.portfolio)});
   if (markSaved) window.PlaceTrackProfile.markSectionSaved("personalDetails");
-  renderCompletion();
+  await renderCompletion();
 }
 
 restoreProfile();

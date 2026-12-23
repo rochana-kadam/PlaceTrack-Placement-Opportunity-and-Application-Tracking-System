@@ -12,6 +12,8 @@ Student endpoints (`/api/v1/student/...`) require a valid JWT and student role, 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
 | `POST` | `/api/v1/auth/login` | Public | Authenticate user (`email`, `password`) and return `access_token`, `token_type`, and `user` |
+| `POST` | `/api/v1/auth/forgot-password` | Public | Generate a 15-minute single-use password reset token (always returns generic `200`; logs local reset link to server console until SMTP is configured) |
+| `POST` | `/api/v1/auth/reset-password` | Public | Reset password with a valid unused reset token (`token`, `new_password`) |
 | `GET` | `/api/v1/auth/me` | Any authenticated | Return current authenticated user |
 | `POST` | `/api/v1/auth/logout` | Any authenticated | Acknowledge session sign-out |
 
@@ -34,6 +36,9 @@ Student endpoints (`/api/v1/student/...`) require a valid JWT and student role, 
 | `GET`, `POST` | `/api/v1/student/applications` | Student | List own applications or apply once to an eligible opportunity |
 | `GET` | `/api/v1/student/applications/{id}` | Student | Read own application and history |
 | `PATCH` | `/api/v1/student/applications/{id}/withdraw` | Student | Withdraw from permitted stages |
+| `GET` | `/api/v1/student/interviews` | Student | List interviews scheduled for the authenticated student |
+| `GET`, `POST` | `/api/v1/student/support` | Student | List own support tickets or create a new ticket routed to assigned coordinator |
+| `POST` | `/api/v1/student/support/{ticket_id}/messages` | Student | Append a student reply to an own support ticket |
 | `GET` | `/api/v1/student/dashboard` | Student | Database-derived statistics and recent/upcoming items |
 | `GET` | `/api/v1/student/notifications` | Student | List own notifications (`unread_only=true` supported) |
 | `GET` | `/api/v1/student/notifications/unread-count` | Student | Get unread count |
@@ -61,6 +66,9 @@ Student endpoints (`/api/v1/student/...`) require a valid JWT and student role, 
 | `PATCH` | `/api/v1/tpo/opportunities/{id}/status` | TPO | Transition offering status (`Active`, `Draft`, `Closed`) |
 | `PATCH` | `/api/v1/tpo/opportunities/{id}/verify` | TPO | Mark opportunity listing as verified/unverified and record `AuditLog` |
 | `GET` | `/api/v1/tpo/opportunities/{id}/eligible-students` | TPO | List students meeting percentage, course, and backlog criteria |
+| `GET` | `/api/v1/tpo/coordinators` | TPO | List active placement coordinators available for assignment |
+| `GET` | `/api/v1/tpo/opportunities/{id}/coordinators` | TPO | List coordinators currently assigned to an opportunity |
+| `PUT` | `/api/v1/tpo/opportunities/{id}/coordinators` | TPO | Replace coordinator assignments (`{ "coordinator_ids": [...] }`), notify newly assigned coordinators, and record `AuditLog` |
 | `DELETE` | `/api/v1/tpo/opportunities/{id}` | TPO | Safe delete — returns `409 Conflict` if active applications exist |
 
 ## TPO Companies & Campus Drives
@@ -139,8 +147,8 @@ All Coordinator routes require `Authorization: Bearer <access_token>` with `role
 | `POST` | `/api/v1/coordinator/interviews/{id}/cancel` | Coordinator | Cancel an active scheduled interview and notify student |
 | `GET`, `POST` | `/api/v1/coordinator/support` | Coordinator | List assigned support tickets + summary KPIs, or create a support ticket |
 | `GET` | `/api/v1/coordinator/support/{id}` | Coordinator | Fetch full support ticket context, messages, and history |
-| `POST` | `/api/v1/coordinator/support/{id}/responses` | Coordinator | Add coordinator reply message to support conversation |
-| `PATCH` | `/api/v1/coordinator/support/{id}/status` | Coordinator | Transition support ticket status (`Open`, `In Progress`, `Waiting for Student`, `Escalated`, `Resolved`, `Closed`) |
+| `POST` | `/api/v1/coordinator/support/{id}/responses` | Coordinator | Add coordinator reply message to support conversation and notify the student |
+| `PATCH` | `/api/v1/coordinator/support/{id}/status` | Coordinator | Transition support ticket status (`Open`, `In Progress`, `Waiting for Student`, `Escalated`, `Resolved`, `Closed`) and notify the student |
 | `POST` | `/api/v1/coordinator/support/{id}/escalate` | Coordinator | Escalate ticket to TPO, notify active TPO accounts, and record `AuditLog` |
 | `GET` | `/api/v1/coordinator/notifications` | Coordinator | List coordinator notifications and unread count |
 | `GET` | `/api/v1/coordinator/notifications/unread-count` | Coordinator | Return `{ "unread_count": int }` |

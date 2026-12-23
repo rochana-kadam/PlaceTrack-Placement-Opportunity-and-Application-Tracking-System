@@ -21,6 +21,7 @@ class JobOpportunity(Base):
     title: Mapped[str] = mapped_column(String(180), nullable=False, index=True)
     description: Mapped[str] = mapped_column(Text, nullable=False, default="")
     job_type: Mapped[str] = mapped_column(String(40), nullable=False, default="Full-time")
+    work_mode: Mapped[str] = mapped_column(String(20), nullable=False, default="On-site")
     location: Mapped[str] = mapped_column(String(140), nullable=False, default="")
     salary_package: Mapped[str] = mapped_column(String(100), nullable=False, default="")
     deadline: Mapped[date] = mapped_column(Date, nullable=False)

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script src="../js/data/api.js" defer></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172d4b">
+    <title>My Interviews | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/pages/student-dashboard.css">
+    <link rel="stylesheet" href="../css/pages/student-interviews-support.css">
+    <script src="../js/data/auth-storage.js" defer></script>
+    <script src="../js/data/profile-storage.js" defer></script>
+    <script src="../js/pages/student-shell.js" defer></script>
+    <script src="../js/pages/student-interviews.js" defer></script>
+  </head>
+  <body>
+    <div class="dashboard-app" data-page="interviews">
+      <aside class="dashboard-sidebar" id="student-sidebar"></aside>
+      <div class="dashboard-main">
+        <header class="dashboard-header" id="student-header"></header>
+        <main class="student-extra-content">
+          <header class="student-extra-intro">
+            <h2>My Interviews</h2>
+            <p>View your scheduled interview rounds, meeting links, venues, and results.</p>
+          </header>
+          <section class="student-extra-grid" id="interviews-list" aria-live="polite"></section>
+          <p class="student-extra-empty" id="interviews-empty" hidden>No interviews scheduled yet. Once a coordinator schedules a round for your shortlisted application, it will appear here.</p>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

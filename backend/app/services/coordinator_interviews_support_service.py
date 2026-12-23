@@ -43,6 +43,7 @@ from app.services.coordinator_workspace_service import (
 )
 
 ACTIVE_INTERVIEW_STATUSES = {"Scheduled", "Rescheduled"}
+RESCHEDULABLE_INTERVIEW_STATUSES = {"Scheduled", "Rescheduled", "Cancelled"}
 
 SUPPORT_TRANSITIONS: dict[str, set[str]] = {
     "Open": {"In Progress", "Waiting for Student", "Escalated", "Resolved", "Closed"},
@@ -60,7 +61,7 @@ def _parse_schedule_dt(interview_date: date, interview_time: str) -> datetime:
         return datetime.combine(interview_date, dt_time(hour=hour, minute=minute))
     except ValueError as exc:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Interview time must follow HH:MM format.",
         ) from exc
 
@@ -77,7 +78,7 @@ def _validate_interview_fields(
     scheduled_dt = _parse_schedule_dt(interview_date, interview_time)
     if require_future and scheduled_dt < datetime.now():
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Interview date and time must be in the future.",
         )
     link_clean = (meeting_link or "").strip()
@@ -85,13 +86,13 @@ def _validate_interview_fields(
     if interview_mode == "Online":
         if not link_clean.lower().startswith(("http://", "https://")):
             raise HTTPException(
-                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
                 detail="Enter a valid meeting link starting with http:// or https://.",
             )
         return link_clean, ""
     if not venue_clean:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Enter the interview venue for Offline interviews.",
         )
     return "", venue_clean
@@ -272,8 +273,8 @@ def create_interview(
             title=f"Interview scheduled: {payload.interview_round}",
             message=f"{app.job.company_name} ({app.job.title}) interview set for {payload.interview_date} at {payload.interview_time}.",
             category="Interview Reminders",
-            action_label="View Application",
-            action_target=f"student-application-details.html?applicationId={app.application_code}",
+            action_label="View Interviews",
+            action_target="student-interviews.html",
             is_read=False,
         )
     )
@@ -296,10 +297,10 @@ def update_interview(
     payload: CoordinatorInterviewUpdate,
 ) -> CoordinatorInterviewOut:
     iv, app = _get_interview_or_404(db, coordinator, interview_identifier)
-    if iv.interview_status not in ACTIVE_INTERVIEW_STATUSES:
+    if iv.interview_status not in RESCHEDULABLE_INTERVIEW_STATUSES:
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
-            detail="Only a scheduled or rescheduled interview can be edited.",
+            detail="Only a scheduled, rescheduled, or cancelled interview can be rescheduled.",
         )
 
     next_round = payload.interview_round or iv.interview_round
@@ -328,6 +329,7 @@ def update_interview(
         )
 
     prev_slot = f"{iv.interview_date} {iv.interview_time}"
+    was_cancelled = iv.interview_status == "Cancelled"
     iv.interview_round = next_round
     iv.interview_date = next_date
     iv.interview_time = next_time
@@ -342,7 +344,11 @@ def update_interview(
         CoordinatorInterviewHistory(
             interview_id=iv.id,
             event="Rescheduled",
-            details=f"Schedule changed from {prev_slot} to {next_date} {next_time}",
+            details=(
+                f"Cancelled interview rescheduled to {next_date} {next_time}"
+                if was_cancelled
+                else f"Schedule changed from {prev_slot} to {next_date} {next_time}"
+            ),
             updated_by=coordinator.name,
             snapshot={
                 "interview_round": next_round,
@@ -358,8 +364,8 @@ def update_interview(
             title=f"Interview rescheduled: {next_round}",
             message=f"Updated {app.job.company_name} interview time: {next_date} at {next_time}.",
             category="Interview Reminders",
-            action_label="View Application",
-            action_target=f"student-application-details.html?applicationId={app.application_code}",
+            action_label="View Interviews",
+            action_target="student-interviews.html",
             is_read=False,
         )
     )
@@ -396,7 +402,7 @@ def update_interview_result(
         )
     if payload.attendance == "Absent" and payload.interview_result == "Selected for Next Round":
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="An absent student cannot be selected for the next round.",
         )
 
@@ -479,8 +485,8 @@ def cancel_interview(
             title=f"Interview cancelled: {iv.interview_round}",
             message=f"The scheduled {app.job.company_name} interview on {iv.interview_date} was cancelled.",
             category="Interview Reminders",
-            action_label="View Application",
-            action_target=f"student-application-details.html?applicationId={app.application_code}",
+            action_label="View Interviews",
+            action_target="student-interviews.html",
             is_read=False,
         )
     )
@@ -680,7 +686,7 @@ def add_support_response(
     message_clean = payload.message.strip()
     if not message_clean:
         raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="Enter a response before sending.",
         )
 
@@ -705,6 +711,19 @@ def add_support_response(
         )
     )
     ticket.updated_at = datetime.now(timezone.utc)
+    student_profile = db.get(StudentProfile, ticket.student_id)
+    if student_profile is not None:
+        db.add(
+            Notification(
+                user_id=student_profile.user_id,
+                title=f"Support reply: {ticket.ticket_code}",
+                message=f"{coordinator.name} replied on '{ticket.subject}'.",
+                category="Support Updates",
+                action_label="View Ticket",
+                action_target="student-support.html",
+                is_read=False,
+            )
+        )
     db.commit()
     return get_support_ticket_detail(db, coordinator, str(ticket.id))
 
@@ -752,6 +771,19 @@ def update_support_status(
         entity_id=ticket.id,
         details=f"{ticket.ticket_code}: {prev_status} -> {payload.status}",
     )
+    student_profile = db.get(StudentProfile, ticket.student_id)
+    if student_profile is not None:
+        db.add(
+            Notification(
+                user_id=student_profile.user_id,
+                title=f"Support ticket {payload.status}: {ticket.ticket_code}",
+                message=f"'{ticket.subject}' status updated from {prev_status} to {payload.status}.",
+                category="Support Updates",
+                action_label="View Ticket",
+                action_target="student-support.html",
+                is_read=False,
+            )
+        )
     db.commit()
     return get_support_ticket_detail(db, coordinator, str(ticket.id))
 

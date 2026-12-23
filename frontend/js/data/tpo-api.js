@@ -4,14 +4,22 @@
   const USER_KEY = "placetrack_user";
 
   function getApiBase() {
-    return localStorage.getItem("placetrack_api_url") || DEFAULT_API_BASE;
+    return localStorage.getItem("placetrack_api_url") || window.PLACETRACK_API_URL || DEFAULT_API_BASE;
   }
 
   function getToken() {
+    const shared = window.PlaceTrackAuth?.read?.();
+    if (shared?.authenticated && shared?.token && (!shared.role || shared.role === "tpo")) {
+      return shared.token;
+    }
     return localStorage.getItem(TOKEN_KEY) || "";
   }
 
   function getUser() {
+    const shared = window.PlaceTrackAuth?.read?.();
+    if (shared?.authenticated && shared?.token && shared?.user) {
+      return shared.user;
+    }
     try {
       const raw = localStorage.getItem(USER_KEY);
       return raw ? JSON.parse(raw) : null;
@@ -21,11 +29,15 @@
   }
 
   function saveSession(token, user) {
+    if (window.PlaceTrackAuth?.signIn && user?.email) {
+      window.PlaceTrackAuth.signIn(user.email, user.role || "tpo", token, user);
+    }
     localStorage.setItem(TOKEN_KEY, token);
     localStorage.setItem(USER_KEY, JSON.stringify(user));
   }
 
   function clearSession() {
+    window.PlaceTrackAuth?.signOut?.();
     localStorage.removeItem(TOKEN_KEY);
     localStorage.removeItem(USER_KEY);
   }
@@ -180,6 +192,13 @@
     changeOpportunityStatus: (id, status) => request(`/tpo/opportunities/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }, () => store()?.changeOpportunityStatus(id, status)),
     verifyOpportunity: (id, is_verified) => request(`/tpo/opportunities/${id}/verify`, { method: "PATCH", body: JSON.stringify({ is_verified }) }, () => store()?.verifyOpportunity(id, is_verified)),
     getEligibleStudents: (id) => request(`/tpo/opportunities/${id}/eligible-students`, {}, () => store()?.getEligibleStudents(id)),
+    listCoordinators: () => request("/tpo/coordinators"),
+    getOpportunityCoordinators: (id) => request(`/tpo/opportunities/${id}/coordinators`),
+    assignOpportunityCoordinators: (id, coordinator_ids) =>
+      request(`/tpo/opportunities/${id}/coordinators`, {
+        method: "PUT",
+        body: JSON.stringify({ coordinator_ids }),
+      }),
     deleteOpportunity: (id) => request(`/tpo/opportunities/${id}`, { method: "DELETE" }, () => store()?.deleteOpportunity(id)),
     listDrives: () => request("/tpo/drives", {}, () => store()?.listDrives()),
     createDrive: (payload) => request("/tpo/drives", { method: "POST", body: JSON.stringify(payload) }, () => store()?.createDrive(payload)),

@@ -16,9 +16,6 @@
     <link rel="stylesheet" href="../css/pages/coordinator.css">
     <script src="../js/data/auth-storage.js" defer></script>
     <script src="../js/data/coordinator-api.js" defer></script>
-    <script src="../js/data/coordinator-data.js" defer></script>
-    <script src="../js/data/coordinator-applications-data.js" defer></script>
-    <script src="../js/data/coordinator-application-service.js" defer></script>
     <script src="../js/pages/coordinator.js" defer></script>
     <script src="../js/pages/coordinator-application-details.js" defer></script>
   <link rel="stylesheet" href="../css/pages/coordinator-header.css">
@@ -34,6 +31,21 @@
             </main>
         </div>
     </div>
+    <dialog class="coord-confirm-dialog" id="coord-reject-dialog" aria-labelledby="coord-reject-title">
+        <div class="coord-confirm-dialog__badge" aria-hidden="true">!</div>
+        <h2 id="coord-reject-title">Reject this application?</h2>
+        <p class="coord-confirm-dialog__text">
+            You are rejecting <strong id="coord-reject-applicant">this applicant</strong>. This status cannot be reopened.
+        </p>
+        <p class="coord-confirm-dialog__reason">
+            <span>Reason:</span> <span id="coord-reject-reason"></span>
+        </p>
+        <p class="coord-confirm-dialog__error" id="coord-reject-error" role="alert" hidden></p>
+        <div class="coord-confirm-dialog__actions">
+            <button type="button" class="coord-confirm-dialog__cancel" id="coord-reject-cancel">Cancel</button>
+            <button type="button" class="coord-confirm-dialog__confirm" id="coord-reject-confirm">Confirm Rejection</button>
+        </div>
+    </dialog>
 </body>
 
 </html>
