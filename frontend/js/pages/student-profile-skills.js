@@ -1,245 +1,184 @@
-const skillsForm = document.querySelector(".skills-form");
-const skillsStatus = document.querySelector(".skills-status");
-const groups = {
-  technicalSkills: { target: document.querySelector("#technical-skills-tags"), defaults: ["React", "Node.js", "SQL", "Git"] },
-  programmingLanguages: { target: document.querySelector("#programming-languages-tags"), defaults: ["JavaScript", "Python", "Java"] },
-  softSkills: { target: document.querySelector("#soft-skills-tags"), defaults: ["Problem-solving", "Communication", "Teamwork"] },
-};
-const defaultEntries = {
-  certifications: [
-    { name: "AWS Cloud Practitioner", detail: "Amazon Web Services · 2025", url: "https://aws.amazon.com/certification/" },
-    { name: "Google Data Analytics", detail: "Coursera · 2024", url: "https://www.coursera.org/professional-certificates/google-data-analytics" },
-  ],
-  projects: [
-    { name: "Campus Placement Tracker", detail: "React · Node.js · MongoDB", url: "" },
-    { name: "Personal Portfolio", detail: "Next.js · Tailwind CSS", url: "" },
-  ],
-};
-const profile = window.PlaceTrackProfile.read();
-const current = profile.skillsCertifications || {};
-const values = {
-  technicalSkills: Array.isArray(current.technicalSkills) ? current.technicalSkills : groups.technicalSkills.defaults,
-  programmingLanguages: Array.isArray(current.programmingLanguages) ? current.programmingLanguages : groups.programmingLanguages.defaults,
-  softSkills: Array.isArray(current.softSkills) ? current.softSkills : groups.softSkills.defaults,
-  certifications: Array.isArray(current.certifications) ? current.certifications : defaultEntries.certifications,
-  projects: Array.isArray(current.projects) ? current.projects : defaultEntries.projects,
-};
+(async () => {
+  if (!window.PlaceTrackAuth.requireStudentSession()) return;
+  const form = document.querySelector(".skills-form");
+  const status = document.querySelector(".skills-status");
+  const show = (message, error = false) => {
+    status.textContent = message;
+    status.classList.add("is-visible");
+    status.classList.toggle("is-error", error);
+  };
+  window.PlaceTrackAPI.profile().then(profile => {
+    const name = document.querySelector(".account-button__text strong");
+    if (name) name.textContent = profile.full_name;
+  }).catch(() => {});
+  window.PlaceTrackAPI.asset("/student/profile/photo").then(url => {
+    const avatar = document.querySelector(".top-avatar");
+    if (avatar) avatar.src = url;
+  }).catch(() => {});
 
-function renderCompletion() {
-  const count = Math.max(2, (window.PlaceTrackProfile.read().savedSections || []).length);
-  const percent = Math.round((count / 4) * 100);
-  document.querySelector("#completion-percent").textContent = `${percent}%`;
-  document.querySelector("#completion-sections").textContent = `${count} of 4 sections saved`;
-  document.querySelector("#completion-fill").style.width = `${percent}%`;
-  document.querySelector(".completion-track").setAttribute("aria-valuenow", String(percent));
-}
-
-function saveSkills(markSaved = false) {
-  window.PlaceTrackProfile.save("skillsCertifications", values);
-  if (markSaved) window.PlaceTrackProfile.markSectionSaved("skillsCertifications");
-  renderCompletion();
-}
-
-function showStatus(message, isError = false) {
-  skillsStatus.textContent = message;
-  skillsStatus.classList.add("is-visible");
-  skillsStatus.classList.toggle("is-error", isError);
-}
-
-function renderSkills() {
-  Object.entries(groups).forEach(([key, group]) => {
-    group.target.replaceChildren();
-    values[key].forEach((label, index) => {
-      const tag = document.createElement("span");
-      tag.className = "skill-tag";
-      const text = document.createElement("span");
-      text.textContent = label;
-      const remove = document.createElement("button");
-      remove.type = "button";
-      remove.setAttribute("aria-label", `Remove ${label}`);
-      remove.textContent = "×";
-      remove.addEventListener("click", () => {
-        values[key].splice(index, 1);
-        saveSkills();
-        renderSkills();
-      });
-      tag.append(text, remove);
-      group.target.append(tag);
-    });
-  });
-}
-
-function renderEntries(type) {
-  const list = document.querySelector(`#${type}-list`);
-  list.replaceChildren();
-  values[type].forEach((entry, index) => {
-    const row = document.createElement("article");
-    row.className = "profile-entry";
-    const icon = document.createElement("span");
-    icon.className = "entry-icon";
-    icon.innerHTML = type === "projects"
-      ? '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7 6-4 4 4 4M13 6l4 4-4 4m-1-6-3 5"/></svg>'
-      : '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5h8v13l-4-2-4 2v-13Z"/><path d="m8 7 1.3 1.3L12 5.8"/></svg>';
-    const copy = document.createElement("span");
-    copy.className = "entry-copy";
-    const name = document.createElement("strong");
-    name.textContent = entry.name;
-    const detail = document.createElement("small");
-    detail.textContent = entry.detail || "";
-    copy.append(name, detail);
-    const actions = document.createElement("span");
-    actions.className = "entry-actions";
-    const edit = document.createElement("button");
-    edit.type = "button";
-    edit.className = "entry-remove";
-    edit.setAttribute("aria-label", `Remove ${entry.name}`);
-    edit.textContent = "×";
-    edit.addEventListener("click", () => {
-      values[type].splice(index, 1);
-      saveSkills();
-      renderEntries(type);
-    });
-    actions.append(edit);
-    if (entry.url) {
-      const link = document.createElement("a");
-      link.className = "entry-link";
-      link.href = entry.url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.setAttribute("aria-label", `Open ${entry.name}`);
-      link.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M11 4h5v5M16 4l-7 7"/><path d="M14 11v4a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h4"/></svg>';
-      actions.append(link);
+  const groups = {
+    technicalSkills: document.querySelector("#technical-skills-tags"),
+    programmingLanguages: document.querySelector("#programming-languages-tags"),
+    softSkills: document.querySelector("#soft-skills-tags"),
+  };
+  const [skills, certifications, projects] = await Promise.all([
+    PlaceTrackAPI.skills(), PlaceTrackAPI.certifications(), PlaceTrackAPI.projects(),
+  ]);
+  const values = {
+    technicalSkills: skills.filter(x => x.category === "technicalSkills").map(x => x.name),
+    programmingLanguages: skills.filter(x => x.category === "programmingLanguages").map(x => x.name),
+    softSkills: skills.filter(x => x.category === "softSkills").map(x => x.name),
+    certifications: certifications.map(x => ({ ...x, detail: x.issuer, url: x.credential_url })),
+    projects: projects.map(x => ({ ...x, detail: x.technologies || x.description, url: x.project_url })),
+  };
+  const saveGroups = async () => Promise.all(Object.keys(groups).map(category => PlaceTrackAPI.setSkills(category, values[category])));
+  const completion = () => {
+    if (window.PlaceTrackProfileCompletion) {
+      window.PlaceTrackProfileCompletion.refresh();
+      return;
     }
-    row.append(icon, copy, actions);
-    list.append(row);
-  });
-}
-
-function clearGroupError(key) {
-  const error = document.querySelector(`[data-error-for="${key}"]`);
-  error.textContent = "";
-  error.classList.remove("is-visible");
-}
-
-Object.keys(groups).forEach((key) => {
-  document.querySelector(`[data-add-skill="${key}"]`).addEventListener("click", (event) => {
-    const container = event.currentTarget.closest(".tag-input");
-    if (container.querySelector(".skill-entry-input")) return;
-    const input = document.createElement("input");
-    input.className = "skill-entry-input";
-    input.type = "text";
-    input.maxLength = 40;
-    input.placeholder = "Type and press Enter";
-    input.setAttribute("aria-label", `Add ${key === "programmingLanguages" ? "programming language" : "skill"}`);
-    event.currentTarget.before(input);
-    input.focus();
-    let committed = false;
-    const commit = () => {
-      if (committed) return;
-      const value = input.value.trim();
-      const error = document.querySelector(`[data-error-for="${key}"]`);
-      if (!value) { input.remove(); return; }
-      if (values[key].some((existing) => existing.toLocaleLowerCase() === value.toLocaleLowerCase())) {
-        error.textContent = "That entry is already in this list.";
-        error.classList.add("is-visible");
-        input.focus();
-        return;
-      }
-      committed = true;
-      values[key].push(value);
-      clearGroupError(key);
-      saveSkills();
-      renderSkills();
-    };
-    input.addEventListener("keydown", (keyEvent) => {
-      if (keyEvent.key === "Enter") { keyEvent.preventDefault(); commit(); }
-      if (keyEvent.key === "Escape") { committed = true; input.remove(); }
+    const count = Math.min(4, (PlaceTrackProfile.read().savedSections || []).length);
+    const percent = Math.round(count / 4 * 100);
+    document.querySelector("#completion-percent").textContent = `${percent}%`;
+    document.querySelector("#completion-sections").textContent = `${count} of 4 sections saved`;
+    document.querySelector("#completion-fill").style.width = `${percent}%`;
+    document.querySelector(".completion-track").setAttribute("aria-valuenow", String(percent));
+  };
+  function renderSkills() {
+    Object.entries(groups).forEach(([category, host]) => {
+      host.replaceChildren();
+      values[category].forEach((name, index) => {
+        const tag = document.createElement("span"), text = document.createElement("span"), remove = document.createElement("button");
+        tag.className = "skill-tag"; text.textContent = name; remove.type = "button"; remove.textContent = "×";
+        remove.setAttribute("aria-label", `Remove ${name}`);
+        remove.addEventListener("click", async () => {
+          const old = values[category].splice(index, 1)[0];
+          try { await saveGroups(); renderSkills(); completion(); } catch (error) { values[category].splice(index, 0, old); show(error.message, true); }
+        });
+        tag.append(text, remove); host.append(tag);
+      });
     });
+  }
+  async function addSkill(category, button) {
+    const wrap = button.closest(".tag-input");
+    if (wrap.querySelector(".skill-entry-input")) return;
+    const input = document.createElement("input"); input.className = "skill-entry-input"; input.maxLength = 100;
+    input.placeholder = "Type and press Enter"; input.setAttribute("aria-label", "Add skill"); button.before(input); input.focus();
+    let done = false;
+    const commit = async () => {
+      if (done) return;
+      const name = input.value.trim();
+      if (!name) { done = true; input.remove(); return; }
+      if (values[category].some(value => value.toLowerCase() === name.toLowerCase())) {
+        const error = document.querySelector(`[data-error-for="${category}"]`); error.textContent = "That entry is already in this list."; error.classList.add("is-visible"); input.focus(); return;
+      }
+      done = true; values[category].push(name);
+      try { await saveGroups(); renderSkills(); completion(); } catch (error) { values[category].pop(); show(error.message, true); }
+    };
+    input.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); commit(); } if (event.key === "Escape") { done = true; input.remove(); } });
     input.addEventListener("blur", commit, { once: true });
+  }
+  Object.keys(groups).forEach(key => document.querySelector(`[data-add-skill="${key}"]`).addEventListener("click", event => addSkill(key, event.currentTarget)));
+
+  const dialog = document.querySelector("#entry-dialog"), editor = document.querySelector("#entry-editor-form");
+  const dialogStatus = document.querySelector("#entry-dialog-status"), saveButton = document.querySelector("#entry-editor-save");
+  const field = name => document.querySelector(`#entry-${name}`);
+  const credentialFile = field("credential-file"), credentialFileNote = document.querySelector("#entry-credential-file-note");
+  let editing = { type: "", id: null };
+  function closeEditor() { dialog.close(); editor.reset(); dialogStatus.hidden = true; dialogStatus.textContent = ""; }
+  function openEditor(type, item = null) {
+    const cert = type === "certifications";
+    editing = { type, id: item?.id ?? null };
+    document.querySelector("#entry-dialog-title").textContent = `${item ? "Edit" : "Add"} ${cert ? "certification" : "project"}`;
+    document.querySelectorAll("[data-entry-field]").forEach(el => { el.hidden = el.dataset.entryField !== type; });
+    field("name").value = item?.name || "";
+    field("issuer").value = item?.issuer || ""; field("issue-date").value = item?.issue_date || "";
+    field("expiry-date").value = item?.expiry_date || "";
+    editing.credentialFileUrl = item?.credential_url?.startsWith("/student/certifications/") ? item.credential_url : "";
+    field("credential-url").value = editing.credentialFileUrl ? "" : (item?.credential_url || "");
+    credentialFile.value = "";
+    credentialFileNote.textContent = editing.credentialFileUrl ? "A certificate PDF is attached. Choose another PDF to replace it, or enter a URL." : "Choose a PDF up to 10 MB. Uploading a file replaces the URL.";
+    field("description").value = item?.description || ""; field("technologies").value = item?.technologies || "";
+    field("project-url").value = item?.project_url || "";
+    saveButton.textContent = item ? "Save changes" : `Add ${cert ? "certification" : "project"}`;
+    dialogStatus.hidden = true; dialog.showModal(); field("name").focus();
+  }
+  function renderEntries(type) {
+    const host = document.querySelector(`#${type}-list`); host.replaceChildren();
+    values[type].forEach((item, index) => {
+      const row = document.createElement("article"), copy = document.createElement("span"), name = document.createElement("strong");
+      const detail = document.createElement("small"), actions = document.createElement("span"), edit = document.createElement("button"), remove = document.createElement("button");
+      row.className = "profile-entry"; copy.className = "entry-copy"; actions.className = "entry-actions";
+      name.textContent = item.name; detail.textContent = item.detail || "";
+      edit.type = "button"; edit.className = "entry-edit"; edit.textContent = "Edit"; edit.setAttribute("aria-label", `Edit ${item.name}`);
+      edit.addEventListener("click", () => openEditor(type, item));
+      remove.type = "button"; remove.className = "entry-remove"; remove.textContent = "×"; remove.setAttribute("aria-label", `Remove ${item.name}`);
+      remove.addEventListener("click", async () => {
+        try { await PlaceTrackAPI.request(`/student/${type}/${item.id}`, { method: "DELETE" }); values[type].splice(index, 1); renderEntries(type); }
+        catch (error) { show(error.message, true); }
+      });
+      copy.append(name, detail); actions.append(edit, remove);
+      if (item.url) {
+        const isPdf = item.url.startsWith("/student/certifications/");
+        const link = document.createElement("a"); link.className = "entry-link"; link.href = isPdf ? "#" : item.url;
+        if (!isPdf) { link.target = "_blank"; link.rel = "noopener noreferrer"; }
+        link.textContent = isPdf ? "PDF" : "↗"; link.setAttribute("aria-label", `${isPdf ? "Download" : "Open"} ${item.name}${isPdf ? " certificate PDF" : ""}`);
+        if (isPdf) link.addEventListener("click", async event => { event.preventDefault(); try { const url = await PlaceTrackAPI.asset(item.url); const download = document.createElement("a"); download.href = url; download.download = `${item.name}.pdf`; download.click(); setTimeout(() => URL.revokeObjectURL(url), 60000); } catch (error) { show(error.message, true); } });
+        actions.append(link);
+      }
+      row.append(copy, actions); host.append(row);
+    });
+  }
+  editor.addEventListener("submit", async event => {
+    event.preventDefault();
+    const cert = editing.type === "certifications", url = field(cert ? "credential-url" : "project-url").value.trim(), file = cert ? credentialFile.files?.[0] : null;
+    if (url && !/^https?:\/\//i.test(url)) { dialogStatus.textContent = "Enter a valid HTTP or HTTPS URL."; dialogStatus.hidden = false; return; }
+    const data = cert
+      ? { name: field("name").value.trim(), issuer: field("issuer").value.trim(), issue_date: field("issue-date").value || null, expiry_date: field("expiry-date").value || null, credential_url: file ? "" : (url || editing.credentialFileUrl || "") }
+      : { name: field("name").value.trim(), description: field("description").value.trim(), technologies: field("technologies").value.trim(), project_url: url };
+    if (!data.name) { field("name").focus(); return; }
+    if (file && ((file.type && file.type !== "application/pdf") || !file.name.toLowerCase().endsWith(".pdf"))) { dialogStatus.textContent = "Choose a PDF certificate file."; dialogStatus.hidden = false; return; }
+    if (file && file.size > 10 * 1024 * 1024) { dialogStatus.textContent = "Certificate PDFs must be 10 MB or smaller."; dialogStatus.hidden = false; return; }
+    saveButton.disabled = true; dialogStatus.hidden = true;
+    try {
+      const endpoint = `/student/${editing.type}${editing.id ? `/${editing.id}` : ""}`;
+      let item = await PlaceTrackAPI.request(endpoint, { method: editing.id ? "PUT" : "POST", body: JSON.stringify(data) });
+      const wasCreate = !editing.id;
+      const upsert = (entry) => {
+        const normalizedEntry = { ...entry, detail: cert ? entry.issuer : (entry.technologies || entry.description), url: cert ? entry.credential_url : entry.project_url };
+        const existingIndex = values[editing.type].findIndex(x => x.id === entry.id);
+        if (existingIndex >= 0) values[editing.type][existingIndex] = normalizedEntry;
+        else values[editing.type].push(normalizedEntry);
+        renderEntries(editing.type);
+      };
+      if (wasCreate) {
+        editing.id = item.id;
+        upsert(item);
+      }
+      if (file) {
+        const upload = new FormData(); upload.append("file", file);
+        await PlaceTrackAPI.request(`/student/certifications/${item.id}/file`, { method: "POST", body: upload });
+        item = { ...item, credential_url: `/student/certifications/${item.id}/file` };
+      }
+      upsert(item);
+      closeEditor();
+    } catch (error) { dialogStatus.textContent = error.message || "Could not save this entry."; dialogStatus.hidden = false; }
+    finally { saveButton.disabled = false; }
   });
-});
+  document.querySelector("#entry-editor-close").addEventListener("click", closeEditor);
+  document.querySelector("#entry-editor-cancel").addEventListener("click", closeEditor);
+  dialog.addEventListener("click", event => { if (event.target === dialog) closeEditor(); });
+  document.querySelectorAll("[data-add-entry]").forEach(button => button.addEventListener("click", () => openEditor(button.dataset.addEntry)));
 
-function addProfileEntry(type) {
-  const label = type === "certifications" ? "Certification" : "Project";
-  const name = window.prompt(`${label} name:`);
-  if (name === null) return;
-  const cleanName = name.trim();
-  if (!cleanName) {
-    const error = document.querySelector(`[data-entry-error="${type}"]`);
-    error.textContent = `Enter a ${label.toLowerCase()} name.`;
-    error.classList.add("is-visible");
-    return;
-  }
-  if (values[type].some((entry) => entry.name.toLocaleLowerCase() === cleanName.toLocaleLowerCase())) {
-    const error = document.querySelector(`[data-entry-error="${type}"]`);
-    error.textContent = `That ${label.toLowerCase()} is already listed.`;
-    error.classList.add("is-visible");
-    return;
-  }
-  const detail = window.prompt(type === "certifications" ? "Issuer and year (optional):" : "Technologies used (optional):");
-  if (detail === null) return;
-  const url = type === "certifications" ? window.prompt("Certificate link (optional):") : "";
-  if (url === null) return;
-  if (url && !/^https?:\/\//i.test(url.trim())) {
-    const error = document.querySelector(`[data-entry-error="${type}"]`);
-    error.textContent = "Use a link beginning with http:// or https://.";
-    error.classList.add("is-visible");
-    return;
-  }
-  values[type].push({ name: cleanName, detail: detail.trim(), url: url.trim() });
-  const error = document.querySelector(`[data-entry-error="${type}"]`);
-  error.textContent = "";
-  error.classList.remove("is-visible");
-  saveSkills();
-  renderEntries(type);
-}
-
-document.querySelectorAll("[data-add-entry]").forEach((button) => button.addEventListener("click", () => addProfileEntry(button.dataset.addEntry)));
-document.querySelector(".profile-back-button").addEventListener("click", () => {
-  saveSkills();
-  window.location.href = "student-profile-education.html";
-});
-document.querySelector(".skip-button").addEventListener("click", () => {
-  saveSkills();
-  showStatus("Your changes are saved. You can finish this section later.");
-});
-document.querySelector(".draft-button").addEventListener("click", () => {
-  saveSkills(true);
-  showStatus("Skills and certifications saved as a draft.");
-});
-skillsForm.addEventListener("submit", (event) => {
-  event.preventDefault();
-  saveSkills(true);
-  window.location.href = "student-profile-resume.html";
-});
-
-const notificationButton = document.querySelector(".notification-button");
-const notificationPopover = document.querySelector(".notification-popover");
-const accountButton = document.querySelector(".account-button");
-const accountPopover = document.querySelector(".account-popover");
-notificationButton.addEventListener("click", () => {
-  const open = notificationPopover.hidden;
-  notificationPopover.hidden = !open;
-  notificationButton.setAttribute("aria-expanded", String(open));
-  accountPopover.hidden = true;
-  accountButton.setAttribute("aria-expanded", "false");
-});
-accountButton.addEventListener("click", () => {
-  const open = accountPopover.hidden;
-  accountPopover.hidden = !open;
-  accountButton.setAttribute("aria-expanded", String(open));
-  notificationPopover.hidden = true;
-  notificationButton.setAttribute("aria-expanded", "false");
-});
-document.addEventListener("click", (event) => {
-  if (!event.target.closest(".notification-control")) { notificationPopover.hidden = true; notificationButton.setAttribute("aria-expanded", "false"); }
-  if (!event.target.closest(".account-button") && !event.target.closest(".account-popover")) { accountPopover.hidden = true; accountButton.setAttribute("aria-expanded", "false"); }
-});
-document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") { notificationPopover.hidden = true; accountPopover.hidden = true; notificationButton.setAttribute("aria-expanded", "false"); accountButton.setAttribute("aria-expanded", "false"); }
-});
-
-renderSkills();
-renderEntries("certifications");
-renderEntries("projects");
-renderCompletion();
+  const noticeButton = document.querySelector(".notification-button"), noticePopover = document.querySelector(".notification-popover");
+  const accountButton = document.querySelector(".account-button"), accountPopover = document.querySelector(".account-popover");
+  accountPopover?.querySelector('a[href="../index.html"]')?.addEventListener("click", event => { event.preventDefault(); window.PlaceTrackAuth.signOut(); window.location.href = "../index.html"; });
+  noticeButton.addEventListener("click", () => { noticePopover.hidden = !noticePopover.hidden; accountPopover.hidden = true; noticeButton.setAttribute("aria-expanded", String(!noticePopover.hidden)); accountButton.setAttribute("aria-expanded", "false"); });
+  accountButton.addEventListener("click", () => { accountPopover.hidden = !accountPopover.hidden; noticePopover.hidden = true; accountButton.setAttribute("aria-expanded", String(!accountPopover.hidden)); noticeButton.setAttribute("aria-expanded", "false"); });
+  document.addEventListener("click", event => { if (!event.target.closest(".notification-control")) { noticePopover.hidden = true; noticeButton.setAttribute("aria-expanded", "false"); } if (!event.target.closest(".account-button") && !event.target.closest(".account-popover")) { accountPopover.hidden = true; accountButton.setAttribute("aria-expanded", "false"); } });
+  document.querySelector(".profile-back-button").addEventListener("click", async () => { try { await saveGroups(); location.href = "student-profile-education.html"; } catch (error) { show(error.message, true); } });
+  document.querySelector(".skip-button").addEventListener("click", () => { location.href = "student-profile-resume.html"; });
+  document.querySelector(".draft-button").addEventListener("click", async () => { try { await saveGroups(); PlaceTrackProfile.markSectionSaved("skillsCertifications"); completion(); show("Skills and profile entries saved."); } catch (error) { show(error.message, true); } });
+  form.addEventListener("submit", async event => { event.preventDefault(); try { await saveGroups(); PlaceTrackProfile.markSectionSaved("skillsCertifications"); location.href = "student-profile-resume.html"; } catch (error) { show(error.message, true); } });
+  renderSkills(); renderEntries("certifications"); renderEntries("projects"); completion();
+})().catch(error => { const status = document.querySelector(".skills-status"); status.textContent = error.message; status.classList.add("is-visible", "is-error"); });
