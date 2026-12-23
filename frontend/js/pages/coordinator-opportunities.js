@@ -94,7 +94,7 @@
           document.querySelector("#op-detail-body").innerHTML = `
             <h2>${esc(o.company)}</h2>
             <p><b>Job role:</b> ${esc(o.role)} (${esc(o.job_type)})</p>
-            <p><b>Location:</b> ${esc(o.location || "—")} · <b>Package:</b> ${esc(o.salary_package || "—")}</p>
+            <p><b>Location:</b> ${esc(o.location || "—")} (${esc(o.work_mode || "On-site")}) · <b>Package:</b> ${esc(o.salary_package || "—")}</p>
             <p><b>Applications:</b> ${o.applications_count}</p>
             <p><b>Deadline:</b> ${fmtDate(o.deadline)}</p>
             <p><b>Status:</b> ${esc(o.status)}</p>
