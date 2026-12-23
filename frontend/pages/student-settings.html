@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script src="../js/data/api.js" defer></script>
+
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#172d4b">
@@ -12,10 +14,7 @@
     <link rel="stylesheet" href="../css/pages/student-dashboard.css">
     <link rel="stylesheet" href="../css/pages/student-settings.css">
     <script src="../js/data/auth-storage.js" defer></script>
-    <script src="../js/data/registration-storage.js" defer></script>
     <script src="../js/data/profile-storage.js" defer></script>
-    <script src="../js/data/dashboard-sample-data.js" defer></script>
-    <script src="../js/data/notifications-data.js" defer></script>
     <script src="../js/pages/student-shell.js" defer></script>
     <script src="../js/pages/student-settings.js" defer></script>
   </head>
@@ -81,9 +80,9 @@
                 <button type="button" class="settings-button settings-button--outline" id="settings-logout">Log Out</button>
               </div>
               <div class="settings-action-block settings-action-block--danger">
-                <strong>Delete Account</strong>
-                <p>Permanently delete your account and data.<br>You'll be asked to confirm this action.</p>
-                <button type="button" class="settings-button settings-button--danger" id="settings-delete">Delete Account</button>
+                <strong>Deactivate Account</strong>
+                <p>Deactivate your account and disable sign-in.<br>Your past applications and history are retained.</p>
+                <button type="button" class="settings-button settings-button--danger" id="settings-delete">Deactivate Account</button>
               </div>
             </section>
           </div>
@@ -95,10 +94,12 @@
     <dialog class="password-dialog" id="password-dialog" aria-labelledby="password-dialog-title">
       <form id="password-change-form" novalidate>
         <div class="password-dialog__heading"><h2 id="password-dialog-title">Change Password</h2><button class="password-dialog__close" type="button" id="password-dialog-close" aria-label="Close">&times;</button></div>
-        <p class="password-dialog__note">This demo does not store passwords. Your new password will only be checked for validity here.</p>
-        <label class="password-field" for="new-password">New password<input id="new-password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required aria-describedby="password-error"></label>
+        <p class="password-dialog__note">Enter your current password to verify your account before changing it.</p>
+        <label class="password-field" for="current-password">Current password<span class="password-input-wrap"><input id="current-password" type="password" autocomplete="current-password" required aria-describedby="current-password-error"><button class="password-dialog__toggle" type="button" data-password-target="current-password" aria-label="Show current password" aria-pressed="false"><img src="../assets/icons/security-eye.svg" alt=""></button></span></label>
+        <span class="password-error" id="current-password-error"></span>
+        <label class="password-field" for="new-password">New password<span class="password-input-wrap"><input id="new-password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required aria-describedby="password-error"><button class="password-dialog__toggle" type="button" data-password-target="new-password" aria-label="Show new password" aria-pressed="false"><img src="../assets/icons/security-eye.svg" alt=""></button></span></label>
         <span class="password-error" id="password-error"></span>
-        <label class="password-field" for="confirm-new-password">Confirm new password<input id="confirm-new-password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required aria-describedby="confirm-password-error"></label>
+        <label class="password-field" for="confirm-new-password">Confirm new password<span class="password-input-wrap"><input id="confirm-new-password" type="password" autocomplete="new-password" minlength="8" maxlength="128" required aria-describedby="confirm-password-error"><button class="password-dialog__toggle" type="button" data-password-target="confirm-new-password" aria-label="Show confirm password" aria-pressed="false"><img src="../assets/icons/security-eye.svg" alt=""></button></span></label>
         <span class="password-error" id="confirm-password-error"></span>
         <p class="password-dialog__status" id="password-dialog-status" role="status" aria-live="polite" hidden></p>
         <div class="password-dialog__actions"><button type="button" class="settings-button settings-button--outline" id="password-dialog-cancel">Cancel</button><button type="submit" class="settings-button settings-button--primary">Update Password</button></div>
@@ -107,12 +108,12 @@
 
     <dialog class="delete-account-dialog" id="delete-account-dialog" aria-labelledby="delete-dialog-title" aria-describedby="delete-dialog-description">
       <div class="delete-dialog__warning" aria-hidden="true">!</div>
-      <h2 id="delete-dialog-title">Delete your account?</h2>
-      <p class="delete-dialog__description" id="delete-dialog-description">Deleting your account permanently removes your account and associated data. This action cannot be undone.</p>
+      <h2 id="delete-dialog-title">Deactivate your account?</h2>
+      <p class="delete-dialog__description" id="delete-dialog-description">Deactivating your account disables sign-in immediately. Existing application records and status history are retained for placement auditing.</p>
       <p class="delete-dialog__question">Are you sure you want to continue?</p>
       <div class="delete-dialog__actions">
         <button type="button" class="delete-dialog__button delete-dialog__button--cancel" id="cancel-account-deletion" autofocus>Cancel</button>
-        <button type="button" class="delete-dialog__button delete-dialog__button--confirm" id="confirm-account-deletion">Delete Account</button>
+        <button type="button" class="delete-dialog__button delete-dialog__button--confirm" id="confirm-account-deletion">Deactivate Account</button>
       </div>
     </dialog>
   </body>
