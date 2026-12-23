@@ -41,6 +41,7 @@
       company_name: document.querySelector("#opp-company").value.trim(),
       title: document.querySelector("#opp-title").value.trim(),
       job_type: document.querySelector("#opp-type").value,
+      work_mode: document.querySelector("#opp-work-mode").value || "On-site",
       location: document.querySelector("#opp-location").value.trim(),
       salary_package: document.querySelector("#opp-salary").value.trim(),
       deadline: document.querySelector("#opp-deadline").value,
@@ -176,6 +177,7 @@
         document.querySelector("#opp-company").value = opp.company_name || "";
         document.querySelector("#opp-title").value = opp.title || "";
         document.querySelector("#opp-type").value = opp.job_type || "";
+        document.querySelector("#opp-work-mode").value = opp.work_mode || "On-site";
         document.querySelector("#opp-location").value = opp.location || "";
         document.querySelector("#opp-salary").value = opp.salary_package || "";
         document.querySelector("#opp-deadline").value = opp.deadline || "";
