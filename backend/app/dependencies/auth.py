@@ -46,3 +46,13 @@ def require_tpo(current_user: User = Depends(get_current_user)) -> User:
             detail="TPO administrator privileges are required for this action.",
         )
     return current_user
+
+
+def require_coordinator(current_user: User = Depends(get_current_user)) -> User:
+    """Ensure the authenticated user holds the Placement Coordinator role."""
+    if current_user.role != "coordinator":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Placement Coordinator privileges are required for this action.",
+        )
+    return current_user

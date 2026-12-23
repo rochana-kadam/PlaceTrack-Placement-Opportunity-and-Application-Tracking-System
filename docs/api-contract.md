@@ -116,3 +116,37 @@ Student endpoints (`/api/v1/student/...`) require a valid JWT and student role, 
 | `PUT` | `/api/v1/tpo/settings/password` | TPO | Change password after verifying current password |
 | `PUT` | `/api/v1/tpo/settings/preferences` | TPO | Save notification toggles and administrative defaults |
 | `POST` | `/api/v1/tpo/settings/deletion-request` | TPO | Log institutional authorization request for account deletion (`AuditLog`) |
+
+## Coordinator Module (`/api/v1/coordinator`)
+
+All Coordinator routes require `Authorization: Bearer <access_token>` with `role === "coordinator"` (`403 Forbidden` for student/TPO tokens). Opportunities, applications, interviews, and support tickets are scoped to records assigned to the authenticated Coordinator.
+
+| Method | Endpoint | Auth | Description |
+|---|---|---|---|
+| `GET` | `/api/v1/coordinator/dashboard` | Coordinator | KPIs, assigned opportunities, pending reviews, upcoming interviews, and recent activity |
+| `GET` | `/api/v1/coordinator/opportunities` | Coordinator | List opportunities assigned to the coordinator with application counts |
+| `GET` | `/api/v1/coordinator/opportunities/{id}` | Coordinator | Read details of an assigned opportunity |
+| `GET` | `/api/v1/coordinator/applications` | Coordinator | List applications for assigned opportunities (`status`, `search` filters) |
+| `GET` | `/api/v1/coordinator/applications/pending-scheduling` | Coordinator | List `Shortlisted` applications without an active interview schedule |
+| `GET` | `/api/v1/coordinator/applications/{id}` | Coordinator | Full applicant profile, academics, skills, certifications, resume metadata, and status history |
+| `PATCH` | `/api/v1/coordinator/applications/{id}/status` | Coordinator | Validate transition, map `Offer` → `Selected`, append history, notify student, and record `AuditLog` |
+| `GET` | `/api/v1/coordinator/applications/{id}/resume` | Coordinator | View/download student resume PDF (`?download=true`) |
+| `GET` | `/api/v1/coordinator/interviews` | Coordinator | Interview overview metrics, scheduled list, and pending scheduling queue |
+| `GET` | `/api/v1/coordinator/interviews/{id}` | Coordinator | Interview details and chronological schedule/result audit history |
+| `POST` | `/api/v1/coordinator/interviews` | Coordinator | Schedule interview for a `Shortlisted` application (blocks duplicate active round `409`) |
+| `PATCH`, `POST` | `/api/v1/coordinator/interviews/{id}`, `.../reschedule` | Coordinator | Reschedule active interview, validate future slot, and record history |
+| `PATCH` | `/api/v1/coordinator/interviews/{id}/result` | Coordinator | Record attendance & result after scheduled start time and sync application status |
+| `POST` | `/api/v1/coordinator/interviews/{id}/cancel` | Coordinator | Cancel an active scheduled interview and notify student |
+| `GET`, `POST` | `/api/v1/coordinator/support` | Coordinator | List assigned support tickets + summary KPIs, or create a support ticket |
+| `GET` | `/api/v1/coordinator/support/{id}` | Coordinator | Fetch full support ticket context, messages, and history |
+| `POST` | `/api/v1/coordinator/support/{id}/responses` | Coordinator | Add coordinator reply message to support conversation |
+| `PATCH` | `/api/v1/coordinator/support/{id}/status` | Coordinator | Transition support ticket status (`Open`, `In Progress`, `Waiting for Student`, `Escalated`, `Resolved`, `Closed`) |
+| `POST` | `/api/v1/coordinator/support/{id}/escalate` | Coordinator | Escalate ticket to TPO, notify active TPO accounts, and record `AuditLog` |
+| `GET` | `/api/v1/coordinator/notifications` | Coordinator | List coordinator notifications and unread count |
+| `GET` | `/api/v1/coordinator/notifications/unread-count` | Coordinator | Return `{ "unread_count": int }` |
+| `PATCH` | `/api/v1/coordinator/notifications/{id}/read` | Coordinator | Mark single notification as read |
+| `PATCH`, `POST` | `/api/v1/coordinator/notifications/read-all` | Coordinator | Mark all coordinator notifications read |
+| `GET`, `PATCH`, `PUT` | `/api/v1/coordinator/profile` | Coordinator | Read or update coordinator name, 10-digit Indian mobile, and department |
+| `GET`, `PATCH`, `PUT` | `/api/v1/coordinator/notification-preferences` | Coordinator | Read or update coordinator notification alert toggles |
+| `PATCH`, `PUT` | `/api/v1/coordinator/password` | Coordinator | Change coordinator password after current-password verification |
+| `POST` | `/api/v1/coordinator/deletion-request` | Coordinator | Log institutional deletion review request (`AuditLog`) |

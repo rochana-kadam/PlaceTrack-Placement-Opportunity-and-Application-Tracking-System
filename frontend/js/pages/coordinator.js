@@ -1,32 +1,95 @@
 ﻿(() => {
-  const root = document.querySelector('.tpo-app'); if (!root) return;
-  const auth = window.PlaceTrackAuth, email = auth?.read()?.email || '';
-  const session=auth?.read()||{};
-  const isCoordinator=session.role==='coordinator'||auth?.role()==='coordinator'||email.toLowerCase().includes('coordinator');
-  if (!session.authenticated || !isCoordinator) { location.href='../index.html'; return; }
-  const nav = [ ['dashboard','Dashboard','dashboard.svg'],['opportunities','Assigned Opportunities','opportunities.svg'],['applications','Applications','applications.svg'],['applicants','Applicants','my-profile.svg'],['interviews','Interview Coordination','applications.svg'],['support','Student Support','support.svg'],['notifications','Notifications','notifications.svg'],['settings','Settings','settings.svg'] ];
-  const current=new URLSearchParams(location.search).get('view')||(root.dataset.page==='applicant-details'?'applicants':root.dataset.page), esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  document.querySelector('#nav').innerHTML=`<a class="tpo-brand" href="coordinator-dashboard.html"><img src="../assets/icons/profile-graduation-cap.svg" alt="" width="30" height="30"><span>PlaceTrack</span></a><p class="tpo-sidebar__caption">Coordinator Workspace</p><nav class="tpo-nav">${nav.map(([k,l,icon])=>`<a class="tpo-nav__link ${current===k?'is-active':''}" href="${k==='applicants'?'coordinator-applications.html?view=applicants':`coordinator-${k}.html`}"><img src="../assets/icons/${icon}" alt="" width="20" height="20"><span>${l}</span></a>`).join('')}</nav><button class="tpo-logout-btn" id="logout"><span>Logout</span></button>`;
-  const profile=window.CoordinatorData.read().settings;
-  document.querySelector('#header').innerHTML=`<h1>${esc(root.dataset.title||'Coordinator')}</h1><label class="coord-detail-search"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8"></circle><path d="m13.2 13.2 4 4"></path></svg><input id="search" type="search" placeholder="Search opportunities, students..." aria-label="Search opportunities and students"></label><a class="coord-detail-notification" href="coordinator-notifications.html" aria-label="Notifications"><img src="../assets/icons/notification-bell.svg" alt=""><i aria-hidden="true"></i></a><span class="coord-detail-divider" aria-hidden="true"></span><img class="coord-detail-avatar" src="../assets/images/student-avatar-small.png" alt="${esc(profile.name||'Coordinator')}"><span class="coord-detail-profile"><b>${esc((profile.name||'Coordinator').split(/\s+/)[0])}</b><small>${esc(profile.designation||'Placement Coordinator')}</small></span>`;
-  document.querySelector('#logout').onclick=()=>{auth.signOut();location.href='../index.html';};
-  const {d,op,apps,students}=window.CoordinatorData.scoped(), content=document.querySelector('#content'), findStu=id=>students.find(s=>s.id===id), findOp=id=>op.find(o=>o.id===id), row=(a)=>{const s=findStu(a.studentId),o=findOp(a.opportunityId);return `<tr><td>${esc(s?.name)}</td><td>${esc(o?.company)}</td><td>${esc(o?.role)}</td><td>${esc(a.date)}</td><td>${esc(a.status)}</td><td><a href="coordinator-applicant-details.html?id=${a.id}">View</a> <select data-status="${a.id}"><option>${esc(a.status)}</option>${['Applied','Under Review','Shortlisted','Interview','Selected','Rejected'].filter(x=>x!==a.status).map(x=>`<option>${x}</option>`).join('')}</select></td></tr>`;};
-  const table=(heads,body)=>`<div class="tpo-card tpo-table-wrap"><table class="tpo-table"><thead><tr>${heads.map(x=>`<th>${x}</th>`).join('')}</tr></thead><tbody>${body||`<tr><td colspan="${heads.length}">No records found.</td></tr>`}</tbody></table></div>`;
-  if(current==='opportunities') content.innerHTML=table(['Company','Job title','Type','Location','Deadline','Applications','Status','Action'],op.map(o=>`<tr><td><b>${esc(o.logo)}</b> ${esc(o.company)}</td><td>${esc(o.role)}</td><td>${esc(o.type)}</td><td>${esc(o.location)}</td><td>${esc(o.deadline)}</td><td>${apps.filter(a=>a.opportunityId===o.id).length}</td><td>${esc(o.status)}</td><td><button data-op="${o.id}">Details</button></td></tr>`).join(''));
-  if(current==='applications') content.innerHTML=table(['Student','Company','Job role','Date','Status','Action'],apps.map(row).join(''));
-  if(current==='applicant-details'){const id=Number(new URLSearchParams(location.search).get('id')),a=apps.find(x=>x.id===id),s=a&&findStu(a.studentId),o=a&&findOp(a.opportunityId); content.innerHTML=a?`<h2>${esc(s.name)}</h2><p>${esc(s.email)} Â· ${esc(s.phone)}</p><p>${esc(s.course)} Â· ${esc(s.year)} Â· Grade ${esc(s.grade)}</p><p>Skills: ${esc(s.skills)}</p><p>Resume: <a href="#" onclick="alert('Mock resume preview is unavailable until a resume URL is connected');return false">${esc(s.name)}_Resume.pdf</a></p><p>Applied to ${esc(o.company)} â€” ${esc(o.role)} Â· Current status: ${esc(a.status)}</p><h3>Status history</h3>${table(['Previous','New','Remarks','Updated by','Date'],a.history.map(h=>`<tr><td>${esc(h.previous)}</td><td>${esc(h.status)}</td><td>${esc(h.remarks)}</td><td>${esc(h.by)}</td><td>${esc(h.date)}</td></tr>`).join(''))}`:'Application is not assigned to your account.';}
-  if(current==='interviews') content.innerHTML=table(['Student','Company','Role','Date & time','Type','Status','Action'],d.interviews.filter(i=>{const a=d.applications.find(x=>x.id===i.applicationId);return a&&apps.includes(a);}).map(i=>{const a=d.applications.find(x=>x.id===i.applicationId),s=findStu(a.studentId),o=findOp(a.opportunityId);return `<tr><td>${esc(s.name)}</td><td>${esc(o.company)}</td><td>${esc(o.role)}</td><td>${esc(i.date)} ${esc(i.time)}</td><td>${esc(i.type)}</td><td>${esc(i.status)}</td><td>${esc(i.venue)}</td></tr>`}).join(''));
-  if(current==='support') content.innerHTML=table(['Student','Subject','Description','Submitted','Status','Action'],d.queries.filter(q=>findStu(q.studentId)).map(q=>`<tr><td>${esc(findStu(q.studentId).name)}</td><td>${esc(q.subject)}</td><td>${esc(q.description)}</td><td>${esc(q.date)}</td><td>${esc(q.status)}</td><td><button data-query="${q.id}">Respond / update</button></td></tr>`).join(''));
-  if(current==='notifications') content.innerHTML=`<button id="mark-all">Mark all as read</button>${d.notifications.map(n=>`<article class="tpo-card tpo-filter-card"><b>${n.read?'':'â— '}${esc(n.title)}</b><p>${esc(n.message)} Â· ${esc(n.date)}</p><a href="${esc(n.href)}">Open</a> <button data-read="${n.id}">Mark read</button></article>`).join('')}`;
-  // The Settings page is rendered by coordinator-settings.js; keep this shared shell
-  // limited to navigation and authentication so the two page controllers do not collide.
-  document.querySelector('#search')?.addEventListener('input',e=>document.querySelectorAll('#content tbody tr').forEach(tr=>tr.hidden=!tr.textContent.toLowerCase().includes(e.target.value.toLowerCase())));
-  document.querySelector('#filter')?.addEventListener('change',e=>document.querySelectorAll('#content tbody tr').forEach(tr=>tr.hidden=e.target.value!=='All statuses'&&!tr.children[4]?.textContent.includes(e.target.value)));
-  document.querySelectorAll('[data-status]').forEach(sel=>sel.onchange=()=>{const a=apps.find(x=>x.id===Number(sel.dataset.status)),prev=a.status;a.status=sel.value;a.history.push({previous:prev,status:a.status,remarks:prompt('Remarks for status update')||'Status updated',by:profile.name,date:new Date().toISOString().slice(0,10)});d.activity.unshift({text:`Updated application ${a.id} from ${prev} to ${a.status}`,date:new Date().toISOString()});window.CoordinatorData.save(d);location.reload();});
-  document.querySelectorAll('[data-read]').forEach(b=>b.onclick=()=>{d.notifications.find(n=>n.id===Number(b.dataset.read)).read=true;window.CoordinatorData.save(d);location.reload();});document.querySelector('#mark-all')?.addEventListener('click',()=>{d.notifications.forEach(n=>n.read=true);window.CoordinatorData.save(d);location.reload();});
-  document.querySelectorAll('[data-query]').forEach(b=>b.onclick=()=>{const q=d.queries.find(x=>x.id===Number(b.dataset.query)),response=prompt('Enter response:',q.response);if(response===null)return;q.response=response;q.status=prompt('Status (Open / In Progress / Resolved):',q.status)||q.status;window.CoordinatorData.save(d);location.reload();});
-  document.querySelector('#schedule')?.addEventListener('click',()=>{const app=Number(prompt('Assigned application ID?')),a=apps.find(x=>x.id===app);if(!a)return alert('Choose an assigned application ID.');const date=prompt('Interview date (YYYY-MM-DD)');if(!date||!/^\d{4}-\d{2}-\d{2}$/.test(date))return alert('Enter a valid date.');d.interviews.push({id:Date.now(),applicationId:app,date,time:'10:00',type:'Online',status:'Scheduled',venue:'Video call'});window.CoordinatorData.save(d);location.reload();});
-  document.querySelectorAll('[data-op]').forEach(b=>b.onclick=()=>{const o=findOp(Number(b.dataset.op));alert(`${o.company} Â· ${o.role}\n${o.type} Â· ${o.location}\nDeadline: ${o.deadline}\n${o.status}`);});
-  document.querySelector('#settings')?.addEventListener('submit',e=>{e.preventDefault();if(!e.currentTarget.reportValidity())return;Object.assign(d.settings,{name:e.currentTarget.elements.name.value,email:e.currentTarget.elements.email.value,phone:e.currentTarget.elements.phone.value,emailAlerts:e.currentTarget.elements.emailAlerts.checked,interviewAlerts:e.currentTarget.elements.interviewAlerts.checked});window.CoordinatorData.save(d);alert('Settings saved.');});
-})();
+  const root = document.querySelector(".tpo-app");
+  if (!root) return;
+  const auth = window.PlaceTrackAuth;
+  const api = window.CoordinatorAPI;
+  const session = auth?.read?.() || {};
+  const email = session.email || "";
+  const isCoordinator =
+    session.role === "coordinator" ||
+    auth?.role?.() === "coordinator" ||
+    email.toLowerCase().includes("coordinator");
 
+  if (!session.authenticated || !session.token || !isCoordinator) {
+    window.location.replace("../index.html");
+    return;
+  }
+
+  const nav = [
+    ["dashboard", "Dashboard", "dashboard.svg"],
+    ["opportunities", "Assigned Opportunities", "opportunities.svg"],
+    ["applications", "Applications", "applications.svg"],
+    ["applicants", "Applicants", "my-profile.svg"],
+    ["interviews", "Interview Coordination", "applications.svg"],
+    ["support", "Student Support", "support.svg"],
+    ["notifications", "Notifications", "notifications.svg"],
+    ["settings", "Settings", "settings.svg"],
+  ];
+
+  const current =
+    new URLSearchParams(window.location.search).get("view") ||
+    (root.dataset.page === "applicant-details" ? "applicants" : root.dataset.page);
+  const esc = (s) =>
+    String(s ?? "").replace(
+      /[&<>"']/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+    );
+
+  document.querySelector("#nav").innerHTML = `
+    <a class="tpo-brand" href="coordinator-dashboard.html">
+      <img src="../assets/icons/profile-graduation-cap.svg" alt="" width="30" height="30">
+      <span>PlaceTrack</span>
+    </a>
+    <p class="tpo-sidebar__caption">Coordinator Workspace</p>
+    <nav class="tpo-nav">
+      ${nav
+        .map(
+          ([k, l, icon]) =>
+            `<a class="tpo-nav__link ${current === k ? "is-active" : ""}" href="${
+              k === "applicants" ? "coordinator-applications.html?view=applicants" : `coordinator-${k}.html`
+            }"><img src="../assets/icons/${icon}" alt="" width="20" height="20"><span>${l}</span></a>`
+        )
+        .join("")}
+    </nav>
+    <button class="tpo-logout-btn" id="logout" type="button"><span>Logout</span></button>`;
+
+  const user = session.user || {};
+  const profileName = user.name || "Coordinator";
+  const designation = "Placement Coordinator";
+
+  document.querySelector("#header").innerHTML = `
+    <h1>${esc(root.dataset.title || "Coordinator")}</h1>
+    <label class="coord-detail-search">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.8" cy="8.8" r="5.8"></circle><path d="m13.2 13.2 4 4"></path></svg>
+      <input id="search" type="search" placeholder="Search opportunities, students..." aria-label="Search opportunities and students">
+    </label>
+    <a class="coord-detail-notification" href="coordinator-notifications.html" aria-label="Notifications">
+      <img src="../assets/icons/notification-bell.svg" alt=""><i aria-hidden="true" hidden></i>
+    </a>
+    <span class="coord-detail-divider" aria-hidden="true"></span>
+    <img class="coord-detail-avatar" src="../assets/images/student-avatar-small.png" alt="${esc(profileName)}">
+    <span class="coord-detail-profile">
+      <b>${esc(profileName.split(/\s+/)[0])}</b>
+      <small>${esc(designation)}</small>
+    </span>`;
+
+  document.querySelector("#logout")?.addEventListener("click", async () => {
+    await api?.logout?.();
+    auth?.signOut?.();
+    window.location.href = "../index.html";
+  });
+
+  // Sync live unread notification indicator across all coordinator pages
+  api?.unreadCount?.()
+    .then((res) => {
+      const dot = document.querySelector("#header .coord-detail-notification i, #header .coord-bell i");
+      if (dot) dot.hidden = !(res?.unread_count > 0);
+    })
+    .catch(() => {});
+
+  window.addEventListener("placetrack:coordinator-profile-changed", (event) => {
+    const updatedName = event.detail?.full_name || event.detail?.name;
+    const target = document.querySelector("#header .coord-detail-profile b, #header .coord-user b");
+    if (target && updatedName) target.textContent = updatedName.split(/\s+/)[0];
+  });
+})();

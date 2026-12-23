@@ -130,6 +130,88 @@
         "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
         "url": "{{baseUrl}}/tpo/audit-logs?page=1&page_size=20"
       }
+    },
+    {
+      "name": "Auth - Login (Coordinator)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"coordinator@placetrack.edu\",\n  \"password\": \"Coord@123\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Coordinator - Dashboard",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/coordinator/dashboard"
+      }
+    },
+    {
+      "name": "Coordinator - Assigned Opportunities",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/coordinator/opportunities"
+      }
+    },
+    {
+      "name": "Coordinator - Review Application",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/coordinator/applications/1/status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"status\": \"Shortlisted\",\n  \"remarks\": \"Meets technical screening criteria\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Coordinator - Schedule Interview",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/coordinator/interviews",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"application_id\": 2,\n  \"interview_round\": \"Technical Interview\",\n  \"interview_date\": \"2026-12-30\",\n  \"interview_time\": \"11:00\",\n  \"interview_mode\": \"Online\",\n  \"meeting_link\": \"https://meet.example.com/round-1\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Coordinator - Support Tickets",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/coordinator/support"
+      }
+    },
+    {
+      "name": "Coordinator - Notifications",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/coordinator/notifications"
+      }
+    },
+    {
+      "name": "Coordinator - Profile",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/coordinator/profile"
+      }
     }
   ]
 }

@@ -1,26 +1,194 @@
 (() => {
   const app = document.querySelector('.tpo-app[data-page="dashboard"]');
-  if (!app || !window.CoordinatorData) return;
-  const { d, op, apps, students } = window.CoordinatorData.scoped(), p=d.settings;
-  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const student=id=>students.find(x=>x.id===id), opportunity=id=>op.find(x=>x.id===id);
-  const pending=apps.filter(a=>['Applied','Under Review'].includes(a.status));
-  const upcoming=d.interviews.filter(i=>{const a=d.applications.find(x=>x.id===i.applicationId);return a&&apps.some(x=>x.id===a.id)});
-  const initials=(p.name||'Coordinator').split(/\s+/).map(x=>x[0]).slice(0,2).join('').toUpperCase();
-  const navIcons={'Dashboard':'dashboard.svg','Assigned Opportunities':'opportunities.svg','Applications':'applications.svg','Applicants':'my-profile.svg','Interview Coordination':'applications.svg','Student Support':'support.svg','Notifications':'notifications.svg','Settings':'settings.svg'};
-  document.querySelectorAll('#nav .tpo-nav__link').forEach(link=>{const label=link.textContent.trim(),icon=navIcons[label];if(icon)link.innerHTML=`<img src="../assets/icons/${icon}" alt="" width="20" height="20"><span>${esc(label)}</span>`;});
-  document.querySelector('#header').innerHTML=`<h1>Coordinator Dashboard</h1><label class="coord-search"><img src="../assets/icons/dashboard.svg" alt=""><input id="coord-search" type="search" placeholder="Search opportunities, students..." aria-label="Search dashboard"></label><a class="coord-bell" href="coordinator-notifications.html" aria-label="Notifications"><img src="../assets/icons/notification-bell.svg" alt=""><i></i></a><span class="coord-divider"></span><img class="coord-photo" src="../assets/images/student-avatar-small.png" alt="${esc(p.name||'Coordinator')}"><span class="coord-user"><b>${esc((p.name||'Coordinator').split(/\s+/)[0])}</b><small>${esc(p.designation||'Placement Coordinator')}</small></span>`;
-  const table=(heads,body)=>`<div class="tpo-table-wrap"><table class="tpo-table"><thead><tr>${heads.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${body||`<tr><td colspan="${heads.length}">No records to display.</td></tr>`}</tbody></table></div>`;
-  const cards=[['Assigned Opportunities',8,'Currently assigned','opportunities.svg','coordinator-opportunities.html'],['Total Applications',124,'Across assigned opportunities','applications.svg','coordinator-applications.html'],['Pending Reviews',18,'Require your attention','applications-review.svg','coordinator-applications.html'],['Upcoming Interviews',6,'Scheduled interviews','applications.svg','coordinator-interviews.html']];
-  const opportunityRows=[['Infosys','System Engineer','32 applications','18 Dec 2026'],['TCS','Assistant System Engineer','25 applications','20 Dec 2026'],['Wipro','Project Engineer','18 applications','22 Dec 2026'],['Capgemini','Analyst','14 applications','25 Dec 2026']];
-  const opportunities=opportunityRows.map(([company,role,total,date])=>`<tr><td>${company}</td><td>${role}</td><td>${total}</td><td>${date}</td><td><span class="coord-status active">Active</span></td><td><a href="coordinator-opportunities.html">View</a></td></tr>`).join('');
-  const applicationRows=[['Rahul Sharma','Infosys','System Engineer','10 Dec 2026','Applied'],['Priya Patil','TCS','Assistant System Engineer','11 Dec 2026','Under Review'],['Sneha Kulkarni','Wipro','Project Engineer','11 Dec 2026','Applied']];
-  const applications=applicationRows.map(([name,company,role,date,status],i)=>`<tr><td>${name}</td><td>${company}</td><td>${role}</td><td>${date}</td><td><span class="coord-status ${status==='Applied'?'applied':'review'}">${status}</span></td><td><a href="coordinator-applicant-details.html?id=${apps[i]?.id||1}">Review</a></td></tr>`).join('');
-  const interviewRows=[['Rahul Sharma','Infosys','15','10:00 AM','Online'],['Priya Patil','TCS','16','11:30 AM','Offline']];
-  const interviews=interviewRows.map(([name,company,day,time,type])=>`<article><time><small>DEC</small><b>${day}</b></time><div><b>${name}</b><span>${company}</span><small>${day} Dec 2026 · ${time}</small></div><em class="${type.toLowerCase()}">${type}</em></article>`).join('');
-  const activityRows=[['opportunities.svg','New opportunity assigned by TPO.','Today, 9:15 AM'],['applications.svg','Application submitted by a student.','Today, 8:40 AM'],['applications.svg','Interview schedule updated.','Yesterday, 4:30 PM'],['step-check.svg','Student application moved to Under Review.','Yesterday, 2:10 PM']];
-  const activity=activityRows.map(([icon,text,date])=>`<article><i><img src="../assets/icons/${icon}" alt=""></i><b>${text}</b><small>${date}</small></article>`).join('');
-  const content=document.querySelector('#content');
-  content.innerHTML=`<section class="coord-welcome"><h2>Welcome back, ${esc((p.name||'Coordinator').split(/\s+/)[0])}!</h2><p>Here’s an overview of your assigned placement activities.</p></section><section class="coord-kpis">${cards.map(([label,value,sub,icon,href],i)=>`<a class="coord-kpi coord-kpi-${i}" href="${href}"><strong>${String(value).padStart(2,'0')}</strong><span class="coord-kpi-icon"><img src="../assets/icons/${icon}" alt=""></span><b>${label}</b><small>${sub}</small></a>`).join('')}</section><div class="coord-columns"><section class="coord-panel coord-op-panel"><header><h3>My Assigned Opportunities</h3><a href="coordinator-opportunities.html">View All Opportunities</a></header>${table(['Company','Job Role','Applications','Deadline','Status','Action'],opportunities)}</section><section class="coord-panel coord-interview-panel"><header><h3>Upcoming Interviews</h3><a href="coordinator-interviews.html">View Schedule</a></header><div class="coord-interview-list">${interviews}</div></section><section class="coord-panel coord-attention-panel"><header><h3>Applications Requiring Attention</h3><a href="coordinator-applications.html">View All Applications</a></header>${table(['Student Name','Company','Job Role','Applied Date','Current Status','Action'],applications)}</section><section class="coord-panel coord-activity-panel"><header><h3>Recent Activity</h3></header><div class="coord-activity-list">${activity}</div></section></div>`;
-  const input=document.querySelector('#coord-search');input.addEventListener('input',()=>{const q=input.value.trim().toLowerCase();content.querySelectorAll('tbody tr,.coord-interview-list article,.coord-activity-list article').forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(q));});
+  const api = window.CoordinatorAPI;
+  if (!app || !api) return;
+
+  const esc = (v) =>
+    String(v ?? "").replace(
+      /[&<>"']/g,
+      (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+    );
+  const fmtDate = (value) =>
+    value
+      ? new Date(String(value).includes("T") ? value : `${value}T00:00:00`).toLocaleDateString("en-GB", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        })
+      : "—";
+  const fmtTime = (value) => {
+    if (!value) return "";
+    const [h, m] = value.split(":").map(Number);
+    return new Date(2000, 0, 1, h, m).toLocaleTimeString("en-US", {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  };
+  const table = (heads, body) =>
+    `<div class="tpo-table-wrap"><table class="tpo-table"><thead><tr>${heads
+      .map((h) => `<th>${h}</th>`)
+      .join("")}</tr></thead><tbody>${
+      body || `<tr><td colspan="${heads.length}">No records to display.</td></tr>`
+    }</tbody></table></div>`;
+
+  const navIcons = {
+    Dashboard: "dashboard.svg",
+    "Assigned Opportunities": "opportunities.svg",
+    Applications: "applications.svg",
+    Applicants: "my-profile.svg",
+    "Interview Coordination": "applications.svg",
+    "Student Support": "support.svg",
+    Notifications: "notifications.svg",
+    Settings: "settings.svg",
+  };
+  document.querySelectorAll("#nav .tpo-nav__link").forEach((link) => {
+    const label = link.textContent.trim();
+    const icon = navIcons[label];
+    if (icon) link.innerHTML = `<img src="../assets/icons/${icon}" alt="" width="20" height="20"><span>${esc(label)}</span>`;
+  });
+
+  const content = document.querySelector("#content");
+  content.innerHTML = '<p style="padding:24px;color:#64748b;">Loading dashboard...</p>';
+
+  api.dashboard()
+    .then((data) => {
+      const p = data.profile || {};
+      const k = data.kpis || {};
+      const firstName = (p.full_name || "Coordinator").split(/\s+/)[0];
+
+      document.querySelector("#header").innerHTML = `
+        <h1>Coordinator Dashboard</h1>
+        <label class="coord-search"><img src="../assets/icons/dashboard.svg" alt="">
+          <input id="coord-search" type="search" placeholder="Search opportunities, students..." aria-label="Search dashboard">
+        </label>
+        <a class="coord-bell" href="coordinator-notifications.html" aria-label="Notifications">
+          <img src="../assets/icons/notification-bell.svg" alt="">
+          ${data.unread_notifications ? "<i></i>" : ""}
+        </a>
+        <span class="coord-divider"></span>
+        <img class="coord-photo" src="../assets/images/student-avatar-small.png" alt="${esc(p.full_name || "Coordinator")}">
+        <span class="coord-user">
+          <b>${esc(firstName)}</b>
+          <small>${esc(p.designation || "Placement Coordinator")}</small>
+        </span>`;
+
+      const cards = [
+        ["Assigned Opportunities", k.assigned_opportunities ?? 0, "Currently assigned", "opportunities.svg", "coordinator-opportunities.html"],
+        ["Total Applications", k.total_applications ?? 0, "Across assigned opportunities", "applications.svg", "coordinator-applications.html"],
+        ["Pending Reviews", k.pending_reviews ?? 0, "Require your attention", "applications-review.svg", "coordinator-applications.html"],
+        ["Upcoming Interviews", k.upcoming_interviews ?? 0, "Scheduled interviews", "applications.svg", "coordinator-interviews.html"],
+      ];
+
+      const oppRows = (data.opportunities || [])
+        .map(
+          (o) => `
+          <tr>
+            <td>${esc(o.company)}</td>
+            <td>${esc(o.role)}</td>
+            <td>${o.applications_count} applications</td>
+            <td>${fmtDate(o.deadline)}</td>
+            <td><span class="coord-status ${o.status === "Active" ? "active" : "review"}">${esc(o.status)}</span></td>
+            <td><a href="coordinator-opportunities.html?open=${o.id}">View</a></td>
+          </tr>`
+        )
+        .join("");
+
+      const appRows = (data.applications_requiring_attention || [])
+        .map(
+          (a) => `
+          <tr>
+            <td>${esc(a.student_name)}</td>
+            <td>${esc(a.company)}</td>
+            <td>${esc(a.role)}</td>
+            <td>${fmtDate(a.applied_at)}</td>
+            <td><span class="coord-status ${a.status === "Applied" ? "applied" : "review"}">${esc(a.status)}</span></td>
+            <td><a href="coordinator-applicant-details.html?id=${a.id}">Review</a></td>
+          </tr>`
+        )
+        .join("");
+
+      const interviews = (data.upcoming_interviews || []).length
+        ? (data.upcoming_interviews || [])
+            .map((iv) => {
+              const dt = new Date(`${iv.interview_date}T00:00:00`);
+              const month = dt.toLocaleDateString("en-US", { month: "short" }).toUpperCase();
+              const day = dt.getDate();
+              return `
+                <article>
+                  <time><small>${month}</small><b>${day}</b></time>
+                  <div>
+                    <b>${esc(iv.student_name)}</b>
+                    <span>${esc(iv.company)}</span>
+                    <small>${fmtDate(iv.interview_date)} · ${fmtTime(iv.interview_time)}</small>
+                  </div>
+                  <em class="${esc(iv.interview_mode).toLowerCase()}">${esc(iv.interview_mode)}</em>
+                </article>`;
+            })
+            .join("")
+        : '<p style="padding:16px;color:#64748b;font-size:13px;">No upcoming interviews scheduled.</p>';
+
+      const activity = (data.recent_activity || []).length
+        ? (data.recent_activity || [])
+            .map((n) => {
+              const icon =
+                n.related_record_type === "opportunity"
+                  ? "opportunities.svg"
+                  : n.related_record_type === "support"
+                    ? "support.svg"
+                    : "applications.svg";
+              return `<article><i><img src="../assets/icons/${icon}" alt=""></i><b>${esc(n.title)}</b><small>${fmtDate(n.created_at)}</small></article>`;
+            })
+            .join("")
+        : '<p style="padding:16px;color:#64748b;font-size:13px;">No recent coordinator activity yet.</p>';
+
+      content.innerHTML = `
+        <section class="coord-welcome">
+          <h2>Welcome back, ${esc(firstName)}!</h2>
+          <p>Here’s an overview of your assigned placement activities.</p>
+        </section>
+        <section class="coord-kpis">
+          ${cards
+            .map(
+              ([label, value, sub, icon, href], i) => `
+              <a class="coord-kpi coord-kpi-${i}" href="${href}">
+                <strong>${String(value).padStart(2, "0")}</strong>
+                <span class="coord-kpi-icon"><img src="../assets/icons/${icon}" alt=""></span>
+                <b>${label}</b>
+                <small>${sub}</small>
+              </a>`
+            )
+            .join("")}
+        </section>
+        <div class="coord-columns">
+          <section class="coord-panel coord-op-panel">
+            <header><h3>My Assigned Opportunities</h3><a href="coordinator-opportunities.html">View All Opportunities</a></header>
+            ${table(["Company", "Job Role", "Applications", "Deadline", "Status", "Action"], oppRows)}
+          </section>
+          <section class="coord-panel coord-interview-panel">
+            <header><h3>Upcoming Interviews</h3><a href="coordinator-interviews.html">View Schedule</a></header>
+            <div class="coord-interview-list">${interviews}</div>
+          </section>
+          <section class="coord-panel coord-attention-panel">
+            <header><h3>Applications Requiring Attention</h3><a href="coordinator-applications.html">View All Applications</a></header>
+            ${table(["Student Name", "Company", "Job Role", "Applied Date", "Current Status", "Action"], appRows)}
+          </section>
+          <section class="coord-panel coord-activity-panel">
+            <header><h3>Recent Activity</h3></header>
+            <div class="coord-activity-list">${activity}</div>
+          </section>
+        </div>`;
+
+      const input = document.querySelector("#coord-search");
+      input?.addEventListener("input", () => {
+        const q = input.value.trim().toLowerCase();
+        content
+          .querySelectorAll("tbody tr, .coord-interview-list article, .coord-activity-list article")
+          .forEach((row) => {
+            row.hidden = !row.textContent.toLowerCase().includes(q);
+          });
+      });
+    })
+    .catch((err) => {
+      content.innerHTML = `<div class="tpo-alert-error">${esc(err.message || "Unable to load Coordinator Dashboard.")}</div>`;
+    });
 })();
