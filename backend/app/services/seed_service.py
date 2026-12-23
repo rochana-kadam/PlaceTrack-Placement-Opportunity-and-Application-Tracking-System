@@ -1,4 +1,4 @@
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -6,6 +6,14 @@ from sqlalchemy.orm import Session
 from app.core.security import hash_password
 from app.models.application import Application, ApplicationStatusHistory
 from app.models.company import Company
+from app.models.coordinator_assets import (
+    CoordinatorInterview,
+    CoordinatorInterviewHistory,
+    CoordinatorOpportunityAssignment,
+    SupportTicket,
+    SupportTicketHistory,
+    SupportTicketMessage,
+)
 from app.models.drive import CampusDrive
 from app.models.job import JobOpportunity
 from app.models.notification import Notification
@@ -36,7 +44,16 @@ def seed_initial_data(db: Session) -> None:
         contact_number="+91 98765 43211",
         institution="IMCC Pune",
     )
-    db.add_all([tpo_alex, tpo_abhilasha])
+    coord_pw = hash_password("Coord@123")
+    coord_nisha = User(
+        name="Nisha Patil",
+        email="coordinator@placetrack.edu",
+        password_hash=coord_pw,
+        role="coordinator",
+        contact_number="+91 98765 43212",
+        institution="IMCC Placement Cell",
+    )
+    db.add_all([tpo_alex, tpo_abhilasha, coord_nisha])
     db.flush()
 
     student_specs = [
@@ -175,6 +192,7 @@ def seed_initial_data(db: Session) -> None:
         ]),
     ]
 
+    seeded_apps: list[Application] = []
     for code, stud, job, st, applied_dt, hist_list in app_specs:
         app = Application(
             application_code=code,
@@ -185,6 +203,7 @@ def seed_initial_data(db: Session) -> None:
         )
         db.add(app)
         db.flush()
+        seeded_apps.append(app)
         for h_status, h_remark, h_dt in hist_list:
             db.add(
                 ApplicationStatusHistory(
@@ -249,5 +268,124 @@ def seed_initial_data(db: Session) -> None:
                     created_at=dt,
                 )
             )
+
+    for job in (jobs[0], jobs[1], jobs[2], jobs[4], jobs[5]):
+        db.add(
+            CoordinatorOpportunityAssignment(
+                coordinator_id=coord_nisha.id,
+                opportunity_id=job.id,
+                assigned_by=tpo_alex.id,
+            )
+        )
+
+    upcoming_int_date = date.today() + timedelta(days=5)
+    past_int_date = date.today() - timedelta(days=3)
+    int_upcoming = CoordinatorInterview(
+        interview_code="INT-2026-001",
+        application_id=seeded_apps[2].id,
+        coordinator_id=coord_nisha.id,
+        interview_round="Technical Interview",
+        interview_date=upcoming_int_date,
+        interview_time="11:30",
+        interview_mode="Online",
+        meeting_link="https://meet.example.com/cloudworks-tech",
+        additional_instructions="Keep GitHub portfolio ready.",
+        interview_status="Scheduled",
+        attendance="Pending",
+        interview_result="Pending",
+    )
+    int_completed = CoordinatorInterview(
+        interview_code="INT-2026-002",
+        application_id=seeded_apps[5].id,
+        coordinator_id=coord_nisha.id,
+        interview_round="HR Interview",
+        interview_date=past_int_date,
+        interview_time="14:00",
+        interview_mode="Offline",
+        venue="Placement Cell Room 2",
+        additional_instructions="Bring academic marksheets.",
+        interview_status="Completed",
+        attendance="Attended",
+        interview_result="Selected for Next Round",
+        remarks="Strong communication and FastAPI project knowledge.",
+    )
+    db.add_all([int_upcoming, int_completed])
+    db.flush()
+    db.add_all([
+        CoordinatorInterviewHistory(
+            interview_id=int_upcoming.id,
+            event="Scheduled",
+            details="Technical Interview scheduled",
+            updated_by=coord_nisha.name,
+            snapshot={"interview_date": upcoming_int_date.isoformat(), "interview_time": "11:30"},
+        ),
+        CoordinatorInterviewHistory(
+            interview_id=int_completed.id,
+            event="Result Recorded",
+            details="Attended · Selected for Next Round",
+            updated_by=coord_nisha.name,
+            snapshot={"attendance": "Attended", "interview_result": "Selected for Next Round"},
+        ),
+    ])
+
+    ticket_specs = [
+        ("SUP-0001", student_profiles[0], seeded_apps[0], jobs[0], "Technical round preparation notes", "Interview Issues", "Medium", "Could you share the assessment format for TechNova Solutions?", "Waiting for Student"),
+        ("SUP-0002", student_profiles[1], seeded_apps[1], jobs[2], "Resume update confirmation", "Profile Issues", "Low", "Please confirm if my updated PDF resume is visible to ABC Technologies.", "In Progress"),
+        ("SUP-0003", student_profiles[4], seeded_apps[4], jobs[4], "Clarification about eligibility criteria", "Application Issues", "High", "Can BBA(CA) students participate in NextGen Labs coding test?", "Open"),
+    ]
+    for code, stud, app_obj, job_obj, subj, cat, prio, desc, tstatus in ticket_specs:
+        ticket = SupportTicket(
+            ticket_code=code,
+            student_id=stud.id,
+            assigned_coordinator_id=coord_nisha.id,
+            related_application_id=app_obj.id,
+            related_opportunity_id=job_obj.id,
+            subject=subj,
+            category=cat,
+            priority=prio,
+            description=desc,
+            status=tstatus,
+        )
+        db.add(ticket)
+        db.flush()
+        db.add(
+            SupportTicketMessage(
+                ticket_id=ticket.id,
+                sender_user_id=stud.user_id,
+                sender_role="student",
+                sender_name=stud.user.name,
+                message=desc,
+            )
+        )
+        db.add(
+            SupportTicketHistory(
+                ticket_id=ticket.id,
+                action_type="submitted",
+                previous_status=None,
+                new_status=tstatus,
+                description="Support request submitted by student.",
+                performed_by_name=stud.user.name,
+                performed_by_role="Student",
+            )
+        )
+
+    coord_notifs = [
+        ("Opportunity Assigned by TPO", "Junior Software Developer at TechNova Solutions has been assigned to you.", "assignedOpportunities", "View Opportunity", "/coordinator/opportunities/1", False),
+        ("New Application Submitted", "Sneha Kulkarni applied for Python Developer Intern at NextGen Labs.", "newStudentApplications", "Review Application", "/coordinator/applications/5", False),
+        ("Upcoming Interview Scheduled", "Arjun Mehta has a scheduled Technical Interview with CloudWorks.", "interviewScheduling", "View Schedule", "/coordinator/interviews/1", True),
+        ("Student Support Query Received", "Sneha Kulkarni submitted SUP-0003 about eligibility criteria.", "studentSupportRequests", "Open Ticket", "/coordinator/support/SUP-0003", False),
+    ]
+    for title, msg, cat, act_label, act_target, is_read in coord_notifs:
+        db.add(
+            Notification(
+                user_id=coord_nisha.id,
+                title=title,
+                message=msg,
+                category=cat,
+                action_label=act_label,
+                action_target=act_target,
+                is_read=is_read,
+            )
+        )
 
     db.commit()
