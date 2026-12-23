@@ -92,7 +92,8 @@
             </span>
           </button>
           <div class="tpo-profile__menu" id="tpo-profile-menu" hidden>
-            <a href="tpo-settings.html">Account Settings</a>
+            <a href="tpo-settings.html">Profile &amp; Settings</a>
+            <a href="tpo-notifications.html">Notifications</a>
             <a href="tpo-audit-logs.html">Audit Log</a>
             <button type="button" id="tpo-menu-logout">Logout</button>
           </div>
