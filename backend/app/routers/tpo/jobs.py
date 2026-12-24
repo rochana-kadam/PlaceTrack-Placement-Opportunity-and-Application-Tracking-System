@@ -5,6 +5,8 @@ from app.core.database import get_db
 from app.dependencies.auth import require_tpo
 from app.models.user import User
 from app.schemas.opportunity import (
+    CoordinatorSummaryOut,
+    OpportunityCoordinatorAssignRequest,
     OpportunityCreate,
     OpportunityListResponse,
     OpportunityOut,
@@ -99,6 +101,27 @@ def eligible_students(
     _: User = Depends(require_tpo),
 ) -> list[StudentOut]:
     return tpo_jobs_service.get_eligible_students_for_opportunity(db, opportunity_id)
+
+
+@router.get("/{opportunity_id}/coordinators", response_model=list[CoordinatorSummaryOut])
+def list_opportunity_coordinators(
+    opportunity_id: int,
+    db: Session = Depends(get_db),
+    _: User = Depends(require_tpo),
+) -> list[CoordinatorSummaryOut]:
+    return tpo_jobs_service.get_opportunity_coordinators(db, opportunity_id)
+
+
+@router.put("/{opportunity_id}/coordinators", response_model=list[CoordinatorSummaryOut])
+def assign_opportunity_coordinators(
+    opportunity_id: int,
+    payload: OpportunityCoordinatorAssignRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_tpo),
+) -> list[CoordinatorSummaryOut]:
+    return tpo_jobs_service.assign_opportunity_coordinators(
+        db, opportunity_id, payload.coordinator_ids, current_user
+    )
 
 
 @router.delete("/{opportunity_id}", status_code=status.HTTP_204_NO_CONTENT)

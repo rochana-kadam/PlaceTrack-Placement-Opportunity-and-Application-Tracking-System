@@ -13,8 +13,10 @@
     return;
   }
 
-  const appliedIds = applications.map(item=>String(item.opportunity_id));
-  if (appliedIds.includes(String(opportunity.id))) {
+  const isReapplyMode = new URLSearchParams(window.location.search).get("reapply") === "1";
+  const existingApp = applications.find(item => String(item.opportunity_id) === String(opportunity.id));
+  const isWithdrawnExisting = Boolean(existingApp && String(existingApp.source_status || existingApp.status || "").toLowerCase() === "withdrawn");
+  if (existingApp && !isWithdrawnExisting) {
     profileStore.save("opportunityActivity", { pendingOpportunityId:"" });
     window.location.replace("student-opportunities.html");
     return;
@@ -24,6 +26,8 @@
   const checkbox = document.querySelector("#application-confirmation-checkbox");
   const validationMessage = document.querySelector("#application-validation-message");
   const confirmButton = document.querySelector("#application-confirm");
+  const isReapplying = isWithdrawnExisting || isReapplyMode;
+  if (isReapplying && confirmButton) confirmButton.textContent = "Re-submit Application";
 
   document.querySelector("#application-company-mark").textContent = opportunity.company.slice(0,3).toUpperCase();
   document.querySelector("#application-company").textContent = opportunity.company;
@@ -60,19 +64,23 @@
     }
 
     const currentApplications = await window.PlaceTrackAPI.applications();
-    if (currentApplications.some(item=>String(item.opportunity_id)===String(opportunity.id))) {
+    const blockingApp = currentApplications.find(item =>
+      String(item.opportunity_id) === String(opportunity.id)
+      && String(item.source_status || item.status || "").toLowerCase() !== "withdrawn"
+    );
+    if (blockingApp) {
       validationMessage.textContent = "You have already applied for this opportunity.";
       validationMessage.hidden = false;
       return;
     }
 
     confirmButton.disabled = true;
-    confirmButton.textContent = "Submitting…";
+    confirmButton.textContent = isReapplying ? "Re-submitting…" : "Submitting…";
     try {
     const result = await window.PlaceTrackAPI.request("/student/applications", { method:"POST", body:JSON.stringify({ opportunity_id:opportunity.id }) });
     const applicationId = result.application_id;
     profileStore.save("opportunityActivity", {lastApplicationId:applicationId,pendingOpportunityId:""});
     window.location.href = "student-application-success.html";
-    } catch (error) { validationMessage.textContent = error.message; validationMessage.hidden = false; confirmButton.disabled = false; confirmButton.textContent = "Submit Application"; }
+    } catch (error) { validationMessage.textContent = error.message; validationMessage.hidden = false; confirmButton.disabled = false; confirmButton.textContent = isReapplying ? "Re-submit Application" : "Submit Application"; }
   });
 })();

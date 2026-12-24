@@ -114,22 +114,24 @@ def seed_initial_data(db: Session) -> None:
         companies[cname] = c
     db.flush()
 
+    today = date.today()
     jobs_spec = [
-        ("TechNova Solutions", "Junior Software Developer", "Full-time", "Pune", "6 LPA", date(2026, 11, 28), "Active", 60.0, 60.0, 65.0, ["BCA", "MCA"], ["Python", "SQL"]),
-        ("CloudWorks", "Web Development Intern", "Internship", "Remote", "₹15,000/month", date(2026, 11, 30), "Active", 60.0, 60.0, 60.0, ["BCA", "MCA", "BBA(CA)"], ["React", "JavaScript"]),
-        ("ABC Technologies", "Data Analyst", "Full-time", "Mumbai", "5.5 LPA", date(2026, 11, 15), "Closed", 65.0, 65.0, 70.0, ["MCA", "BCA"], ["Python", "SQL"]),
-        ("Infosys", "System Engineer", "Full-time", "Pune", "4.8 LPA", date(2026, 12, 5), "Draft", 60.0, 60.0, 65.0, ["MCA", "BCA"], ["Java", "SQL"]),
-        ("NextGen Labs", "Python Developer Intern", "Internship", "Remote", "₹18,000/month", date(2026, 12, 10), "Active", 60.0, 60.0, 60.0, ["MCA", "BBA(CA)"], ["Python", "FastAPI"]),
-        ("FinEdge Systems", "QA Automation Engineer", "Full-time", "Pune", "5 LPA", date(2026, 12, 18), "Active", 60.0, 60.0, 65.0, ["MCA", "BCA"], ["Python", "Selenium"]),
+        ("TechNova Solutions", "Junior Software Developer", "Full-time", "Hybrid", "Pune", "6 LPA", today + timedelta(days=20), "Active", 60.0, 60.0, 65.0, ["BCA", "MCA"], ["Python", "SQL"]),
+        ("CloudWorks", "Web Development Intern", "Internship", "Remote", "Remote", "₹15,000/month", today + timedelta(days=25), "Active", 60.0, 60.0, 60.0, ["BCA", "MCA", "BBA(CA)"], ["React", "JavaScript"]),
+        ("ABC Technologies", "Data Analyst", "Full-time", "On-site", "Mumbai", "5.5 LPA", today - timedelta(days=10), "Closed", 65.0, 65.0, 70.0, ["MCA", "BCA"], ["Python", "SQL"]),
+        ("Infosys", "System Engineer", "Full-time", "Hybrid", "Pune", "4.8 LPA", today + timedelta(days=30), "Draft", 60.0, 60.0, 65.0, ["MCA", "BCA"], ["Java", "SQL"]),
+        ("NextGen Labs", "Python Developer Intern", "Internship", "Remote", "Remote", "₹18,000/month", today + timedelta(days=35), "Active", 60.0, 60.0, 60.0, ["MCA", "BBA(CA)"], ["Python", "FastAPI"]),
+        ("FinEdge Systems", "QA Automation Engineer", "Full-time", "On-site", "Pune", "5 LPA", today + timedelta(days=40), "Active", 60.0, 60.0, 65.0, ["MCA", "BCA"], ["Python", "Selenium"]),
     ]
     jobs: list[JobOpportunity] = []
-    for cname, title, jtype, loc, sal, dl, st, m10, m12, mg, courses, skills in jobs_spec:
+    for cname, title, jtype, wmode, loc, sal, dl, st, m10, m12, mg, courses, skills in jobs_spec:
         j = JobOpportunity(
             company_id=companies[cname].id,
             company_name=cname,
             title=title,
             description=f"Build and maintain scalable software solutions as a {title} at {cname}.",
             job_type=jtype,
+            work_mode=wmode,
             location=loc,
             salary_package=sal,
             deadline=dl,
@@ -219,7 +221,7 @@ def seed_initial_data(db: Session) -> None:
         CampusDrive(
             company_id=companies["TechNova Solutions"].id,
             title="TechNova interview round",
-            drive_date=date(2026, 11, 24),
+            drive_date=today + timedelta(days=5),
             time_label="10:00 AM",
             location="Placement cell",
             activity_type="Interview",
@@ -228,7 +230,7 @@ def seed_initial_data(db: Session) -> None:
         CampusDrive(
             company_id=companies["ABC Technologies"].id,
             title="ABC Technologies assessment",
-            drive_date=date(2026, 11, 25),
+            drive_date=today + timedelta(days=8),
             time_label="11:00 AM",
             location="Computer lab",
             activity_type="Assessment",
@@ -237,7 +239,7 @@ def seed_initial_data(db: Session) -> None:
         CampusDrive(
             company_id=None,
             title="Placement readiness workshop",
-            drive_date=date(2026, 11, 26),
+            drive_date=today + timedelta(days=12),
             time_label="2:00 PM",
             location="Seminar hall",
             activity_type="Workshop",

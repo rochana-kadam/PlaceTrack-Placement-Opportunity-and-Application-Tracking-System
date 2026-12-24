@@ -174,7 +174,8 @@
         const blob = await api.resumeBlob(app.id, false);
         window.open(URL.createObjectURL(blob), "_blank", "noopener,noreferrer");
       } catch (err) {
-        alert(err.message || "Unable to open resume PDF.");
+        const fb = document.querySelector("#review-feedback");
+        if (fb) { fb.className = "review-feedback is-error"; fb.textContent = err.message || "Unable to open resume PDF."; }
       }
     });
 
@@ -188,7 +189,8 @@
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       } catch (err) {
-        alert(err.message || "Unable to download resume PDF.");
+        const fb = document.querySelector("#review-feedback");
+        if (fb) { fb.className = "review-feedback is-error"; fb.textContent = err.message || "Unable to download resume PDF."; }
       }
     });
 
@@ -215,7 +217,7 @@
       }
     });
 
-    document.querySelector("#reject-app")?.addEventListener("click", async () => {
+    document.querySelector("#reject-app")?.addEventListener("click", () => {
       const reason = form.elements.remarks.value.trim();
       if (reason.length < 3) {
         form.querySelector('[data-error="remarks"]').textContent =
@@ -223,14 +225,43 @@
         form.elements.remarks.focus();
         return;
       }
-      if (!window.confirm("Reject this application? This status cannot be reopened.")) return;
-      try {
-        const updated = await api.reviewApplication(app.id, { status: "Rejected", remarks: reason });
-        renderDetail(updated, "Application rejected and review history saved.");
-      } catch (err) {
-        feedback.className = "review-feedback is-error";
-        feedback.textContent = err.message;
-      }
+      form.querySelector('[data-error="remarks"]').textContent = "";
+      const dialog = document.querySelector("#coord-reject-dialog");
+      const applicantEl = document.querySelector("#coord-reject-applicant");
+      const reasonEl = document.querySelector("#coord-reject-reason");
+      const errEl = document.querySelector("#coord-reject-error");
+      const cancelBtn = document.querySelector("#coord-reject-cancel");
+      const confirmBtn = document.querySelector("#coord-reject-confirm");
+      if (!dialog) return;
+
+      applicantEl.textContent = `${app.student_name} (${app.role} at ${app.company})`;
+      reasonEl.textContent = reason;
+      errEl.textContent = "";
+      errEl.hidden = true;
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = "Confirm Rejection";
+      dialog.showModal();
+
+      const closeDialog = () => dialog.close();
+      cancelBtn.onclick = closeDialog;
+      dialog.onclick = (event) => {
+        if (event.target === dialog) closeDialog();
+      };
+      confirmBtn.onclick = async () => {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = "Rejecting…";
+        errEl.hidden = true;
+        try {
+          const updated = await api.reviewApplication(app.id, { status: "Rejected", remarks: reason });
+          dialog.close();
+          renderDetail(updated, "Application rejected and review history saved.");
+        } catch (err) {
+          errEl.textContent = err.message || "Unable to reject this application.";
+          errEl.hidden = false;
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = "Confirm Rejection";
+        }
+      };
     });
   }
 

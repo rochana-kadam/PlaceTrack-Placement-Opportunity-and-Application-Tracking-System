@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script src="../js/data/api.js" defer></script>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#172d4b">
+    <title>Placement Support | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/shared.css">
+    <link rel="stylesheet" href="../css/pages/student-dashboard.css">
+    <link rel="stylesheet" href="../css/pages/student-interviews-support.css">
+    <script src="../js/data/auth-storage.js" defer></script>
+    <script src="../js/data/profile-storage.js" defer></script>
+    <script src="../js/pages/student-shell.js" defer></script>
+    <script src="../js/pages/student-support.js" defer></script>
+  </head>
+  <body>
+    <div class="dashboard-app" data-page="support">
+      <aside class="dashboard-sidebar" id="student-sidebar"></aside>
+      <div class="dashboard-main">
+        <header class="dashboard-header" id="student-header"></header>
+        <main class="student-extra-content">
+          <header class="student-extra-intro">
+            <h2>Placement Support</h2>
+            <p>Submit questions to your placement coordinator and track responses.</p>
+          </header>
+          <div class="support-layout">
+            <section class="support-form-card" aria-labelledby="support-form-heading">
+              <h3 id="support-form-heading">Raise a Support Ticket</h3>
+              <form class="support-form" id="support-form">
+                <label class="support-field">Subject<input id="support-subject" type="text" maxlength="200" placeholder="e.g. Question about interview timing" required></label>
+                <label class="support-field">Category
+                  <select id="support-category">
+                    <option>General Queries</option>
+                    <option>Application Issues</option>
+                    <option>Interview Issues</option>
+                    <option>Profile Issues</option>
+                    <option>Technical Issues</option>
+                  </select>
+                </label>
+                <label class="support-field">Priority
+                  <select id="support-priority">
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Low">Low</option>
+                    <option value="High">High</option>
+                  </select>
+                </label>
+                <label class="support-field">Related application (optional)
+                  <select id="support-application"><option value="">None</option></select>
+                </label>
+                <label class="support-field">Description<textarea id="support-description" maxlength="4000" placeholder="Describe your question or issue..." required></textarea></label>
+                <button class="support-submit" id="support-submit" type="submit">Submit Ticket</button>
+                <p class="support-status" id="support-status" role="status" aria-live="polite" hidden></p>
+              </form>
+            </section>
+            <section class="support-list-card" aria-labelledby="support-list-heading">
+              <h3 id="support-list-heading">Your Support Tickets</h3>
+              <div id="support-tickets-list" aria-live="polite"></div>
+              <p class="student-extra-empty" id="support-empty" hidden>No support tickets submitted yet.</p>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>

@@ -131,7 +131,9 @@
       </form>`;
 
     const dialog = modal(
-      existing ? "Edit / Reschedule Interview" : "Schedule Interview",
+      existing
+        ? (existing.interview_status === "Cancelled" ? "Reschedule Cancelled Interview" : "Edit / Reschedule Interview")
+        : "Schedule Interview",
       body,
       "interview-modal--wide"
     );
@@ -269,7 +271,9 @@
               ? `<button data-action="edit" data-id="${esc(interview.interview_id)}">Edit / Reschedule</button>
                  <button data-action="cancel" data-id="${esc(interview.interview_id)}">Cancel</button>
                  <button data-action="result" data-id="${esc(interview.interview_id)}">Update Result</button>`
-              : ""
+              : interview.interview_status === "Cancelled"
+                ? `<button data-action="edit" data-id="${esc(interview.interview_id)}">Reschedule</button>`
+                : ""
           }
         </div>
       </td>
@@ -413,17 +417,43 @@
         if (button.dataset.action === "view") detailModal(record);
         else if (button.dataset.action === "edit") scheduleModal(null, record);
         else if (button.dataset.action === "result") resultModal(record);
-        else if (
-          button.dataset.action === "cancel" &&
-          window.confirm("Cancel this interview schedule?")
-        ) {
-          try {
-            await api.cancelInterview(record.interview_id);
-            await loadWorkspace();
-            notice("Interview cancelled.");
-          } catch (error) {
-            showError(error);
-          }
+        else if (button.dataset.action === "cancel") {
+          const dialog = document.querySelector("#coord-cancel-interview-dialog");
+          const studentEl = document.querySelector("#coord-cancel-interview-student");
+          const metaEl = document.querySelector("#coord-cancel-interview-meta");
+          const errEl = document.querySelector("#coord-cancel-interview-error");
+          const keepBtn = document.querySelector("#coord-cancel-interview-keep");
+          const confirmBtn = document.querySelector("#coord-cancel-interview-confirm");
+          if (!dialog) return;
+
+          studentEl.textContent = `${record.student_name} (${record.company})`;
+          metaEl.textContent = `${record.interview_round || "Interview"} · ${record.interview_date || ""} ${record.interview_time || ""}`.trim();
+          errEl.textContent = "";
+          errEl.hidden = true;
+          confirmBtn.disabled = false;
+          confirmBtn.textContent = "Cancel Interview";
+          dialog.showModal();
+
+          keepBtn.onclick = () => dialog.close();
+          dialog.onclick = (event) => {
+            if (event.target === dialog) dialog.close();
+          };
+          confirmBtn.onclick = async () => {
+            confirmBtn.disabled = true;
+            confirmBtn.textContent = "Cancelling…";
+            errEl.hidden = true;
+            try {
+              await api.cancelInterview(record.interview_id);
+              dialog.close();
+              await loadWorkspace();
+              notice("Interview cancelled.");
+            } catch (error) {
+              errEl.textContent = error.message || "Unable to cancel this interview.";
+              errEl.hidden = false;
+              confirmBtn.disabled = false;
+              confirmBtn.textContent = "Cancel Interview";
+            }
+          };
         }
       };
     });

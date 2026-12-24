@@ -1,17 +1,20 @@
-﻿(() => {
+(() => {
   const root = document.querySelector(".tpo-app");
   if (!root) return;
   const auth = window.PlaceTrackAuth;
   const api = window.CoordinatorAPI;
   const session = auth?.read?.() || {};
-  const email = session.email || "";
-  const isCoordinator =
-    session.role === "coordinator" ||
-    auth?.role?.() === "coordinator" ||
-    email.toLowerCase().includes("coordinator");
+  const isCoordinator = session.role === "coordinator";
 
   if (!session.authenticated || !session.token || !isCoordinator) {
-    window.location.replace("../index.html");
+    if (session.authenticated && session.role === "tpo") {
+      window.location.replace("tpo-dashboard.html");
+    } else if (session.authenticated && session.role === "student") {
+      window.location.replace("student-dashboard.html");
+    } else {
+      auth?.signOut?.();
+      window.location.replace("../index.html");
+    }
     return;
   }
 

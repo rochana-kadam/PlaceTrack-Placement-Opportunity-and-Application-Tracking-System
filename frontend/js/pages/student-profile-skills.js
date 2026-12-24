@@ -31,11 +31,15 @@
     certifications: certifications.map(x => ({ ...x, detail: x.issuer, url: x.credential_url })),
     projects: projects.map(x => ({ ...x, detail: x.technologies || x.description, url: x.project_url })),
   };
-  const saveGroups = async () => Promise.all(Object.keys(groups).map(category => PlaceTrackAPI.setSkills(category, values[category])));
+  const saveGroup = async (category) => PlaceTrackAPI.setSkills(category, values[category]);
+  const saveGroups = async () => {
+    for (const category of Object.keys(groups)) {
+      await saveGroup(category);
+    }
+  };
   const completion = () => {
     if (window.PlaceTrackProfileCompletion) {
-      window.PlaceTrackProfileCompletion.refresh();
-      return;
+      return window.PlaceTrackProfileCompletion.refresh();
     }
     const count = Math.min(4, (PlaceTrackProfile.read().savedSections || []).length);
     const percent = Math.round(count / 4 * 100);
@@ -43,6 +47,7 @@
     document.querySelector("#completion-sections").textContent = `${count} of 4 sections saved`;
     document.querySelector("#completion-fill").style.width = `${percent}%`;
     document.querySelector(".completion-track").setAttribute("aria-valuenow", String(percent));
+    return Promise.resolve();
   };
   function renderSkills() {
     Object.entries(groups).forEach(([category, host]) => {
@@ -53,32 +58,115 @@
         remove.setAttribute("aria-label", `Remove ${name}`);
         remove.addEventListener("click", async () => {
           const old = values[category].splice(index, 1)[0];
-          try { await saveGroups(); renderSkills(); completion(); } catch (error) { values[category].splice(index, 0, old); show(error.message, true); }
+          try { await saveGroup(category); renderSkills(); } catch (error) { values[category].splice(index, 0, old); show(error.message, true); }
         });
         tag.append(text, remove); host.append(tag);
       });
     });
   }
+  function clearGroupError(category) {
+    const error = document.querySelector(`[data-error-for="${category}"]`);
+    if (error) {
+      error.textContent = "";
+      error.classList.remove("is-visible");
+    }
+  }
+
+  function showGroupError(category, message) {
+    const error = document.querySelector(`[data-error-for="${category}"]`);
+    if (error) {
+      error.textContent = message;
+      error.classList.add("is-visible");
+    }
+  }
+
   async function addSkill(category, button) {
     const wrap = button.closest(".tag-input");
-    if (wrap.querySelector(".skill-entry-input")) return;
-    const input = document.createElement("input"); input.className = "skill-entry-input"; input.maxLength = 100;
-    input.placeholder = "Type and press Enter"; input.setAttribute("aria-label", "Add skill"); button.before(input); input.focus();
+    const existingInput = wrap.querySelector(".skill-entry-input");
+    if (existingInput) {
+      existingInput.focus();
+      return;
+    }
+    clearGroupError(category);
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "skill-entry-input";
+    input.maxLength = 100;
+    const labels = {
+      technicalSkills: "Add technical skill",
+      programmingLanguages: "Add programming language",
+      softSkills: "Add soft skill",
+    };
+    input.placeholder = "Type and press Enter";
+    input.setAttribute("aria-label", labels[category] || "Add skill");
+    button.before(input);
+    input.focus();
+
     let done = false;
-    const commit = async () => {
+    let reopenAfterSave = false;
+
+    const cleanup = () => {
+      done = true;
+      input.remove();
+    };
+
+    const commit = async (reopen = false) => {
       if (done) return;
       const name = input.value.trim();
-      if (!name) { done = true; input.remove(); return; }
-      if (values[category].some(value => value.toLowerCase() === name.toLowerCase())) {
-        const error = document.querySelector(`[data-error-for="${category}"]`); error.textContent = "That entry is already in this list."; error.classList.add("is-visible"); input.focus(); return;
+      if (!name) {
+        clearGroupError(category);
+        cleanup();
+        return;
       }
-      done = true; values[category].push(name);
-      try { await saveGroups(); renderSkills(); completion(); } catch (error) { values[category].pop(); show(error.message, true); }
+      if (values[category].some((value) => value.toLowerCase() === name.toLowerCase())) {
+        showGroupError(category, "That entry is already in this list.");
+        input.focus();
+        input.select();
+        return;
+      }
+      done = true;
+      reopenAfterSave = reopen;
+      clearGroupError(category);
+      input.disabled = true;
+      values[category].push(name);
+      try {
+        await saveGroup(category);
+        renderSkills();
+        cleanup();
+        if (reopenAfterSave) addSkill(category, button);
+      } catch (error) {
+        values[category].pop();
+        done = false;
+        reopenAfterSave = false;
+        input.disabled = false;
+        show(error.message, true);
+        input.focus();
+      }
     };
-    input.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); commit(); } if (event.key === "Escape") { done = true; input.remove(); } });
-    input.addEventListener("blur", commit, { once: true });
+
+    input.addEventListener("input", () => clearGroupError(category));
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        commit(true);
+      } else if (event.key === "Escape") {
+        event.preventDefault();
+        clearGroupError(category);
+        cleanup();
+        button.focus();
+      }
+    });
+    input.addEventListener("blur", () => {
+      if (!done && !reopenAfterSave) commit(false);
+    });
   }
-  Object.keys(groups).forEach(key => document.querySelector(`[data-add-skill="${key}"]`).addEventListener("click", event => addSkill(key, event.currentTarget)));
+  Object.keys(groups).forEach((key) => {
+    const button = document.querySelector(`[data-add-skill="${key}"]`);
+    button.addEventListener("click", (event) => addSkill(key, event.currentTarget));
+    button.closest(".tag-input")?.addEventListener("click", (event) => {
+      if (event.target === event.currentTarget) addSkill(key, button);
+    });
+  });
 
   const dialog = document.querySelector("#entry-dialog"), editor = document.querySelector("#entry-editor-form");
   const dialogStatus = document.querySelector("#entry-dialog-status"), saveButton = document.querySelector("#entry-editor-save");
@@ -176,9 +264,9 @@
   noticeButton.addEventListener("click", () => { noticePopover.hidden = !noticePopover.hidden; accountPopover.hidden = true; noticeButton.setAttribute("aria-expanded", String(!noticePopover.hidden)); accountButton.setAttribute("aria-expanded", "false"); });
   accountButton.addEventListener("click", () => { accountPopover.hidden = !accountPopover.hidden; noticePopover.hidden = true; accountButton.setAttribute("aria-expanded", String(!accountPopover.hidden)); noticeButton.setAttribute("aria-expanded", "false"); });
   document.addEventListener("click", event => { if (!event.target.closest(".notification-control")) { noticePopover.hidden = true; noticeButton.setAttribute("aria-expanded", "false"); } if (!event.target.closest(".account-button") && !event.target.closest(".account-popover")) { accountPopover.hidden = true; accountButton.setAttribute("aria-expanded", "false"); } });
-  document.querySelector(".profile-back-button").addEventListener("click", async () => { try { await saveGroups(); location.href = "student-profile-education.html"; } catch (error) { show(error.message, true); } });
+  document.querySelector(".profile-back-button").addEventListener("click", () => { location.href = "student-profile-education.html"; });
   document.querySelector(".skip-button").addEventListener("click", () => { location.href = "student-profile-resume.html"; });
-  document.querySelector(".draft-button").addEventListener("click", async () => { try { await saveGroups(); PlaceTrackProfile.markSectionSaved("skillsCertifications"); completion(); show("Skills and profile entries saved."); } catch (error) { show(error.message, true); } });
-  form.addEventListener("submit", async event => { event.preventDefault(); try { await saveGroups(); PlaceTrackProfile.markSectionSaved("skillsCertifications"); location.href = "student-profile-resume.html"; } catch (error) { show(error.message, true); } });
+  document.querySelector(".draft-button").addEventListener("click", async () => { try { await saveGroups(); PlaceTrackProfile.markSectionSaved("skillsCertifications"); await completion(); show("Skills and profile entries saved."); } catch (error) { show(error.message, true); } });
+  form.addEventListener("submit", async event => { event.preventDefault(); try { await saveGroups(); PlaceTrackProfile.markSectionSaved("skillsCertifications"); await completion(); location.href = "student-profile-resume.html"; } catch (error) { show(error.message, true); } });
   renderSkills(); renderEntries("certifications"); renderEntries("projects"); completion();
 })().catch(error => { const status = document.querySelector(".skills-status"); status.textContent = error.message; status.classList.add("is-visible", "is-error"); });

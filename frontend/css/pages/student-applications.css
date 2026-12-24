@@ -44,8 +44,12 @@
 .application-status-badge--offer, .application-status-badge--shortlisted { background:#e8f5ee; color:#28795f; }
 .application-status-badge--rejected { background:#fbeff2; color:#a54356; }
 .application-status-badge--withdrawn { background:#edf0f4; color:#64748b; }
+.application-row-actions { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .application-view-details { padding:5px 0; border:0; background:transparent; color:#315e91; font-size:13px; font-weight:500; cursor:pointer; }
 .application-view-details:hover { text-decoration:underline; }
+.application-reapply { padding:5px 10px; border:1px solid #315e91; border-radius:6px; background:#315e91; color:#fff; font-size:12px; font-weight:500; cursor:pointer; white-space:nowrap; }
+.application-reapply:hover { background:#294f7b; }
+.application-reapply:focus-visible { outline:3px solid rgb(49 94 145 / 30%); outline-offset:2px; }
 .applications-empty { display:flex; min-height:190px; flex-direction:column; align-items:center; justify-content:center; gap:8px; padding:20px; color:var(--muted); text-align:center; }
 .applications-empty[hidden] { display:none; }
 .applications-empty strong { color:var(--navy); font-family:"Poppins",Arial,sans-serif; font-size:15px; line-height:22px; }

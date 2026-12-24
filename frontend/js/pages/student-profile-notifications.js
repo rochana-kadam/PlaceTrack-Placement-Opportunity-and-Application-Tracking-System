@@ -36,12 +36,68 @@
     "graduationInstitution", "graduationScore",
     "currentInstitution", "currentScore",
   ];
-  async function refreshCompletion() {
+  const stepDefinitions = [
+    { key: "personalDetails", number: "1", href: "student-profile-personal.html" },
+    { key: "educationalDetails", number: "2", href: "student-profile-education.html" },
+    { key: "skillsCertifications", number: "3", href: "student-profile-skills.html" },
+    { key: "resume", number: "4", href: "student-profile-resume.html" },
+  ];
+
+  function applyCompletionUI(doneMap) {
     const percentEl = document.querySelector("#completion-percent");
     const sectionsEl = document.querySelector("#completion-sections");
     const fillEl = document.querySelector("#completion-fill");
     const trackEl = document.querySelector(".completion-track");
     if (!percentEl || !sectionsEl || !fillEl || !trackEl) return;
+
+    const count = stepDefinitions.filter((step) => Boolean(doneMap[step.key])).length;
+    const percent = Math.round((count / 4) * 100);
+    percentEl.textContent = `${percent}%`;
+    sectionsEl.textContent = `${count} of 4 sections saved`;
+    fillEl.style.width = `${percent}%`;
+    trackEl.setAttribute("aria-valuenow", String(percent));
+
+    const currentPage = (window.location.pathname || "").split("/").pop();
+    stepDefinitions.forEach((step) => {
+      const link = document.querySelector(`.profile-steps a[href="${step.href}"]`);
+      if (!link) return;
+      const isDone = Boolean(doneMap[step.key]);
+      const isCurrent = step.href === currentPage;
+      const numberEl = link.querySelector(".profile-step__number");
+      const statusEl = link.querySelector(".profile-step__copy small");
+      link.classList.toggle("is-complete", isDone);
+      link.classList.toggle("is-current", isCurrent && !isDone);
+      if (isCurrent) link.setAttribute("aria-current", "step");
+      else link.removeAttribute("aria-current");
+      if (numberEl) {
+        if (isDone) {
+          numberEl.innerHTML = '<span class="profile-step-check"><img src="../assets/icons/profile-step-check.svg" alt=""></span>';
+        } else {
+          numberEl.textContent = step.number;
+        }
+      }
+      if (statusEl) {
+        statusEl.textContent = isDone ? "Completed" : (isCurrent ? "In progress" : "Not started");
+      }
+    });
+  }
+
+  function readLocalSavedMap() {
+    const saved = new Set(window.PlaceTrackProfile?.read?.().savedSections || []);
+    return {
+      personalDetails: saved.has("personalDetails"),
+      educationalDetails: saved.has("educationalDetails"),
+      skillsCertifications: saved.has("skillsCertifications"),
+      resume: saved.has("resume"),
+    };
+  }
+
+  async function refreshCompletion() {
+    const percentEl = document.querySelector("#completion-percent");
+    if (!percentEl) return;
+    // Paint immediately from locally saved sections so navigating never flashes fake progress.
+    const localMap = readLocalSavedMap();
+    applyCompletionUI(localMap);
     try {
       const [profile, skills, resume] = await Promise.all([
         window.PlaceTrackAPI.profile(),
@@ -49,18 +105,21 @@
         window.PlaceTrackAPI.request("/student/resume"),
       ]);
       const details = profile.academic_details || {};
-      const hasPersonal = Boolean(profile.full_name && profile.contact_number && profile.city);
-      const hasAcademics = academicKeys.some((key) => Boolean(String(details[key] || "").trim()));
-      const hasSkills = Array.isArray(skills) && skills.length > 0;
-      const hasResume = Boolean(resume);
-      const count = [hasPersonal, hasAcademics, hasSkills, hasResume].filter(Boolean).length;
-      const percent = Math.round((count / 4) * 100);
-      percentEl.textContent = `${percent}%`;
-      sectionsEl.textContent = `${count} of 4 sections saved`;
-      fillEl.style.width = `${percent}%`;
-      trackEl.setAttribute("aria-valuenow", String(percent));
+      const doneMap = {
+        personalDetails: Boolean(localMap.personalDetails || (profile.full_name && profile.contact_number && profile.city)),
+        educationalDetails: Boolean(localMap.educationalDetails || academicKeys.some((key) => Boolean(String(details[key] || "").trim()))),
+        skillsCertifications: Boolean(localMap.skillsCertifications || (Array.isArray(skills) && skills.length > 0)),
+        resume: Boolean(resume),
+      };
+      applyCompletionUI(doneMap);
     } catch {}
   }
-  window.PlaceTrackProfileCompletion = { refresh: refreshCompletion };
+
+  window.PlaceTrackProfileCompletion = { refresh: refreshCompletion, apply: applyCompletionUI };
   refreshCompletion();
+
+  document.querySelector("#sidebar-logout-button")?.addEventListener("click", () => {
+    window.PlaceTrackAuth.signOut();
+    window.location.href = "../index.html";
+  });
 })();

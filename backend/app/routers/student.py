@@ -15,7 +15,7 @@ from app.core.config import settings
 from app.core.database import get_db
 from app.core.security import hash_password, verify_password
 from app.dependencies.auth import get_current_user
-from app.models import Application, ApplicationStatusHistory, Certification, JobOpportunity, Notification, Resume, SavedOpportunity, StudentAcademicDetails, StudentProfile, StudentProject, StudentSkill, User
+from app.models import Application, ApplicationStatusHistory, CampusDrive, Certification, CoordinatorInterview, CoordinatorOpportunityAssignment, JobOpportunity, Notification, Resume, SavedOpportunity, StudentAcademicDetails, StudentProfile, StudentProject, StudentSkill, SupportTicket, SupportTicketHistory, SupportTicketMessage, User
 from app.schemas.auth import LoginResponse, UserSummary
 from app.core.security import create_access_token
 
@@ -288,6 +288,8 @@ def list_skills(user: User = Depends(get_current_user), db: Session = Depends(ge
 @router.put("/student/skills")
 def replace_skill_category(payload: SkillListPayload, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     p = student_profile(user, db)
+    # Lock the owning student profile row so concurrent category updates serialize cleanly on MySQL.
+    p = db.scalar(select(StudentProfile).where(StudentProfile.id == p.id).with_for_update()) or p
     names=[]; seen=set()
     for item in payload.items:
         name=item.strip(); folded=name.casefold()
@@ -443,8 +445,20 @@ def delete_resume(user: User = Depends(get_current_user),db: Session=Depends(get
     p.resume_filename=""; commit_or_rollback(db)
     for key in keys: (UPLOAD_DIR/key).unlink(missing_ok=True)
 
+def is_student_eligible_for_job(p: StudentProfile, j: JobOpportunity) -> bool:
+    """Match TPO eligibility rules across Student and TPO views."""
+    return (
+        p.is_eligible
+        and (p.backlogs or 0) == 0
+        and (not j.eligible_courses or p.course in j.eligible_courses)
+        and (j.min_10th_pct is None or p.tenth_pct >= j.min_10th_pct)
+        and (j.min_12th_pct is None or p.twelfth_pct >= j.min_12th_pct)
+        and (j.min_grad_pct is None or p.grad_pct >= j.min_grad_pct)
+    )
+
 def opportunity_out(j: JobOpportunity, eligible: bool | None = None):
-    return {"id":j.id,"company":j.company_name,"role":j.title,"title":j.title,"location":j.location,"type":j.job_type,"workMode":"On-site","description":j.description,"skills":j.required_skills or [],"eligibility":j.additional_requirements,"min_10th_pct":j.min_10th_pct,"min_12th_pct":j.min_12th_pct,"min_grad_pct":j.min_grad_pct,"salary":j.salary_package,"deadline":j.deadline.isoformat(),"posted_at":j.created_at,"status":j.status,"eligible":eligible,"application_url":j.external_link}
+    work_mode = j.work_mode or "On-site"
+    return {"id":j.id,"company":j.company_name,"role":j.title,"title":j.title,"location":j.location,"type":j.job_type,"workMode":work_mode,"work_mode":work_mode,"description":j.description,"skills":j.required_skills or [],"eligibility":j.additional_requirements,"min_10th_pct":j.min_10th_pct,"min_12th_pct":j.min_12th_pct,"min_grad_pct":j.min_grad_pct,"salary":j.salary_package,"deadline":j.deadline.isoformat(),"posted_at":j.created_at,"status":j.status,"eligible":eligible,"application_url":j.external_link}
 
 @router.get("/student/opportunities")
 def opportunities(search: str="", company: str="", role: str="", location: str="", skill: str="", job_type: str="", user: User=Depends(get_current_user),db: Session=Depends(get_db)):
@@ -454,16 +468,14 @@ def opportunities(search: str="", company: str="", role: str="", location: str="
     result=[]
     for j in db.scalars(q.order_by(JobOpportunity.deadline)).all():
         if skill and not any(skill.casefold() in item.casefold() for item in (j.required_skills or [])): continue
-        eligible=(p.is_eligible and (not j.eligible_courses or p.course in j.eligible_courses) and (j.min_10th_pct is None or p.tenth_pct>=j.min_10th_pct) and (j.min_12th_pct is None or p.twelfth_pct>=j.min_12th_pct) and (j.min_grad_pct is None or p.grad_pct>=j.min_grad_pct))
-        result.append(opportunity_out(j,eligible))
+        result.append(opportunity_out(j, is_student_eligible_for_job(p, j)))
     return result
 
 @router.get("/student/opportunities/{opportunity_id}")
 def opportunity_detail(opportunity_id:int,user:User=Depends(get_current_user),db:Session=Depends(get_db)):
     p=student_profile(user,db); j=db.get(JobOpportunity,opportunity_id)
     if not j: raise HTTPException(404,"Opportunity not found.")
-    eligible=(p.is_eligible and (not j.eligible_courses or p.course in j.eligible_courses) and (j.min_10th_pct is None or p.tenth_pct>=j.min_10th_pct) and (j.min_12th_pct is None or p.twelfth_pct>=j.min_12th_pct) and (j.min_grad_pct is None or p.grad_pct>=j.min_grad_pct))
-    return opportunity_out(j,eligible)
+    return opportunity_out(j, is_student_eligible_for_job(p, j))
 
 @router.get("/student/saved-opportunities")
 def saved_opportunities(user:User=Depends(get_current_user),db:Session=Depends(get_db)):
@@ -488,13 +500,37 @@ def apply(payload:ApplicationCreate,user:User=Depends(get_current_user),db:Sessi
     p=student_profile(user,db); j=db.get(JobOpportunity,payload.opportunity_id)
     if not j: raise HTTPException(404,"Opportunity not found.")
     if j.status!="Active" or j.deadline<date.today(): raise HTTPException(409,"This opportunity is closed or expired.")
-    if db.scalar(select(Application.id).where(Application.student_id==p.id,Application.job_id==j.id)): raise HTTPException(409,"You have already applied to this opportunity.")
-    eligible=p.is_eligible and (not j.eligible_courses or p.course in j.eligible_courses) and (j.min_10th_pct is None or p.tenth_pct>=j.min_10th_pct) and (j.min_12th_pct is None or p.twelfth_pct>=j.min_12th_pct) and (j.min_grad_pct is None or p.grad_pct>=j.min_grad_pct)
-    if not eligible: raise HTTPException(403,"Your profile does not meet this opportunity's eligibility criteria.")
-    a=Application(application_code=f"APP-{datetime.now().year}-{uuid4().hex[:8].upper()}",student_id=p.id,job_id=j.id,status="Applied")
-    db.add(a)
+    existing = db.scalar(select(Application).where(Application.student_id==p.id,Application.job_id==j.id))
+    if existing is not None and existing.status != "Withdrawn":
+        raise HTTPException(409,"You have already applied to this opportunity.")
+    if not is_student_eligible_for_job(p, j): raise HTTPException(403,"Your profile does not meet this opportunity's eligibility criteria.")
+    now_utc = datetime.now(timezone.utc)
+    if existing is not None:
+        a = existing
+        a.status = "Applied"
+        a.applied_at = now_utc
+        a.updated_at = now_utc
+        history_remark = "Application re-submitted by student with updated profile."
+        stu_title = "Application re-submitted"
+        stu_msg = f"Your application for {j.title} at {j.company_name} was re-submitted with your latest profile."
+        coord_title = "Application Re-submitted"
+        coord_msg = f"{user.name} re-applied for {j.title} at {j.company_name} with an updated profile."
+    else:
+        a=Application(application_code=f"APP-{datetime.now().year}-{uuid4().hex[:8].upper()}",student_id=p.id,job_id=j.id,status="Applied")
+        db.add(a)
+        history_remark = "Application submitted by student."
+        stu_title = "Application submitted"
+        stu_msg = f"Your application for {j.title} at {j.company_name} was submitted."
+        coord_title = "New Application Submitted"
+        coord_msg = f"{user.name} applied for {j.title} at {j.company_name}."
     try:
-        flush_or_rollback(db); db.add(ApplicationStatusHistory(application_id=a.id,status="Applied",remarks="Application submitted by student.",changed_by=user.id)); db.add(Notification(user_id=user.id,title="Application submitted",message=f"Your application for {j.title} at {j.company_name} was submitted.",category="Application Updates",action_label="View Application",action_target=f"student-application-details.html?applicationId={a.application_code}")); commit_or_rollback(db)
+        flush_or_rollback(db)
+        db.add(ApplicationStatusHistory(application_id=a.id,status="Applied",remarks=history_remark,changed_by=user.id))
+        db.add(Notification(user_id=user.id,title=stu_title,message=stu_msg,category="Application Updates",action_label="View Application",action_target=f"student-application-details.html?applicationId={a.application_code}"))
+        assigned_coords = db.scalars(select(CoordinatorOpportunityAssignment.coordinator_id).where(CoordinatorOpportunityAssignment.opportunity_id == j.id)).all()
+        for coord_id in assigned_coords:
+            db.add(Notification(user_id=coord_id,title=coord_title,message=coord_msg,category="newStudentApplications",action_label="Review Application",action_target=f"/coordinator/applications/{a.id}"))
+        commit_or_rollback(db)
     except IntegrityError:
         db.rollback(); raise HTTPException(409,"You have already applied to this opportunity.")
     db.refresh(a); return application_out(a)
@@ -559,9 +595,70 @@ def mark_all(user:User=Depends(get_current_user),db:Session=Depends(get_db)):
 
 @router.get("/student/dashboard")
 def dashboard(user:User=Depends(get_current_user),db:Session=Depends(get_db)):
-    p=student_profile(user,db); apps=db.scalars(select(Application).where(Application.student_id==p.id).order_by(Application.applied_at.desc())).all(); notes=db.scalars(select(Notification).where(Notification.user_id==user.id).order_by(Notification.created_at.desc()).limit(5)).all()
+    p=student_profile(user,db)
+    today = date.today()
+    apps=db.scalars(select(Application).where(Application.student_id==p.id).order_by(Application.applied_at.desc())).all()
+    notes=db.scalars(select(Notification).where(Notification.user_id==user.id).order_by(Notification.created_at.desc()).limit(5)).all()
     mapped_statuses = [student_status(a.status) for a in apps]
-    return {"total_applications":len(apps),"under_review":sum(s=="Assessment" for s in mapped_statuses),"interviews":sum(s=="Interview" for s in mapped_statuses),"offers":sum(s=="Offer" for s in mapped_statuses),"recent_applications":[application_out(a) for a in apps[:5]],"recent_notifications":[{"id":n.id,"title":n.title,"message":n.message,"is_read":n.is_read,"created_at":n.created_at} for n in notes],"upcoming_deadlines":[opportunity_out(j) for j in db.scalars(select(JobOpportunity).where(JobOpportunity.status=="Active",JobOpportunity.deadline>=date.today()).order_by(JobOpportunity.deadline).limit(5)).all()]}
+    upcoming_deadlines = db.scalars(
+        select(JobOpportunity)
+        .where(JobOpportunity.status=="Active", JobOpportunity.deadline>=today)
+        .order_by(JobOpportunity.deadline)
+        .limit(5)
+    ).all()
+
+    upcoming_events: list[dict[str, Any]] = []
+    student_interviews = db.execute(
+        select(CoordinatorInterview, Application)
+        .join(Application, CoordinatorInterview.application_id == Application.id)
+        .where(
+            Application.student_id == p.id,
+            CoordinatorInterview.interview_status.in_(["Scheduled", "Rescheduled"]),
+            CoordinatorInterview.interview_date >= today,
+        )
+        .order_by(CoordinatorInterview.interview_date.asc(), CoordinatorInterview.interview_time.asc())
+    ).all()
+    for iv, app in student_interviews:
+        upcoming_events.append({
+            "category": "interview",
+            "title": f"{app.job.company_name} · {app.job.title}",
+            "event_type": f"Interview · {iv.interview_round}",
+            "date": iv.interview_date.isoformat(),
+            "time": iv.interview_time or "",
+            "location": iv.venue if iv.interview_mode == "Offline" else (iv.interview_mode or "Online"),
+            "target": "student-interviews.html",
+        })
+
+    campus_drives = db.scalars(
+        select(CampusDrive)
+        .where(CampusDrive.drive_date >= today)
+        .order_by(CampusDrive.drive_date.asc(), CampusDrive.id.asc())
+        .limit(6)
+    ).all()
+    for drive in campus_drives:
+        upcoming_events.append({
+            "category": "drive",
+            "title": drive.title,
+            "event_type": drive.activity_type or "Campus Drive",
+            "date": drive.drive_date.isoformat(),
+            "time": drive.time_label or "",
+            "location": drive.location or "",
+            "target": "",
+        })
+
+    upcoming_events.sort(key=lambda item: (item["date"], item["time"]))
+    upcoming_events = upcoming_events[:6]
+
+    return {
+        "total_applications": len(apps),
+        "under_review": sum(s=="Assessment" for s in mapped_statuses),
+        "interviews": sum(s=="Interview" for s in mapped_statuses),
+        "offers": sum(s=="Offer" for s in mapped_statuses),
+        "recent_applications": [application_out(a) for a in apps[:5]],
+        "recent_notifications": [{"id":n.id,"title":n.title,"message":n.message,"is_read":n.is_read,"created_at":n.created_at} for n in notes],
+        "upcoming_deadlines": [opportunity_out(j) for j in upcoming_deadlines],
+        "upcoming_events": upcoming_events,
+    }
 
 @router.put("/student/settings/password")
 def change_password(payload:PasswordChange,user:User=Depends(get_current_user),db:Session=Depends(get_db)):
@@ -605,3 +702,186 @@ def delete_account(user:User=Depends(get_current_user),db:Session=Depends(get_db
     user.is_active = False
     user.deletion_requested = True
     commit_or_rollback(db)
+
+
+class StudentSupportCreate(BaseModel):
+    subject: str = Field(min_length=3, max_length=200)
+    category: str = Field(default="General Queries", max_length=60)
+    priority: str = Field(default="Medium", max_length=20)
+    description: str = Field(min_length=5, max_length=4000)
+    related_application_id: int | None = Field(default=None, gt=0)
+    related_opportunity_id: int | None = Field(default=None, gt=0)
+
+class StudentSupportReply(BaseModel):
+    message: str = Field(min_length=1, max_length=3000)
+
+def _ticket_out(t: SupportTicket) -> dict:
+    return {
+        "id": t.id,
+        "ticket_code": t.ticket_code,
+        "subject": t.subject,
+        "category": t.category,
+        "priority": t.priority,
+        "description": t.description,
+        "status": t.status,
+        "related_application_id": t.related_application_id,
+        "related_opportunity_id": t.related_opportunity_id,
+        "created_at": t.created_at,
+        "updated_at": t.updated_at,
+        "resolved_at": t.resolved_at,
+        "messages": [
+            {
+                "id": m.id,
+                "sender_role": m.sender_role,
+                "sender_name": m.sender_name,
+                "message": m.message,
+                "created_at": m.created_at,
+            }
+            for m in t.messages
+        ],
+    }
+
+@router.get("/student/interviews")
+def list_student_interviews(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    p = student_profile(user, db)
+    rows = db.execute(
+        select(CoordinatorInterview, Application, JobOpportunity)
+        .join(Application, CoordinatorInterview.application_id == Application.id)
+        .join(JobOpportunity, Application.job_id == JobOpportunity.id)
+        .where(Application.student_id == p.id)
+        .order_by(CoordinatorInterview.interview_date.asc(), CoordinatorInterview.interview_time.asc())
+    ).all()
+    return [
+        {
+            "id": iv.id,
+            "interview_code": iv.interview_code,
+            "application_id": app_row.application_code,
+            "company": job.company_name,
+            "role": job.title,
+            "interview_round": iv.interview_round,
+            "interview_date": iv.interview_date.isoformat(),
+            "interview_time": iv.interview_time,
+            "interview_mode": iv.interview_mode,
+            "meeting_link": iv.meeting_link,
+            "venue": iv.venue,
+            "additional_instructions": iv.additional_instructions,
+            "interview_status": iv.interview_status,
+            "attendance": iv.attendance,
+            "interview_result": iv.interview_result,
+            "remarks": iv.remarks,
+        }
+        for iv, app_row, job in rows
+    ]
+
+@router.get("/student/support")
+def list_student_support_tickets(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    p = student_profile(user, db)
+    tickets = db.scalars(
+        select(SupportTicket)
+        .where(SupportTicket.student_id == p.id)
+        .order_by(SupportTicket.updated_at.desc(), SupportTicket.id.desc())
+    ).all()
+    return [_ticket_out(t) for t in tickets]
+
+@router.post("/student/support", status_code=201)
+def create_student_support_ticket(payload: StudentSupportCreate, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    p = student_profile(user, db)
+    allowed_priorities = {"Low", "Medium", "High"}
+    priority = payload.priority if payload.priority in allowed_priorities else "Medium"
+    app_id = payload.related_application_id
+    opp_id = payload.related_opportunity_id
+    if app_id is not None:
+        app_row = db.get(Application, app_id)
+        if not app_row or app_row.student_id != p.id:
+            raise HTTPException(404, "Related application not found.")
+        opp_id = opp_id or app_row.job_id
+    coord_id = None
+    if opp_id is not None:
+        coord_id = db.scalar(
+            select(CoordinatorOpportunityAssignment.coordinator_id)
+            .where(CoordinatorOpportunityAssignment.opportunity_id == opp_id)
+        )
+    if coord_id is None:
+        coord_id = db.scalar(
+            select(User.id).where(User.role == "coordinator", User.is_active.is_(True)).order_by(User.id.asc())
+        )
+    ticket = SupportTicket(
+        ticket_code=f"SUP-{uuid4().hex[:6].upper()}",
+        student_id=p.id,
+        assigned_coordinator_id=coord_id,
+        related_application_id=app_id,
+        related_opportunity_id=opp_id,
+        subject=payload.subject.strip(),
+        category=payload.category.strip() or "General Queries",
+        priority=priority,
+        description=payload.description.strip(),
+        status="Open",
+    )
+    db.add(ticket)
+    flush_or_rollback(db)
+    db.add(SupportTicketMessage(
+        ticket_id=ticket.id,
+        sender_user_id=user.id,
+        sender_role="student",
+        sender_name=user.name,
+        message=ticket.description,
+    ))
+    db.add(SupportTicketHistory(
+        ticket_id=ticket.id,
+        action_type="submitted",
+        previous_status=None,
+        new_status="Open",
+        description="Support request submitted by student.",
+        performed_by_name=user.name,
+        performed_by_role="Student",
+    ))
+    if coord_id is not None:
+        db.add(Notification(
+            user_id=coord_id,
+            title="Student Support Query Received",
+            message=f"{user.name} submitted {ticket.ticket_code}: {ticket.subject}",
+            category="studentSupportRequests",
+            action_label="Open Ticket",
+            action_target=f"/coordinator/support/{ticket.ticket_code}",
+        ))
+    commit_or_rollback(db)
+    db.refresh(ticket)
+    return _ticket_out(ticket)
+
+@router.post("/student/support/{ticket_id}/messages", status_code=201)
+def reply_student_support_ticket(ticket_id: int, payload: StudentSupportReply, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
+    p = student_profile(user, db)
+    ticket = db.get(SupportTicket, ticket_id)
+    if not ticket or ticket.student_id != p.id:
+        raise HTTPException(404, "Support ticket not found.")
+    db.add(SupportTicketMessage(
+        ticket_id=ticket.id,
+        sender_user_id=user.id,
+        sender_role="student",
+        sender_name=user.name,
+        message=payload.message.strip(),
+    ))
+    if ticket.status == "Waiting for Student":
+        prev = ticket.status
+        ticket.status = "In Progress"
+        db.add(SupportTicketHistory(
+            ticket_id=ticket.id,
+            action_type="student_reply",
+            previous_status=prev,
+            new_status="In Progress",
+            description="Student replied to the ticket.",
+            performed_by_name=user.name,
+            performed_by_role="Student",
+        ))
+    if ticket.assigned_coordinator_id is not None:
+        db.add(Notification(
+            user_id=ticket.assigned_coordinator_id,
+            title="Student Replied to Support Ticket",
+            message=f"{user.name} replied on {ticket.ticket_code}.",
+            category="studentSupportRequests",
+            action_label="Open Ticket",
+            action_target=f"/coordinator/support/{ticket.ticket_code}",
+        ))
+    commit_or_rollback(db)
+    db.refresh(ticket)
+    return _ticket_out(ticket)

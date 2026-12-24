@@ -274,3 +274,73 @@ def test_student_notification_preferences_defaults_mapping_and_unknown_key_prese
     missing=client.get("/api/v1/student/settings",headers=headers).json()["notification_preferences"]
     assert [missing[key] for key in ("applicationStatusUpdates","interviewAssessmentReminders","newPlacementOpportunities","importantDeadlineReminders")] == [True,True,False,True]
     assert missing["unrelated_key"]=="retained"
+
+
+def test_backlog_eligibility_matches_tpo_and_student_interviews_support_bridge(client, db_session):
+    headers = auth(client)
+    job = create_opportunity(db_session)
+    student_prof = db_session.scalar(select(StudentProfile).where(StudentProfile.student_code == "STU2026001"))
+    student_prof.backlogs = 1
+    db_session.commit()
+
+    opp = client.get(f"/api/v1/student/opportunities/{job.id}", headers=headers)
+    assert opp.status_code == 200 and opp.json()["eligible"] is False
+    assert client.post("/api/v1/student/applications", headers=headers, json={"opportunity_id": job.id}).status_code == 403
+
+    student_prof.backlogs = 0
+    db_session.commit()
+
+    interviews = client.get("/api/v1/student/interviews", headers=headers)
+    assert interviews.status_code == 200 and isinstance(interviews.json(), list)
+
+    created = client.post(
+        "/api/v1/student/support",
+        headers=headers,
+        json={"subject": "Interview timing help", "category": "Interview Issues", "priority": "High", "description": "Need clarification on reporting time."},
+    )
+    assert created.status_code == 201
+    ticket_id = created.json()["id"]
+    ticket_code = created.json()["ticket_code"]
+
+    reply = client.post(
+        f"/api/v1/student/support/{ticket_id}/messages",
+        headers=headers,
+        json={"message": "Following up with my roll number STU2026001."},
+    )
+    assert reply.status_code == 201 and len(reply.json()["messages"]) == 2
+
+    coord_headers = login_headers(client, "coordinator@placetrack.edu", "Coord@123")
+    coord_tickets = client.get("/api/v1/coordinator/support", headers=coord_headers).json()["items"]
+    assert any(t["ticket_id"] == ticket_code for t in coord_tickets)
+
+
+def test_reapply_after_withdrawal_reuses_application_and_appends_history(client, db_session):
+    headers = auth(client)
+    job = create_opportunity(db_session)
+
+    applied = client.post("/api/v1/student/applications", headers=headers, json={"opportunity_id": job.id})
+    assert applied.status_code == 201
+    app_id = applied.json()["id"]
+    app_code = applied.json()["application_id"]
+
+    # Duplicate active application is still rejected
+    dup = client.post("/api/v1/student/applications", headers=headers, json={"opportunity_id": job.id})
+    assert dup.status_code == 409
+
+    # Withdraw
+    withdrawn = client.patch(f"/api/v1/student/applications/{app_id}/withdraw", headers=headers)
+    assert withdrawn.status_code == 200 and withdrawn.json()["status"] == "Withdrawn"
+
+    # Re-apply succeeds, reuses same row/code, sets Applied, appends history
+    reapplied = client.post("/api/v1/student/applications", headers=headers, json={"opportunity_id": job.id})
+    assert reapplied.status_code == 201
+    body = reapplied.json()
+    assert body["id"] == app_id
+    assert body["application_id"] == app_code
+    assert body["status"] == "Applied"
+    assert [h["status"] for h in body["history"]] == ["Applied", "Withdrawn", "Applied"]
+    assert "updated profile" in body["history"][-1]["remarks"].lower()
+
+    # Duplicate active application after re-apply is rejected again
+    dup2 = client.post("/api/v1/student/applications", headers=headers, json={"opportunity_id": job.id})
+    assert dup2.status_code == 409

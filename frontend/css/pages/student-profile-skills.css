@@ -55,6 +55,7 @@
 .entry-dialog__field { display:grid; flex:1; gap:5px; color:var(--navy); font-size:12px; font-weight:500; }
 .entry-dialog__field input, .entry-dialog__field textarea { width:100%; padding:9px 10px; border:1px solid var(--border); border-radius:7px; color:var(--navy); font:inherit; }
 .entry-editor-fields { display:grid; gap:12px; }
+.entry-editor-fields[hidden] { display:none; }
 .entry-dialog__status { margin:0; color:#b42318; font-size:12px; }
 .entry-dialog__actions button { padding:8px 12px; border:1px solid var(--border); border-radius:7px; background:white; color:var(--navy); cursor:pointer; }
 .entry-dialog__actions .entry-dialog__save { border-color:#315e91; background:#315e91; color:white; }

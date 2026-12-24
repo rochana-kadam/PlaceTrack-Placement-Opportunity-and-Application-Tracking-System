@@ -62,6 +62,7 @@ class CoordinatorOpportunityOut(BaseModel):
     company: str
     role: str
     job_type: str
+    work_mode: str = "On-site"
     location: str
     salary_package: str
     deadline: date
@@ -124,6 +125,7 @@ class CoordinatorApplicationDetailOut(BaseModel):
     company: str
     role: str
     job_type: str
+    work_mode: str = "On-site"
     location: str
     salary_package: str
     deadline: date

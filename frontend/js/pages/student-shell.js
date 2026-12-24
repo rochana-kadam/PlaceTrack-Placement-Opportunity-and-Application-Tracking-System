@@ -3,7 +3,7 @@
 
   const app = document.querySelector(".dashboard-app");
   const page = app.dataset.page || "dashboard";
-  const pageTitle = page === "opportunities" ? "Opportunities" : page === "applications" ? "My Applications" : page === "application-details" ? "Application Details" : page === "notifications" ? "Notifications" : page === "settings" ? "Settings" : page === "application-confirmation" ? "Application Confirmation" : page === "application-success" ? "Application Success" : "Student Dashboard";
+  const pageTitle = page === "opportunities" ? "Opportunities" : page === "applications" ? "My Applications" : page === "application-details" ? "Application Details" : page === "interviews" ? "My Interviews" : page === "support" ? "Placement Support" : page === "notifications" ? "Notifications" : page === "settings" ? "Settings" : page === "application-confirmation" ? "Application Confirmation" : page === "application-success" ? "Application Success" : "Student Dashboard";
   const activePage = page === "application-details" ? "applications" : page === "application-confirmation" || page === "application-success" ? "opportunities" : page;
   const activeLink = (name) => name === activePage ? ' is-active" aria-current="page' : "";
   const sidebar = document.querySelector("#student-sidebar");
@@ -17,6 +17,8 @@
       <a class="dashboard-nav__link" href="student-profile-personal.html"><img src="../assets/icons/my-profile.svg" alt=""><span>My Profile</span></a>
       <a class="dashboard-nav__link${activeLink("opportunities")}" href="student-opportunities.html"><img src="../assets/icons/opportunities.svg" alt=""><span>Opportunities</span></a>
       <a class="dashboard-nav__link${activeLink("applications")}" href="student-applications.html"><img src="../assets/icons/applications.svg" alt=""><span>My Applications</span></a>
+      <a class="dashboard-nav__link${activeLink("interviews")}" href="student-interviews.html"><img src="../assets/icons/applications.svg" alt=""><span>Interviews</span></a>
+      <a class="dashboard-nav__link${activeLink("support")}" href="student-support.html"><img src="../assets/icons/support.svg" alt=""><span>Support</span></a>
       <a class="dashboard-nav__link${activeLink("notifications")}" href="student-notifications.html"><img src="../assets/icons/notifications.svg" alt=""><span>Notifications</span><span class="nav-unread" id="sidebar-unread" hidden>0</span></a>
       <a class="dashboard-nav__link${activeLink("settings")}" href="student-settings.html" id="settings-link"><img src="../assets/icons/settings.svg" alt=""><span>Settings</span></a>
     </nav>

@@ -30,6 +30,9 @@
 .application-withdraw-button:hover, .application-withdraw-button:focus-visible { background:#fff7f8; border-color:#d8a3af; }
 .application-withdraw-button:disabled { opacity:.65; cursor:wait; }
 .application-withdraw-button[hidden] { display:none; }
+.application-reapply-button { padding:7px 14px; border:1px solid #315e91; border-radius:7px; background:#315e91; color:#fff; font:500 12px/18px "Inter",Arial,sans-serif; cursor:pointer; }
+.application-reapply-button:hover, .application-reapply-button:focus-visible { background:#294f7b; }
+.application-reapply-button[hidden] { display:none; }
 #application-action-status { color:#28795f; font-size:12px; font-weight:500; }
 .withdraw-dialog { position:fixed; inset:0; width:min(440px,calc(100vw - 32px)); max-width:calc(100vw - 32px); max-height:calc(100vh - 32px); margin:auto; overflow:auto; padding:24px 28px 26px; border:1px solid #e2e8f0; border-radius:14px; background:#fff; box-shadow:0 16px 48px rgb(23 45 75 / 18%); color:var(--navy); }
 .withdraw-dialog::backdrop { background:rgb(23 45 75 / 38%); }

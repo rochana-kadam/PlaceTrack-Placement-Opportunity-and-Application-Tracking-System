@@ -2,6 +2,16 @@
   const api = window.PlaceTrackTpoApi;
   if (!api) return;
 
+  const sharedSession = window.PlaceTrackAuth?.read?.() || {};
+  if (sharedSession.authenticated && sharedSession.role && sharedSession.role !== "tpo") {
+    const target = sharedSession.role === "coordinator"
+      ? "coordinator-dashboard.html"
+      : sharedSession.role === "student"
+        ? "student-dashboard.html"
+        : "../index.html";
+    window.location.replace(target);
+    return;
+  }
   const demoProfile = !api.getToken() ? window.PlaceTrackTpoStore?.getSettings?.() : null;
   const user = api.getUser() || {
     name: demoProfile?.name || "TPO Officer",
@@ -9,7 +19,12 @@
     role: "tpo",
   };
   if (api.getToken() && user.role && user.role !== "tpo") {
-    window.location.href = "../index.html";
+    const target = user.role === "coordinator"
+      ? "coordinator-dashboard.html"
+      : user.role === "student"
+        ? "student-dashboard.html"
+        : "../index.html";
+    window.location.replace(target);
     return;
   }
 
@@ -105,7 +120,7 @@
     await api.logout();
     api.clearSession();
     sessionStorage.removeItem("tpo_demo_dismissed");
-    window.location.reload();
+    window.location.href = "../index.html";
   }
 
   function renderProfileMeta(profile) {
@@ -132,16 +147,14 @@
       .catch(() => {});
   }
 
-  // Database connection banner & built-in TPO sign-in modal (no DevTools needed)
+  // Show the offline warning banner only when not connected to the live backend.
   const mainWrap = document.querySelector(".tpo-main");
   const isLive = Boolean(api.getToken());
-  if (mainWrap && header) {
+  if (mainWrap && header && !isLive) {
     const connBar = document.createElement("div");
-    connBar.className = `tpo-conn-bar ${isLive ? "is-live" : "is-demo"}`;
+    connBar.className = "tpo-conn-bar is-demo";
     connBar.id = "tpo-conn-bar";
-    connBar.innerHTML = isLive
-      ? `<span><strong class="tpo-conn-dot"></strong>Connected to live MySQL / FastAPI database</span>`
-      : `<span><strong>Demo Mode (Browser Only):</strong> Changes are NOT saving to MySQL yet.</span>
+    connBar.innerHTML = `<span><strong>Demo Mode (Browser Only):</strong> Changes are NOT saving to MySQL yet.</span>
          <button class="tpo-conn-btn" id="tpo-open-login-btn" type="button">Sign In to Save to MySQL</button>`;
     header.insertAdjacentElement("afterend", connBar);
   }
@@ -161,11 +174,11 @@
       <form id="tpo-backend-login-form" class="tpo-form-grid">
         <div class="tpo-filter-field is-full">
           <label for="tpo-login-email">TPO Email</label>
-          <input class="tpo-control" id="tpo-login-email" type="email" value="abhilasha@placetrack.edu" required />
+          <input class="tpo-control" id="tpo-login-email" type="email" placeholder="Enter your TPO email" autocomplete="email" required />
         </div>
         <div class="tpo-filter-field is-full">
           <label for="tpo-login-password">Password</label>
-          <input class="tpo-control" id="tpo-login-password" type="password" value="Admin@123" required />
+          <input class="tpo-control" id="tpo-login-password" type="password" placeholder="Enter your password" autocomplete="current-password" required />
         </div>
         <div class="is-full" style="display:flex;justify-content:flex-end;gap:10px;margin-top:6px;">
           <button class="tpo-btn tpo-btn--secondary" id="tpo-demo-only-btn" type="button">Use Demo Mode</button>
