@@ -10,6 +10,7 @@ from app.dependencies.auth import require_coordinator
 from app.models.student_assets import Resume
 from app.models.user import User
 from app.schemas.coordinator import (
+    CoordinatorAnalyticsOut,
     CoordinatorApplicationDetailOut,
     CoordinatorApplicationRowOut,
     CoordinatorDashboardResponse,
@@ -53,6 +54,14 @@ def get_dashboard(
     return ws_svc.get_dashboard(db, current_user)
 
 
+@router.get("/analytics", response_model=CoordinatorAnalyticsOut)
+def get_analytics(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_coordinator),
+) -> CoordinatorAnalyticsOut:
+    return ws_svc.get_coordinator_analytics(db, current_user)
+
+
 @router.get("/opportunities", response_model=list[CoordinatorOpportunityOut])
 def list_assigned_opportunities(
     db: Session = Depends(get_db),
@@ -89,6 +98,23 @@ def list_pending_scheduling(
     current_user: User = Depends(require_coordinator),
 ) -> list[PendingSchedulingItemOut]:
     return int_sup_svc.get_interview_workspace(db, current_user).pending_scheduling
+
+
+@router.get("/applications/export")
+def export_assigned_applications(
+    status_filter: str = Query(default="All", alias="status"),
+    search: str = Query(default=""),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_coordinator),
+) -> Response:
+    csv_text, filename = ws_svc.export_assigned_applications_csv(
+        db, current_user, status_filter=status_filter, search=search
+    )
+    return Response(
+        content=csv_text,
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @router.get("/applications/{application_id}", response_model=CoordinatorApplicationDetailOut)
@@ -150,6 +176,19 @@ def get_interview_workspace(
     current_user: User = Depends(require_coordinator),
 ) -> InterviewWorkspaceResponse:
     return int_sup_svc.get_interview_workspace(db, current_user)
+
+
+@router.get("/interviews/export")
+def export_interviews(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_coordinator),
+) -> Response:
+    csv_text, filename = int_sup_svc.export_coordinator_interviews_csv(db, current_user)
+    return Response(
+        content=csv_text,
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 @router.get("/interviews/{interview_id}", response_model=CoordinatorInterviewOut)
