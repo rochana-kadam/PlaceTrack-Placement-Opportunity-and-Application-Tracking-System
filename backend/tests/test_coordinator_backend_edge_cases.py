@@ -9,7 +9,7 @@ from tests.conftest import login_headers
 
 
 def test_coordinator_support_escalation_updates_ticket_and_notifies_tpo(client: TestClient) -> None:
-    coord_headers = login_headers(client, "nisha.patil@example.com", "Admin@123")
+    coord_headers = login_headers(client, "coordinator@placetrack.edu", "Coord@123")
     tpo_headers = login_headers(client, "alex.johnson@example.com", "Admin@123")
 
     tickets = client.get("/api/v1/coordinator/support", headers=coord_headers).json()["tickets"]
@@ -28,7 +28,7 @@ def test_coordinator_support_escalation_updates_ticket_and_notifies_tpo(client: 
 
 
 def test_coordinator_profile_rejects_invalid_mobile_and_accepts_valid(client: TestClient) -> None:
-    coord_headers = login_headers(client, "nisha.patil@example.com", "Admin@123")
+    coord_headers = login_headers(client, "coordinator@placetrack.edu", "Coord@123")
 
     bad_phone = client.patch(
         "/api/v1/coordinator/profile",
@@ -50,7 +50,7 @@ def test_coordinator_profile_rejects_invalid_mobile_and_accepts_valid(client: Te
 def test_coordinator_interview_requires_shortlisted_stage(
     client: TestClient, db_session: Session
 ) -> None:
-    coord_headers = login_headers(client, "nisha.patil@example.com", "Admin@123")
+    coord_headers = login_headers(client, "coordinator@placetrack.edu", "Coord@123")
     apps = client.get("/api/v1/coordinator/applications", headers=coord_headers).json()
     non_shortlisted = next((a for a in apps if a["status"] == "Applied"), None)
     if non_shortlisted is None:
