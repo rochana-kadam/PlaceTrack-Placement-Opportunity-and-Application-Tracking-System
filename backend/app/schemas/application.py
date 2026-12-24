@@ -10,6 +10,8 @@ ApplicationStage = Literal[
     "Assessment",
     "Interview",
     "Selected",
+    "Offer Accepted",
+    "Offer Declined",
     "Rejected",
     "Withdrawn",
 ]
