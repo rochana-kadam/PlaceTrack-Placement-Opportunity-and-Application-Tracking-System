@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -12,10 +12,12 @@ router = APIRouter(prefix="/tpo/companies", tags=["TPO Companies"])
 
 @router.get("", response_model=list[CompanyOut])
 def list_companies(
+    search: str = Query(default=""),
+    industry: str = Query(default="All"),
     db: Session = Depends(get_db),
     _: User = Depends(require_tpo),
 ) -> list[CompanyOut]:
-    return tpo_jobs_service.list_companies(db)
+    return tpo_jobs_service.list_companies(db, search=search, industry=industry)
 
 
 @router.post("", response_model=CompanyOut, status_code=status.HTTP_201_CREATED)
