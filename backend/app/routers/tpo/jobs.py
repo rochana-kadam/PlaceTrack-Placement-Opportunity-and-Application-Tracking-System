@@ -51,6 +51,28 @@ def create_opportunity(
     return tpo_jobs_service.create_opportunity(db, payload, current_user)
 
 
+@router.get("/export")
+def export_opportunities(
+    status_filter: str = Query(default="All", alias="status"),
+    db: Session = Depends(get_db),
+    _: User = Depends(require_tpo),
+) -> Response:
+    csv_text, filename = tpo_jobs_service.export_opportunities_csv(db, status_filter=status_filter)
+    return Response(
+        content=csv_text,
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.post("/close-expired")
+def close_expired_opportunities(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_tpo),
+) -> dict:
+    return tpo_jobs_service.close_expired_opportunities(db, current_user)
+
+
 @router.get("/{opportunity_id}", response_model=OpportunityOut)
 def get_opportunity(
     opportunity_id: int,
