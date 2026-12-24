@@ -33,9 +33,20 @@
               <h2>Students Progress</h2>
               <p>Monitor student academics, eligibility flags, and placement status.</p>
             </div>
-            <button class="tpo-btn tpo-btn--primary" id="add-student-btn" type="button">
-              + Add Student
-            </button>
+            <div class="tpo-stu-head-actions">
+              <button class="tpo-btn tpo-btn--secondary" id="recalc-elig-btn" type="button">
+                Sync Eligibility
+              </button>
+              <button class="tpo-btn tpo-btn--secondary" id="export-students-btn" type="button">
+                Export CSV
+              </button>
+              <button class="tpo-btn tpo-btn--secondary" id="import-csv-btn" type="button">
+                Import CSV
+              </button>
+              <button class="tpo-btn tpo-btn--primary" id="add-student-btn" type="button">
+                + Add Student
+              </button>
+            </div>
           </div>
 
           <div class="tpo-alert-error" id="students-error" hidden></div>
@@ -283,6 +294,34 @@
             <button class="tpo-btn tpo-btn--primary" type="submit">Save Student</button>
           </div>
         </form>
+      </div>
+    </div>
+
+    <!-- Bulk CSV Import Students Modal -->
+    <div class="tpo-modal-backdrop" id="stu-import-modal" hidden>
+      <div class="tpo-modal tpo-modal--wide" role="dialog" aria-modal="true">
+        <button class="tpo-modal__close" id="close-stu-import" type="button">×</button>
+        <h3 style="margin:0 0 6px;font-family:Poppins,sans-serif;font-size:20px;">
+          Import Students from CSV
+        </h3>
+        <p style="margin:0 0 14px;color:#64748b;font-size:13px;">
+          Upload a UTF-8 CSV file with columns: student_code, name, email, course.
+        </p>
+
+        <div class="tpo-csv-drop">
+          <input id="stu-csv-file" type="file" accept=".csv,text/csv" />
+          <div style="margin-top:10px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+            <button class="tpo-btn tpo-btn--secondary" id="download-csv-template-btn" type="button">
+              Download Sample Template
+            </button>
+            <button class="tpo-btn tpo-btn--primary" id="run-csv-import-btn" type="button">
+              Upload &amp; Import
+            </button>
+          </div>
+        </div>
+
+        <div id="stu-csv-result" class="tpo-csv-summary" style="margin-top:14px;" hidden></div>
+        <div id="stu-csv-errors" class="tpo-csv-errors" hidden></div>
       </div>
     </div>
   </body>
