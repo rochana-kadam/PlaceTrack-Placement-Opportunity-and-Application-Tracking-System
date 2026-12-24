@@ -69,6 +69,8 @@ Student endpoints (`/api/v1/student/...`) require a valid JWT and student role, 
 | `GET` | `/api/v1/tpo/coordinators` | TPO | List active placement coordinators available for assignment |
 | `GET` | `/api/v1/tpo/opportunities/{id}/coordinators` | TPO | List coordinators currently assigned to an opportunity |
 | `PUT` | `/api/v1/tpo/opportunities/{id}/coordinators` | TPO | Replace coordinator assignments (`{ "coordinator_ids": [...] }`), notify newly assigned coordinators, and record `AuditLog` |
+| `POST` | `/api/v1/tpo/opportunities/close-expired` | TPO | Transition all overdue `Active` listings past deadline to `Closed` and record `AuditLog` |
+| `GET` | `/api/v1/tpo/opportunities/export` | TPO | Export managed opportunities (`status` filter) as CSV including `Work Mode` and `Deadline` |
 | `DELETE` | `/api/v1/tpo/opportunities/{id}` | TPO | Safe delete — returns `409 Conflict` if active applications exist |
 
 ## TPO Companies & Campus Drives
@@ -91,6 +93,8 @@ Student endpoints (`/api/v1/student/...`) require a valid JWT and student role, 
 | `GET` | `/api/v1/tpo/applications` | TPO | List applications with `search`, `opportunity_id`, `status`, `course`, `sort_by`, `page`, `page_size` and KPI counts |
 | `GET` | `/api/v1/tpo/applications/{id}` | TPO | Get full applicant profile, academic info, skills/resume, and chronological status history |
 | `PATCH` | `/api/v1/tpo/applications/{id}/status` | TPO | Update status, append `ApplicationStatusHistory`, recalculate student placement status when toggled off `Selected`, notify, and record `AuditLog` |
+| `PATCH` | `/api/v1/tpo/applications/bulk-status` | TPO | Batch-update status across up to 100 application IDs with history, notifications, and `AuditLog` |
+| `GET` | `/api/v1/tpo/applications/export` | TPO | Export filtered applications (`search`, `opportunity_id`, `status`, `course`) as CSV |
 | `GET` | `/api/v1/tpo/applications/{id}/resume` | TPO | Download / preview student's uploaded resume PDF |
 
 ## TPO Students (`/api/v1/tpo/students`)
@@ -99,6 +103,10 @@ Student endpoints (`/api/v1/student/...`) require a valid JWT and student role, 
 |---|---|---|---|
 | `GET` | `/api/v1/tpo/students` | TPO | List students with `search`, `course`, `academic_year`, `placement_status`, `eligibility`, `sort_by`, `page`, `page_size` and KPI counts |
 | `POST` | `/api/v1/tpo/students` | TPO | Register a new student profile (`409 Conflict` on duplicate email or student_code) |
+| `GET` | `/api/v1/tpo/students/import-template` | TPO | Download ready-to-fill CSV template for batch student onboarding |
+| `POST` | `/api/v1/tpo/students/import-csv` | TPO | Validate and bulk-import student accounts (`{ "csv_text": "...", "default_password": "..." }`) with row-level error reporting |
+| `GET` | `/api/v1/tpo/students/export` | TPO | Export filtered student profiles and academic scores as CSV |
+| `POST` | `/api/v1/tpo/students/recalculate-eligibility` | TPO | Recompute `is_eligible` across all students from active backlog counts |
 | `GET` | `/api/v1/tpo/students/{id}` | TPO | Fetch full student profile details |
 | `PUT` | `/api/v1/tpo/students/{id}` | TPO | Update student academics, skills, eligibility (notifies on toggle), and placement status |
 | `GET` | `/api/v1/tpo/students/{id}/applications` | TPO | List all applications submitted by the given student |
@@ -108,8 +116,10 @@ Student endpoints (`/api/v1/student/...`) require a valid JWT and student role, 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
 | `GET` | `/api/v1/tpo/reports` | TPO | Analytics summary by `academic_year`: KPIs, status distribution, course-wise, company-wise, monthly trends |
+| `GET` | `/api/v1/tpo/reports/analytics` | TPO | Work-mode distribution (`On-site`, `Hybrid`, `Remote`), job-type split, and course-wise conversion rates |
 | `GET` | `/api/v1/tpo/reports/export/{report_type}` | TPO | Download CSV for `students`, `companies`, or `applications` |
 | `GET` | `/api/v1/tpo/audit-logs` | TPO | Paginated audit trail (`search`, `entity_type`, `page`, `page_size`) |
+| `GET` | `/api/v1/tpo/audit-logs/export` | TPO | Download filtered audit log entries as CSV |
 
 ## TPO Notifications & Settings
 
@@ -118,6 +128,7 @@ Student endpoints (`/api/v1/student/...`) require a valid JWT and student role, 
 | `GET` | `/api/v1/tpo/notifications` | TPO | Filter by `tab` (`all`, `unread`, `read`), `category`, `page`, `page_size` |
 | `PATCH` | `/api/v1/tpo/notifications/{id}/read` | TPO | Mark single notification as read |
 | `POST` | `/api/v1/tpo/notifications/read-all` | TPO | Mark all TPO notifications as read |
+| `POST` | `/api/v1/tpo/notifications/scan-deadlines` | TPO | Scan active opportunities closing within `days_ahead` and create deduplicated TPO reminders |
 | `DELETE` | `/api/v1/tpo/notifications/{id}` | TPO | Delete a TPO notification and record `AuditLog` |
 | `GET` | `/api/v1/tpo/settings` | TPO | Fetch account info, notification preferences, and admin preferences |
 | `PUT` | `/api/v1/tpo/settings/profile` | TPO | Update TPO name, contact number, and institution (role stays read-only) |
@@ -132,14 +143,17 @@ All Coordinator routes require `Authorization: Bearer <access_token>` with `role
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
 | `GET` | `/api/v1/coordinator/dashboard` | Coordinator | KPIs, assigned opportunities, pending reviews, upcoming interviews, and recent activity |
+| `GET` | `/api/v1/coordinator/analytics` | Coordinator | Assignment-scoped shortlist rate, interview completion rate, and status/opportunity breakdowns |
 | `GET` | `/api/v1/coordinator/opportunities` | Coordinator | List opportunities assigned to the coordinator with application counts |
 | `GET` | `/api/v1/coordinator/opportunities/{id}` | Coordinator | Read details of an assigned opportunity |
 | `GET` | `/api/v1/coordinator/applications` | Coordinator | List applications for assigned opportunities (`status`, `search` filters) |
+| `GET` | `/api/v1/coordinator/applications/export` | Coordinator | Export assignment-scoped applications (`status`, `search`) as CSV |
 | `GET` | `/api/v1/coordinator/applications/pending-scheduling` | Coordinator | List `Shortlisted` applications without an active interview schedule |
 | `GET` | `/api/v1/coordinator/applications/{id}` | Coordinator | Full applicant profile, academics, skills, certifications, resume metadata, and status history |
 | `PATCH` | `/api/v1/coordinator/applications/{id}/status` | Coordinator | Validate transition, map `Offer` → `Selected`, append history, notify student, and record `AuditLog` |
 | `GET` | `/api/v1/coordinator/applications/{id}/resume` | Coordinator | View/download student resume PDF (`?download=true`) |
 | `GET` | `/api/v1/coordinator/interviews` | Coordinator | Interview overview metrics, scheduled list, and pending scheduling queue |
+| `GET` | `/api/v1/coordinator/interviews/export` | Coordinator | Export coordinator-scheduled interviews and results as CSV |
 | `GET` | `/api/v1/coordinator/interviews/{id}` | Coordinator | Interview details and chronological schedule/result audit history |
 | `POST` | `/api/v1/coordinator/interviews` | Coordinator | Schedule interview for a `Shortlisted` application (blocks duplicate active round `409`) |
 | `PATCH`, `POST` | `/api/v1/coordinator/interviews/{id}`, `.../reschedule` | Coordinator | Reschedule active interview, validate future slot, and record history |
