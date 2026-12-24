@@ -29,7 +29,7 @@ def test_tpo_notifications_filtering_and_bulk_read(client: TestClient) -> None:
 
 def test_tpo_notification_cross_user_isolation(client: TestClient) -> None:
     tpo_headers = login_headers(client, "alex.johnson@example.com", "Admin@123")
-    coord_headers = login_headers(client, "nisha.patil@example.com", "Admin@123")
+    coord_headers = login_headers(client, "coordinator@placetrack.edu", "Coord@123")
 
     coord_notifs = client.get("/api/v1/coordinator/notifications", headers=coord_headers).json()["items"]
     assert coord_notifs
@@ -41,7 +41,7 @@ def test_tpo_notification_cross_user_isolation(client: TestClient) -> None:
 
 
 def test_coordinator_blocked_from_all_tpo_routes(client: TestClient) -> None:
-    coord_headers = login_headers(client, "nisha.patil@example.com", "Admin@123")
+    coord_headers = login_headers(client, "coordinator@placetrack.edu", "Coord@123")
     assert client.get("/api/v1/tpo/dashboard", headers=coord_headers).status_code == 403
     assert client.get("/api/v1/tpo/students", headers=coord_headers).status_code == 403
     assert client.get("/api/v1/tpo/opportunities", headers=coord_headers).status_code == 403
