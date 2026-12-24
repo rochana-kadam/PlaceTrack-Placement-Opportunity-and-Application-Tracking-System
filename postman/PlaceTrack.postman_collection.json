@@ -212,6 +212,132 @@
         "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
         "url": "{{baseUrl}}/coordinator/profile"
       }
+    },
+    {
+      "name": "TPO - Download Student CSV Template",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/tpo/students/import-template"
+      }
+    },
+    {
+      "name": "TPO - Bulk Import Students CSV",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/tpo/students/import-csv",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"csv_text\": \"student_code,name,email,course,grad_pct,backlogs,skills\\nPT2026-501,Sample Student,sample.student@example.com,MCA,78.5,0,Python; SQL\"\n}"
+        }
+      }
+    },
+    {
+      "name": "TPO - Export Students CSV",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/tpo/students/export?course=All"
+      }
+    },
+    {
+      "name": "TPO - Recalculate Student Eligibility",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/tpo/students/recalculate-eligibility"
+      }
+    },
+    {
+      "name": "TPO - Bulk Update Applications Status",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/tpo/applications/bulk-status",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"application_ids\": [1, 2],\n  \"status\": \"Shortlisted\",\n  \"remarks\": \"Cleared initial screening\"\n}"
+        }
+      }
+    },
+    {
+      "name": "TPO - Export Applications CSV",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/tpo/applications/export?status=All"
+      }
+    },
+    {
+      "name": "TPO - Close Expired Opportunities",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/tpo/opportunities/close-expired"
+      }
+    },
+    {
+      "name": "TPO - Export Opportunities CSV",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/tpo/opportunities/export?status=All"
+      }
+    },
+    {
+      "name": "TPO - Reports Analytics Breakdown",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/tpo/reports/analytics"
+      }
+    },
+    {
+      "name": "TPO - Scan Upcoming Deadlines",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/tpo/notifications/scan-deadlines?days_ahead=7"
+      }
+    },
+    {
+      "name": "TPO - Export Audit Logs CSV",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/tpo/audit-logs/export"
+      }
+    },
+    {
+      "name": "Coordinator - Assignment Analytics",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/coordinator/analytics"
+      }
+    },
+    {
+      "name": "Coordinator - Export Applications CSV",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/coordinator/applications/export?status=All"
+      }
+    },
+    {
+      "name": "Coordinator - Export Interviews CSV",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/coordinator/interviews/export"
+      }
     }
   ]
 }
