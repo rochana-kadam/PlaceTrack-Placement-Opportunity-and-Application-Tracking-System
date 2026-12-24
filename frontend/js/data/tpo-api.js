@@ -231,5 +231,20 @@
     changePassword: (payload) => request("/tpo/settings/password", { method: "PUT", body: JSON.stringify(payload) }, () => ({ ok: true })),
     updatePreferences: (payload) => request("/tpo/settings/preferences", { method: "PUT", body: JSON.stringify(payload) }, () => store()?.updatePreferences(payload)),
     requestAccountDeletion: () => request("/tpo/settings/deletion-request", { method: "POST" }, () => store()?.requestAccountDeletion()),
+    exportStudentsCsv: (params = {}) => requestBlob(`/tpo/students/export${buildQuery(params)}`),
+    downloadStudentImportTemplate: () => requestBlob("/tpo/students/import-template"),
+    importStudentsCsv: (payload) =>
+      request("/tpo/students/import-csv", { method: "POST", body: JSON.stringify(payload) }),
+    recalculateStudentEligibility: () =>
+      request("/tpo/students/recalculate-eligibility", { method: "POST" }),
+    bulkUpdateApplicationStatus: (payload) =>
+      request("/tpo/applications/bulk-status", { method: "PATCH", body: JSON.stringify(payload) }),
+    exportApplicationsCsv: (params = {}) => requestBlob(`/tpo/applications/export${buildQuery(params)}`),
+    exportOpportunitiesCsv: (params = {}) => requestBlob(`/tpo/opportunities/export${buildQuery(params)}`),
+    closeExpiredOpportunities: () => request("/tpo/opportunities/close-expired", { method: "POST" }),
+    getReportAnalytics: (academic_year) => request(`/tpo/reports/analytics${buildQuery({ academic_year })}`),
+    scanUpcomingDeadlines: (days_ahead = 7) =>
+      request(`/tpo/notifications/scan-deadlines${buildQuery({ days_ahead })}`, { method: "POST" }),
+    exportAuditLogsCsv: (params = {}) => requestBlob(`/tpo/audit-logs/export${buildQuery(params)}`),
   };
 })();
