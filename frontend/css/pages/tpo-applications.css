@@ -79,3 +79,7 @@
   height: 16px;
   cursor: pointer;
 }
+
+.tpo-table tbody tr.is-selected {
+  background: #f0f6ff;
+}

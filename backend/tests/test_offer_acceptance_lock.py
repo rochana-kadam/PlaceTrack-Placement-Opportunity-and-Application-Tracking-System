@@ -159,3 +159,80 @@ def test_offer_declined_keeps_student_eligible_and_reverts_placed(
         json={"opportunity_id": next_job.id},
     )
     assert can_apply.status_code == 201
+
+
+def test_multi_offer_decline_keeps_placed_status_from_remaining_selected_offer(
+    client: TestClient, db_session: Session
+) -> None:
+    tpo_headers = login_headers(client, "alex.johnson@example.com", "Admin@123")
+    stu_headers = login_headers(client, "rahul.sharma@example.com", "Student@123")
+
+    rahul = db_session.scalar(
+        select(StudentProfile).where(StudentProfile.student_code == "STU2026001")
+    )
+    apps = db_session.scalars(
+        select(Application).where(Application.student_id == rahul.id).order_by(Application.id.asc()).limit(2)
+    ).all()
+    if len(apps) < 2:
+        job_extra = _create_open_job(db_session, apps[0].job.company_id, "SecondOffer Co", "QA Engineer")
+        extra_app = client.post(
+            "/api/v1/student/applications",
+            headers=stu_headers,
+            json={"opportunity_id": job_extra.id},
+        ).json()
+        second_app_id = extra_app["id"]
+    else:
+        second_app_id = apps[1].id
+
+    assert client.patch(
+        f"/api/v1/tpo/applications/{apps[0].id}/status",
+        headers=tpo_headers,
+        json={"status": "Selected", "remarks": "First offer"},
+    ).status_code == 200
+    assert client.patch(
+        f"/api/v1/tpo/applications/{second_app_id}/status",
+        headers=tpo_headers,
+        json={"status": "Selected", "remarks": "Second offer"},
+    ).status_code == 200
+
+    # Declining the second offer preserves Placed from first Selected offer and stays Eligible
+    assert client.patch(
+        f"/api/v1/tpo/applications/{second_app_id}/status",
+        headers=tpo_headers,
+        json={"status": "Offer Declined", "remarks": "Chose to evaluate first offer"},
+    ).status_code == 200
+    db_session.refresh(rahul)
+    assert rahul.placement_status == "Placed"
+    assert rahul.is_eligible is True
+
+
+def test_student_dashboard_counts_offer_accepted_and_coordinator_declined_is_terminal(
+    client: TestClient, db_session: Session
+) -> None:
+    coord_headers = login_headers(client, "coordinator@placetrack.edu", "Coord@123")
+    stu_headers = login_headers(client, "sneha.kulkarni@example.com", "Student@123")
+
+    coord_apps = client.get("/api/v1/coordinator/applications", headers=coord_headers).json()
+    sneha_app = next(a for a in coord_apps if a["student_code"] == "STU2026005")
+
+    assert client.patch(
+        f"/api/v1/coordinator/applications/{sneha_app['id']}/status",
+        headers=coord_headers,
+        json={"status": "Offer Accepted", "remarks": "Confirmed joining"},
+    ).status_code == 200
+
+    dash = client.get("/api/v1/student/dashboard", headers=stu_headers).json()
+    assert dash["offers"] >= 1
+
+    # Moving to Offer Declined then attempting backwards transition returns 409
+    assert client.patch(
+        f"/api/v1/coordinator/applications/{sneha_app['id']}/status",
+        headers=coord_headers,
+        json={"status": "Offer Declined", "remarks": "Withdrew acceptance"},
+    ).status_code == 200
+    backwards = client.patch(
+        f"/api/v1/coordinator/applications/{sneha_app['id']}/status",
+        headers=coord_headers,
+        json={"status": "Offer Accepted", "remarks": "Invalid reversal"},
+    )
+    assert backwards.status_code == 409

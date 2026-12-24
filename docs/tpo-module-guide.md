@@ -13,3 +13,8 @@ This guide covers the workflows and engineering guarantees for the Training & Pl
 ## Coordinator Backend Scoping
 - All Coordinator API routes enforce `require_coordinator` (`role == "coordinator"`).
 - Every opportunity, application, interview, analytics breakdown (`GET /api/v1/coordinator/analytics`), and CSV export is strictly constrained by `CoordinatorOpportunityAssignment`.
+
+## Offer Acceptance Lock Policy (Option 2)
+- `Selected` / `Offer`: marks student `placement_status = "Placed"` while keeping `is_eligible = True` so students remain eligible for other drives until formally accepting.
+- `Offer Accepted`: keeps `Placed` and sets `is_eligible = False`, blocking further applications cleanly.
+- `Offer Declined`: clears `Placed` (unless another `Selected` offer exists) and restores `is_eligible = True` when `backlogs == 0`.

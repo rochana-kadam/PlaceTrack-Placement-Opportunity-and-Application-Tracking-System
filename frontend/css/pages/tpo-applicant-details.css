@@ -288,4 +288,8 @@
     display: block;
     background: #fff;
   }
+
+  .tpo-pill {
+    border: 1px solid #cbd5e1;
+  }
 }

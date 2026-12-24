@@ -69,9 +69,17 @@
       title
     )}</h2><button type="button" class="interview-modal-close" aria-label="Close dialog">×</button></header>${body}</section>`;
     document.body.append(backdrop);
-    backdrop.querySelector(".interview-modal-close").onclick = () => backdrop.remove();
+    const closeModal = () => {
+      document.removeEventListener("keydown", onEsc);
+      backdrop.remove();
+    };
+    const onEsc = (e) => {
+      if (e.key === "Escape") closeModal();
+    };
+    document.addEventListener("keydown", onEsc);
+    backdrop.querySelector(".interview-modal-close").onclick = closeModal;
     backdrop.addEventListener("click", (event) => {
-      if (event.target === backdrop) backdrop.remove();
+      if (event.target === backdrop) closeModal();
     });
     backdrop.querySelector("input,select,textarea,button:not(.interview-modal-close)")?.focus();
     return backdrop;
@@ -125,8 +133,11 @@
         </div>
         <p class="interview-form-error" role="alert"></p>
         <footer>
-          <button type="button" class="interview-secondary interview-modal-close-action">Cancel</button>
-          <button class="interview-primary" type="submit">${existing ? "Save reschedule" : "Schedule interview"}</button>
+          <button type="button" class="interview-secondary interview-modal-close-action">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <span>Cancel</span>
+          </button>
+          <button class="interview-primary" type="submit">${existing ? "Save Reschedule" : "Schedule Interview"}</button>
         </footer>
       </form>`;
 
@@ -230,8 +241,14 @@
         </div>
         <p class="interview-form-error" role="alert"></p>
         <footer>
-          <button type="button" class="interview-secondary interview-modal-close-action">Cancel</button>
-          <button class="interview-primary" type="submit">Save result</button>
+          <button type="button" class="interview-secondary interview-modal-close-action">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <span>Cancel</span>
+          </button>
+          <button class="interview-primary" type="submit">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Save Result</span>
+          </button>
         </footer>
       </form>`
     );
@@ -239,6 +256,10 @@
     dialog.querySelector(".interview-modal-close-action").onclick = () => dialog.remove();
     form.onsubmit = async (event) => {
       event.preventDefault();
+      const btn = form.querySelector('button[type="submit"]');
+      const label = btn?.querySelector("span");
+      if (btn) btn.disabled = true;
+      if (label) label.textContent = "Saving…";
       try {
         await api.updateInterviewResult(
           interview.interview_id,
@@ -249,6 +270,9 @@
         notice("Interview result saved.");
       } catch (error) {
         form.querySelector(".interview-form-error").textContent = error.message;
+      } finally {
+        if (btn) btn.disabled = false;
+        if (label) label.textContent = "Save Result";
       }
     };
   };
