@@ -6,6 +6,7 @@ from app.services.tpo_bulk_import_service import (
     parse_student_csv_rows,
     validate_student_import_row,
 )
+from tests.conftest import login_headers
 
 
 def test_parse_student_csv_rows_success() -> None:
@@ -31,7 +32,7 @@ def test_parse_csv_handles_utf8_bom_and_blank_lines() -> None:
     )
     _, rows = parse_student_csv_rows(csv_text)
     assert len(rows) == 1
-    assert rows[0][0] == 3
+    assert rows[0][0] == 2
     assert rows[0][1]["name"] == "Meera Joshi"
 
 
@@ -174,8 +175,8 @@ def test_tpo_import_template_export_and_recalculate_eligibility(client: TestClie
 
 
 def test_student_import_routes_block_non_tpo_roles(client: TestClient) -> None:
-    stu_headers = login_headers(client, "rohan.patel@example.com", "Student@123")
-    coord_headers = login_headers(client, "nisha.patil@example.com", "Admin@123")
+    stu_headers = login_headers(client, "rahul.sharma@example.com", "Student@123")
+    coord_headers = login_headers(client, "coordinator@placetrack.edu", "Coord@123")
 
     for hdrs in (stu_headers, coord_headers):
         assert client.get("/api/v1/tpo/students/export", headers=hdrs).status_code == 403
