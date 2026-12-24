@@ -86,4 +86,4 @@ def test_drives_upcoming_filter_and_csv_export(client: TestClient) -> None:
     csv_resp = client.get("/api/v1/tpo/drives/export", headers=headers)
     assert csv_resp.status_code == 200
     assert "text/csv" in csv_resp.headers["content-type"]
-    assert csv_resp.text.splitlines()[0] == "ID,Company,Title,Date,Time,Location,Activity Type"
+    assert csv_resp.text.lstrip("\ufeff").splitlines()[0] == "ID,Company,Title,Date,Time,Location,Activity Type"

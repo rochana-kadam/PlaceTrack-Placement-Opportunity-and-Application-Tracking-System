@@ -330,6 +330,7 @@ def export_students_csv(
         page_size=5000,
     )
     buf = io.StringIO()
+    buf.write("\ufeff")
     writer = csv.writer(buf)
     writer.writerow(
         [

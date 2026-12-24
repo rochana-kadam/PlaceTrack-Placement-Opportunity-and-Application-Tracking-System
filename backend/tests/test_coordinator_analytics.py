@@ -39,7 +39,7 @@ def test_coordinator_applications_export_csv_scoped_and_filtered(client: TestCli
     )
     assert resp.status_code == 200
     assert "text/csv" in resp.headers["content-type"]
-    lines = resp.text.strip().splitlines()
+    lines = resp.text.lstrip("\ufeff").strip().splitlines()
     assert lines[0].startswith("ID,Application Code,Student Code")
     assert len(lines) >= 2
 
@@ -49,7 +49,7 @@ def test_coordinator_interviews_export_csv_headers_and_rows(client: TestClient) 
     resp = client.get("/api/v1/coordinator/interviews/export", headers=coord_headers)
     assert resp.status_code == 200
     assert "text/csv" in resp.headers["content-type"]
-    lines = resp.text.strip().splitlines()
+    lines = resp.text.lstrip("\ufeff").strip().splitlines()
     assert lines[0].startswith("Interview ID,Application Code,Student")
     assert len(lines) >= 2
 

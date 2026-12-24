@@ -589,6 +589,7 @@ def export_drives_csv(
 
     rows = list_drives(db, upcoming_only=upcoming_only, activity_type=activity_type)
     buf = io.StringIO()
+    buf.write("\ufeff")
     writer = csv.writer(buf)
     writer.writerow(["ID", "Company", "Title", "Date", "Time", "Location", "Activity Type"])
     for d in rows:
@@ -907,6 +908,7 @@ def export_opportunities_csv(db: Session, status_filter: str = "All") -> tuple[s
     jobs = db.scalars(stmt).all()
 
     buf = io.StringIO()
+    buf.write("\ufeff")
     writer = csv.writer(buf)
     writer.writerow(
         ["ID", "Company", "Role Title", "Job Type", "Work Mode", "Location", "Package", "Deadline", "Status", "Verified"]

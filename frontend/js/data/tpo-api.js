@@ -120,7 +120,7 @@
       const items = s.listApplications({ page_size: 200 }).items;
       rows = [["Code", "Student", "Company", "Role", "Status"], ...items.map((a) => [a.application_code, a.student_name, a.company_name, a.job_title, a.status])];
     }
-    return new Blob([rows.map((r) => r.join(",")).join("\n")], { type: "text/csv" });
+    return new Blob([`\ufeff${rows.map((r) => r.join(",")).join("\n")}`], { type: "text/csv;charset=utf-8" });
   }
 
   function escapeHtml(text) {

@@ -187,6 +187,7 @@ def export_audit_logs_csv(
         page_size=5000,
     )
     buf = io.StringIO()
+    buf.write("\ufeff")
     writer = csv.writer(buf)
     writer.writerow(["ID", "Timestamp", "Actor", "Actor Email", "Action", "Entity Type", "Entity ID", "Details"])
     for entry in res.items:
