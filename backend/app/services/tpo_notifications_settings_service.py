@@ -203,3 +203,52 @@ def request_account_deletion(db: Session, user: User) -> SettingsResponse:
     db.commit()
     db.refresh(user)
     return get_settings(user)
+
+
+def generate_deadline_alerts(db: Session, actor: User, days_ahead: int = 7) -> dict[str, int]:
+    """Create TPO deadline alert notifications for active opportunities closing within days_ahead."""
+    from datetime import date, timedelta
+    from app.models.job import JobOpportunity
+
+    today = date.today()
+    cutoff = today + timedelta(days=days_ahead)
+    closing_jobs = db.scalars(
+        select(JobOpportunity).where(
+            JobOpportunity.status == "Active",
+            JobOpportunity.deadline >= today,
+            JobOpportunity.deadline <= cutoff,
+        )
+    ).all()
+
+    existing_targets = {
+        n.action_target
+        for n in db.scalars(
+            select(Notification).where(
+                Notification.user_id == actor.id,
+                Notification.category == "Deadlines & Reminders",
+            )
+        ).all()
+    }
+
+    created = 0
+    for job in closing_jobs:
+        target = f"/tpo/opportunities?search={job.company_name}"
+        if target in existing_targets:
+            continue
+        days_left = (job.deadline - today).days
+        db.add(
+            Notification(
+                user_id=actor.id,
+                title=f"Upcoming Deadline: {job.company_name}",
+                message=f"{job.title} closes in {days_left} day(s) on {job.deadline.isoformat()}.",
+                category="Deadlines & Reminders",
+                action_label="Review Opportunity",
+                action_target=target,
+                is_read=False,
+            )
+        )
+        existing_targets.add(target)
+        created += 1
+
+    db.commit()
+    return {"checked_active": len(closing_jobs), "alerts_created": created}
