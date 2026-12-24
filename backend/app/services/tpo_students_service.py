@@ -371,12 +371,17 @@ def export_students_csv(
 
 
 def recalculate_all_student_eligibility(db: Session, actor: User) -> dict[str, int]:
-    """Recompute student is_eligible flags consistently from active backlog counts."""
+    """Recompute student is_eligible flags from active backlog counts and accepted offer locks."""
+    accepted_student_ids = set(
+        db.scalars(
+            select(Application.student_id).where(Application.status == "Offer Accepted")
+        ).all()
+    )
     profiles = db.scalars(select(StudentProfile).options(joinedload(StudentProfile.user))).all()
     updated = 0
     eligible_count = 0
     for prof in profiles:
-        expected = prof.backlogs == 0
+        expected = (prof.backlogs == 0) and (prof.id not in accepted_student_ids)
         if prof.is_eligible != expected:
             prof.is_eligible = expected
             updated += 1
