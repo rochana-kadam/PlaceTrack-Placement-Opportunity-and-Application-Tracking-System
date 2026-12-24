@@ -33,7 +33,10 @@
               <h2>Activity Audit Log</h2>
               <p>Chronological record of TPO administrative changes across PlaceTrack.</p>
             </div>
-            <span class="tpo-audit-count" id="audit-total-chip">0 events logged</span>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <button class="tpo-btn tpo-btn--secondary" id="export-audit-csv-btn" type="button">Export CSV</button>
+              <span class="tpo-audit-count" id="audit-total-chip">0 events logged</span>
+            </div>
           </div>
 
           <section class="tpo-card tpo-filter-card">
