@@ -1,5 +1,9 @@
 from fastapi.testclient import TestClient
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
+from app.models.company import Company
+from app.models.job import JobOpportunity
 from tests.conftest import login_headers
 
 
@@ -48,3 +52,32 @@ def test_coordinator_interviews_export_csv_headers_and_rows(client: TestClient) 
     lines = resp.text.strip().splitlines()
     assert lines[0].startswith("Interview ID,Application Code,Student")
     assert len(lines) >= 2
+
+
+def test_coordinator_analytics_excludes_unassigned_opportunities(
+    client: TestClient, db_session: Session
+) -> None:
+    coord_headers = login_headers(client, "nisha.patil@example.com", "Admin@123")
+    before_count = client.get("/api/v1/coordinator/analytics", headers=coord_headers).json()["assigned_opportunities"]
+
+    company = db_session.scalars(select(Company).order_by(Company.id.asc())).first()
+    assert company is not None
+    unassigned_job = JobOpportunity(
+        company_id=company.id,
+        company_name="Private Executive Hiring",
+        title="Unassigned Principal Role",
+        description="Must stay invisible to unassigned coordinators",
+        job_type="Full-time",
+        work_mode="On-site",
+        location="Mumbai",
+        salary_package="14 LPA",
+        deadline=company.created_at.date(),
+        status="Active",
+        is_verified=True,
+    )
+    db_session.add(unassigned_job)
+    db_session.commit()
+
+    after_ana = client.get("/api/v1/coordinator/analytics", headers=coord_headers).json()
+    assert after_ana["assigned_opportunities"] == before_count
+    assert not any("Private Executive Hiring" in item["label"] for item in after_ana["opportunity_breakdown"])
