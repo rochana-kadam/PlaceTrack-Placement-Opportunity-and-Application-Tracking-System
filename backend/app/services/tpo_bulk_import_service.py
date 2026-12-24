@@ -36,3 +36,89 @@ def parse_student_csv_rows(csv_text: str) -> tuple[list[str], list[tuple[int, di
             continue
         rows.append((idx, norm_row))
     return normalized_headers, rows
+
+
+def _parse_float(value: str, default: float = 0.0) -> float:
+    if not value:
+        return default
+    parsed = float(value)
+    if parsed < 0 or parsed > 100:
+        raise ValueError(f"Percentage {parsed} must be between 0 and 100.")
+    return parsed
+
+
+def _parse_bool(value: str, default: bool = True) -> bool:
+    if not value:
+        return default
+    low = value.strip().lower()
+    if low in {"true", "1", "yes", "y", "eligible"}:
+        return True
+    if low in {"false", "0", "no", "n", "ineligible"}:
+        return False
+    raise ValueError(f"Invalid boolean flag '{value}'.")
+
+
+def validate_student_import_row(
+    row_number: int,
+    row: dict[str, str],
+    existing_emails: set[str],
+    existing_codes: set[str],
+) -> tuple[dict | None, str | None]:
+    """Validate and coerce a single parsed CSV student row."""
+    code = row.get("student_code", "").strip()
+    name = row.get("name", "").strip()
+    email = row.get("email", "").strip().lower()
+    course = row.get("course", "").strip()
+
+    if len(code) < 3:
+        return None, "student_code must be at least 3 characters."
+    if not name:
+        return None, "name is required."
+    if "@" not in email or "." not in email:
+        return None, "valid email address is required."
+    if not course:
+        return None, "course is required."
+    if email in existing_emails:
+        return None, f"Duplicate email '{email}' already exists."
+    if code.lower() in existing_codes:
+        return None, f"Duplicate student_code '{code}' already exists."
+
+    try:
+        tenth_pct = _parse_float(row.get("tenth_pct", ""), 0.0)
+        twelfth_pct = _parse_float(row.get("twelfth_pct", ""), 0.0)
+        grad_pct = _parse_float(row.get("grad_pct", ""), 0.0)
+        backlogs = int(row.get("backlogs", "") or 0)
+        if backlogs < 0:
+            return None, "backlogs cannot be negative."
+        is_eligible = _parse_bool(row.get("is_eligible", ""), backlogs == 0)
+    except ValueError as exc:
+        return None, str(exc)
+
+    skills_raw = row.get("skills", "")
+    skills = [
+        item.strip()
+        for item in skills_raw.replace(";", ",").split(",")
+        if item.strip()
+    ]
+
+    return {
+        "row_number": row_number,
+        "student_code": code,
+        "name": name,
+        "email": email,
+        "contact_number": row.get("contact_number", "").strip(),
+        "course": course,
+        "academic_year": row.get("academic_year", "").strip() or "2026–2027",
+        "current_semester": row.get("current_semester", "").strip() or "Semester 1",
+        "tenth_pct": tenth_pct,
+        "twelfth_pct": twelfth_pct,
+        "grad_pct": grad_pct,
+        "backlogs": backlogs,
+        "skills": skills,
+        "is_eligible": is_eligible and backlogs == 0,
+    }, None
+
+
+def build_student_csv_template() -> str:
+    """Return a ready-to-fill UTF-8 CSV template for TPO bulk student upload."""
+    return DEFAULT_IMPORT_TEMPLATE
