@@ -549,7 +549,6 @@ def get_eligible_students_for_opportunity(db: Session, opportunity_id: int) -> l
     return eligible
 
 
-def list_drives(db: Session) -> list[DriveOut]:
 def list_drives(
     db: Session,
     upcoming_only: bool = False,
