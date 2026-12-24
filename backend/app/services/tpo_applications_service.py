@@ -60,7 +60,7 @@ def list_applications(
         total=len(all_apps),
         applied=sum(1 for a in all_apps if a.status == "Applied"),
         shortlisted=sum(1 for a in all_apps if a.status == "Shortlisted"),
-        selected=sum(1 for a in all_apps if a.status == "Selected"),
+        selected=sum(1 for a in all_apps if a.status in ("Selected", "Offer Accepted")),
     )
 
     stmt = (
@@ -116,6 +116,72 @@ def list_applications(
         page_size=page_size,
         total_pages=total_pages,
     )
+
+
+def sync_student_offer_state(
+    db: Session,
+    application_id: int,
+    student: StudentProfile,
+    job: JobOpportunity,
+    previous_status: str,
+    new_status: str,
+    month_label: str,
+) -> None:
+    """Keep placement_status and is_eligible aligned across Selected, Offer Accepted, and Offer Declined."""
+    if new_status == "Offer Accepted":
+        student.placement_status = "Placed"
+        student.placed_company = job.company_name
+        student.placed_month = month_label
+        student.is_eligible = False
+        return
+
+    if new_status == "Selected":
+        student.placement_status = "Placed"
+        student.placed_company = job.company_name
+        student.placed_month = month_label
+        if previous_status == "Offer Accepted":
+            other_accepted = db.scalar(
+                select(Application.id).where(
+                    Application.student_id == student.id,
+                    Application.id != application_id,
+                    Application.status == "Offer Accepted",
+                )
+            )
+            if other_accepted is None and (student.backlogs or 0) == 0:
+                student.is_eligible = True
+        return
+
+    if previous_status in ("Selected", "Offer Accepted") or new_status == "Offer Declined":
+        other_offers = db.scalars(
+            select(Application)
+            .where(
+                Application.student_id == student.id,
+                Application.id != application_id,
+                Application.status.in_(["Offer Accepted", "Selected"]),
+            )
+            .options(joinedload(Application.job))
+            .order_by(Application.id.desc())
+        ).all()
+        accepted_app = next((a for a in other_offers if a.status == "Offer Accepted"), None)
+        if accepted_app is not None:
+            student.placement_status = "Placed"
+            student.placed_company = accepted_app.job.company_name
+            student.placed_month = accepted_app.applied_at.strftime("%b")
+            student.is_eligible = False
+            return
+
+        selected_app = next((a for a in other_offers if a.status == "Selected"), None)
+        if selected_app is not None:
+            student.placement_status = "Placed"
+            student.placed_company = selected_app.job.company_name
+            student.placed_month = selected_app.applied_at.strftime("%b")
+        else:
+            student.placement_status = "Not Placed"
+            student.placed_company = None
+            student.placed_month = None
+
+        if (previous_status == "Offer Accepted" or new_status == "Offer Declined") and (student.backlogs or 0) == 0:
+            student.is_eligible = True
 
 
 def get_application_detail(db: Session, application_id: int) -> ApplicationDetailOut:
@@ -203,28 +269,15 @@ def update_application_status(
         )
     )
 
-    if payload.status == "Selected":
-        app.student.placement_status = "Placed"
-        app.student.placed_company = app.job.company_name
-        app.student.placed_month = app.applied_at.strftime("%b")
-    elif previous_status == "Selected" and payload.status != "Selected":
-        other_selected = db.scalar(
-            select(Application)
-            .where(
-                Application.student_id == app.student_id,
-                Application.id != app.id,
-                Application.status == "Selected",
-            )
-            .options(joinedload(Application.job))
-        )
-        if other_selected is not None:
-            app.student.placement_status = "Placed"
-            app.student.placed_company = other_selected.job.company_name
-            app.student.placed_month = other_selected.applied_at.strftime("%b")
-        else:
-            app.student.placement_status = "Not Placed"
-            app.student.placed_company = None
-            app.student.placed_month = None
+    sync_student_offer_state(
+        db=db,
+        application_id=app.id,
+        student=app.student,
+        job=app.job,
+        previous_status=previous_status,
+        new_status=payload.status,
+        month_label=app.applied_at.strftime("%b"),
+    )
 
     # Notify TPO feed & student
     db.add(
@@ -344,10 +397,15 @@ def bulk_update_application_status(
                 changed_by=actor.id,
             )
         )
-        if payload.status == "Selected":
-            app.student.placement_status = "Placed"
-            app.student.placed_company = app.job.company_name
-            app.student.placed_month = app.applied_at.strftime("%b")
+        sync_student_offer_state(
+            db=db,
+            application_id=app.id,
+            student=app.student,
+            job=app.job,
+            previous_status=prev,
+            new_status=payload.status,
+            month_label=app.applied_at.strftime("%b"),
+        )
         db.add(
             Notification(
                 user_id=app.student.user_id,
