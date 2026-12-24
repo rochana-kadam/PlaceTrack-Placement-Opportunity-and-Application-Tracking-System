@@ -121,3 +121,67 @@ def test_opportunities_export_csv_includes_work_mode(client: TestClient) -> None
     header_row = resp.text.splitlines()[0]
     assert "Work Mode" in header_row
     assert "Deadline" in header_row
+
+
+def test_reports_analytics_breakdown_calculates_course_conversion(client: TestClient) -> None:
+    headers = login_headers(client, "alex.johnson@example.com", "Admin@123")
+    resp = client.get("/api/v1/tpo/reports/analytics", headers=headers)
+    assert resp.status_code == 200
+    body = resp.json()
+    assert body["full_time_count"] + body["internship_count"] >= 1
+    assert any(item["work_mode"] == "On-site" for item in body["work_mode_breakdown"])
+    assert len(body["course_conversion"]) >= 1
+
+
+def test_audit_logs_export_and_deadline_scan_deduplication(
+    client: TestClient, db_session: Session
+) -> None:
+    headers = login_headers(client, "alex.johnson@example.com", "Admin@123")
+    company_id = db_session.scalars(select(JobOpportunity.company_id)).first()
+    closing_soon = JobOpportunity(
+        company_id=company_id,
+        company_name="Deadline Alert Systems",
+        title="Associate Developer",
+        description="Closing in 3 days",
+        job_type="Full-time",
+        work_mode="Hybrid",
+        location="Pune",
+        salary_package="6.5 LPA",
+        deadline=date.today() + timedelta(days=3),
+        status="Active",
+        is_verified=True,
+    )
+    db_session.add(closing_soon)
+    db_session.commit()
+
+    first_scan = client.post(
+        "/api/v1/tpo/notifications/scan-deadlines",
+        params={"days_ahead": 7},
+        headers=headers,
+    )
+    assert first_scan.status_code == 200
+    assert first_scan.json()["alerts_created"] >= 1
+
+    second_scan = client.post(
+        "/api/v1/tpo/notifications/scan-deadlines",
+        params={"days_ahead": 7},
+        headers=headers,
+    )
+    assert second_scan.status_code == 200
+    assert second_scan.json()["alerts_created"] == 0
+
+    audit_csv = client.get("/api/v1/tpo/audit-logs/export", headers=headers)
+    assert audit_csv.status_code == 200
+    assert "text/csv" in audit_csv.headers["content-type"]
+    assert "Timestamp,Actor,Actor Email,Action" in audit_csv.text
+
+
+def test_tpo_enhancement_routes_block_non_tpo_roles(client: TestClient) -> None:
+    stu_headers = login_headers(client, "rohan.patel@example.com", "Student@123")
+    for hdrs in (stu_headers,):
+        assert client.patch("/api/v1/tpo/applications/bulk-status", headers=hdrs, json={"application_ids": [1], "status": "Shortlisted"}).status_code == 403
+        assert client.get("/api/v1/tpo/applications/export", headers=hdrs).status_code == 403
+        assert client.post("/api/v1/tpo/opportunities/close-expired", headers=hdrs).status_code == 403
+        assert client.get("/api/v1/tpo/reports/analytics", headers=hdrs).status_code == 403
+        assert client.post("/api/v1/tpo/notifications/scan-deadlines", headers=hdrs).status_code == 403
+        assert client.get("/api/v1/tpo/audit-logs/export", headers=hdrs).status_code == 403
