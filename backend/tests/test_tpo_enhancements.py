@@ -14,8 +14,13 @@ def test_bulk_application_status_updates_selected_records_and_history(
     client: TestClient, db_session: Session
 ) -> None:
     headers = login_headers(client, "alex.johnson@example.com", "Admin@123")
-    apps = db_session.scalars(select(Application).order_by(Application.id.asc()).limit(2)).all()
-    assert len(apps) == 2
+    apps = db_session.scalars(
+        select(Application)
+        .where(Application.status != "Shortlisted")
+        .order_by(Application.id.asc())
+        .limit(2)
+    ).all()
+    assert len(apps) >= 1
     target_ids = [a.id for a in apps]
 
     resp = client.patch(
@@ -29,8 +34,8 @@ def test_bulk_application_status_updates_selected_records_and_history(
     )
     assert resp.status_code == 200, resp.text
     body = resp.json()
-    assert body["requested_count"] == 2
-    assert body["updated_count"] >= 1
+    assert body["requested_count"] == len(target_ids)
+    assert body["updated_count"] == len(target_ids)
 
     audit = db_session.scalar(
         select(AuditLog)
@@ -177,7 +182,7 @@ def test_audit_logs_export_and_deadline_scan_deduplication(
 
 
 def test_tpo_enhancement_routes_block_non_tpo_roles(client: TestClient) -> None:
-    stu_headers = login_headers(client, "rohan.patel@example.com", "Student@123")
+    stu_headers = login_headers(client, "rahul.sharma@example.com", "Student@123")
     for hdrs in (stu_headers,):
         assert client.patch("/api/v1/tpo/applications/bulk-status", headers=hdrs, json={"application_ids": [1], "status": "Shortlisted"}).status_code == 403
         assert client.get("/api/v1/tpo/applications/export", headers=hdrs).status_code == 403
