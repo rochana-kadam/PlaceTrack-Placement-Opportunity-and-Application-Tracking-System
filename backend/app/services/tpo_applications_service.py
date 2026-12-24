@@ -15,6 +15,8 @@ from app.schemas.application import (
     ApplicationRowOut,
     ApplicationStats,
     ApplicationStatusUpdateRequest,
+    BulkApplicationStatusRequest,
+    BulkApplicationStatusResponse,
     StatusHistoryOut,
 )
 from app.services.audit_service import record_audit_log
@@ -305,3 +307,115 @@ def build_resume_pdf_bytes(detail: ApplicationDetailOut) -> bytes:
         f"trailer\n<< /Size {len(objects) + 1} /Root 1 0 R >>\nstartxref\n{xref_pos}\n%%EOF\n"
     ).encode("ascii")
     return bytes(body) + b"".join(xref) + trailer
+
+
+def bulk_update_application_status(
+    db: Session,
+    payload: BulkApplicationStatusRequest,
+    actor: User,
+) -> BulkApplicationStatusResponse:
+    """Apply a target stage update across multiple selected applications in one transaction."""
+    unique_ids = list(dict.fromkeys(payload.application_ids))
+    apps = db.scalars(
+        select(Application)
+        .where(Application.id.in_(unique_ids))
+        .options(
+            joinedload(Application.student).joinedload(StudentProfile.user),
+            joinedload(Application.job),
+        )
+    ).all()
+    app_map = {a.id: a for a in apps}
+    updated_ids: list[int] = []
+    skipped_count = 0
+
+    for app_id in unique_ids:
+        app = app_map.get(app_id)
+        if app is None or app.status == payload.status:
+            skipped_count += 1
+            continue
+        prev = app.status
+        app.status = payload.status
+        note = payload.remarks.strip() or f"Bulk update from {prev} to {payload.status}."
+        db.add(
+            ApplicationStatusHistory(
+                application_id=app.id,
+                status=payload.status,
+                remarks=note,
+                changed_by=actor.id,
+            )
+        )
+        if payload.status == "Selected":
+            app.student.placement_status = "Placed"
+            app.student.placed_company = app.job.company_name
+            app.student.placed_month = app.applied_at.strftime("%b")
+        db.add(
+            Notification(
+                user_id=app.student.user_id,
+                title="Application status updated",
+                message=f"Your application for {app.job.title} at {app.job.company_name} is now {payload.status}.",
+                category="Application Updates",
+                action_label="View Application",
+                action_target=f"student-application-details.html?applicationId={app.application_code}",
+                is_read=False,
+            )
+        )
+        updated_ids.append(app.id)
+
+    if updated_ids:
+        record_audit_log(
+            db,
+            actor_id=actor.id,
+            action="BULK_UPDATE_APPLICATION_STATUS",
+            entity_type="application",
+            entity_id=None,
+            details=f"Updated {len(updated_ids)} application(s) to {payload.status}.",
+        )
+    db.commit()
+    return BulkApplicationStatusResponse(
+        requested_count=len(unique_ids),
+        updated_count=len(updated_ids),
+        skipped_count=skipped_count,
+        updated_ids=updated_ids,
+    )
+
+
+def export_applications_csv(
+    db: Session,
+    search: str = "",
+    opportunity_id: int | None = None,
+    status_filter: str = "All",
+    course: str = "All",
+) -> tuple[str, str]:
+    """Export filtered student applications into a CSV attachment."""
+    import csv
+    import io
+
+    res = list_applications(
+        db=db,
+        search=search,
+        opportunity_id=opportunity_id,
+        status_filter=status_filter,
+        course=course,
+        sort_by="newest",
+        page=1,
+        page_size=5000,
+    )
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        ["Application Code", "Student Code", "Student Name", "Course", "Company", "Role", "Status", "Applied Date"]
+    )
+    for row in res.items:
+        writer.writerow(
+            [
+                row.application_code,
+                row.student_code,
+                row.student_name,
+                row.course,
+                row.company_name,
+                row.job_title,
+                row.status,
+                row.applied_at.strftime("%Y-%m-%d"),
+            ]
+        )
+    return buf.getvalue(), "tpo_applications_export.csv"
