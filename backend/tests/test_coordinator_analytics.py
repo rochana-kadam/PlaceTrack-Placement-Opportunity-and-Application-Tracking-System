@@ -8,7 +8,7 @@ from tests.conftest import login_headers
 
 
 def test_coordinator_analytics_returns_assignment_scoped_ratios(client: TestClient) -> None:
-    coord_headers = login_headers(client, "nisha.patil@example.com", "Admin@123")
+    coord_headers = login_headers(client, "coordinator@placetrack.edu", "Coord@123")
     resp = client.get("/api/v1/coordinator/analytics", headers=coord_headers)
     assert resp.status_code == 200, resp.text
     body = resp.json()
@@ -22,7 +22,7 @@ def test_coordinator_analytics_returns_assignment_scoped_ratios(client: TestClie
 
 def test_coordinator_analytics_and_exports_reject_other_roles(client: TestClient) -> None:
     tpo_headers = login_headers(client, "alex.johnson@example.com", "Admin@123")
-    stu_headers = login_headers(client, "rohan.patel@example.com", "Student@123")
+    stu_headers = login_headers(client, "rahul.sharma@example.com", "Student@123")
 
     for hdrs in (tpo_headers, stu_headers):
         assert client.get("/api/v1/coordinator/analytics", headers=hdrs).status_code == 403
@@ -31,7 +31,7 @@ def test_coordinator_analytics_and_exports_reject_other_roles(client: TestClient
 
 
 def test_coordinator_applications_export_csv_scoped_and_filtered(client: TestClient) -> None:
-    coord_headers = login_headers(client, "nisha.patil@example.com", "Admin@123")
+    coord_headers = login_headers(client, "coordinator@placetrack.edu", "Coord@123")
     resp = client.get(
         "/api/v1/coordinator/applications/export",
         params={"status": "All"},
@@ -45,7 +45,7 @@ def test_coordinator_applications_export_csv_scoped_and_filtered(client: TestCli
 
 
 def test_coordinator_interviews_export_csv_headers_and_rows(client: TestClient) -> None:
-    coord_headers = login_headers(client, "nisha.patil@example.com", "Admin@123")
+    coord_headers = login_headers(client, "coordinator@placetrack.edu", "Coord@123")
     resp = client.get("/api/v1/coordinator/interviews/export", headers=coord_headers)
     assert resp.status_code == 200
     assert "text/csv" in resp.headers["content-type"]
@@ -57,7 +57,7 @@ def test_coordinator_interviews_export_csv_headers_and_rows(client: TestClient) 
 def test_coordinator_analytics_excludes_unassigned_opportunities(
     client: TestClient, db_session: Session
 ) -> None:
-    coord_headers = login_headers(client, "nisha.patil@example.com", "Admin@123")
+    coord_headers = login_headers(client, "coordinator@placetrack.edu", "Coord@123")
     before_count = client.get("/api/v1/coordinator/analytics", headers=coord_headers).json()["assigned_opportunities"]
 
     company = db_session.scalars(select(Company).order_by(Company.id.asc())).first()
