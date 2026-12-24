@@ -24,3 +24,27 @@ def test_coordinator_analytics_and_exports_reject_other_roles(client: TestClient
         assert client.get("/api/v1/coordinator/analytics", headers=hdrs).status_code == 403
         assert client.get("/api/v1/coordinator/applications/export", headers=hdrs).status_code == 403
         assert client.get("/api/v1/coordinator/interviews/export", headers=hdrs).status_code == 403
+
+
+def test_coordinator_applications_export_csv_scoped_and_filtered(client: TestClient) -> None:
+    coord_headers = login_headers(client, "nisha.patil@example.com", "Admin@123")
+    resp = client.get(
+        "/api/v1/coordinator/applications/export",
+        params={"status": "All"},
+        headers=coord_headers,
+    )
+    assert resp.status_code == 200
+    assert "text/csv" in resp.headers["content-type"]
+    lines = resp.text.strip().splitlines()
+    assert lines[0].startswith("Application ID,Student ID,Student Name")
+    assert len(lines) >= 2
+
+
+def test_coordinator_interviews_export_csv_headers_and_rows(client: TestClient) -> None:
+    coord_headers = login_headers(client, "nisha.patil@example.com", "Admin@123")
+    resp = client.get("/api/v1/coordinator/interviews/export", headers=coord_headers)
+    assert resp.status_code == 200
+    assert "text/csv" in resp.headers["content-type"]
+    lines = resp.text.strip().splitlines()
+    assert lines[0].startswith("Interview ID,Application Code,Student")
+    assert len(lines) >= 2
