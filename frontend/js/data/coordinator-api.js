@@ -1,5 +1,6 @@
 (() => {
-  const DEFAULT_API_BASE = window.PLACETRACK_API_URL || "http://127.0.0.1:8000/api/v1";
+  const isLocalHost = ["127.0.0.1", "localhost", ""].includes(window.location.hostname);
+  const DEFAULT_API_BASE = window.PLACETRACK_API_URL || (isLocalHost ? "http://127.0.0.1:8000/api/v1" : "/api/v1");
 
   function readSession() {
     return window.PlaceTrackAuth?.read?.() || {};

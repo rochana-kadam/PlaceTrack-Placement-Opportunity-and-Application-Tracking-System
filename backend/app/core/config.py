@@ -18,6 +18,10 @@ class Settings(BaseSettings):
         "http://127.0.0.1:8001,http://localhost:8001"
     )
     frontend_base_url: str = "http://127.0.0.1:5500"
+    cors_origin_regex: str = ""
+    auto_init_db: bool = False
+    auto_seed_demo: bool = False
+    mysql_ssl: bool = False
     smtp_host: str = ""
     smtp_port: int = 587
     smtp_user: str = ""
