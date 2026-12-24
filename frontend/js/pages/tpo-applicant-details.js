@@ -55,6 +55,8 @@
     document.querySelector("#det-backlogs").textContent = detail.backlogs;
 
     const history = detail.history || [];
+    const timelineHeading = document.querySelector("#det-history")?.closest("section")?.querySelector("h3");
+    if (timelineHeading) timelineHeading.textContent = `Status History (${history.length})`;
     document.querySelector("#det-history").innerHTML = history
       .map((item, idx) => {
         const isLatest = idx === history.length - 1;
