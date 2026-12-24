@@ -36,7 +36,7 @@
     option.textContent = value;
     select.append(option);
   });
-  const knownStatuses = ["Applied", "Assessment", "Interview", "Offer", "Rejected", "Withdrawn"];
+  const knownStatuses = ["Applied", "Assessment", "Interview", "Offer", "Offer Accepted", "Offer Declined", "Rejected", "Withdrawn"];
   makeOptions(statusFilter, [...new Set([...knownStatuses, ...records.map(statusName)])]);
   makeOptions(typeFilter, [...new Set(records.map((record) => record.jobType).filter((type) => type && type !== "—"))].sort((a,b) => a.localeCompare(b)));
 
@@ -78,7 +78,7 @@
     document.querySelector("#stat-total").textContent = String(records.length).padStart(2,"0");
     document.querySelector("#stat-review").textContent = String(records.filter((record) => ["assessment","under review"].includes(statusName(record).toLocaleLowerCase())).length).padStart(2,"0");
     document.querySelector("#stat-shortlisted").textContent = String(records.filter((record) => ["interview","shortlisted"].includes(statusName(record).toLocaleLowerCase())).length).padStart(2,"0");
-    document.querySelector("#stat-offers").textContent = String(records.filter((record) => ["offer","selected"].includes(statusName(record).toLocaleLowerCase())).length).padStart(2,"0");
+    document.querySelector("#stat-offers").textContent = String(records.filter((record) => ["offer","offer accepted","selected"].includes(statusName(record).toLocaleLowerCase())).length).padStart(2,"0");
     document.querySelector("#application-count").textContent = `${total} ${total === 1 ? "application" : "applications"}`;
     document.querySelector("#applications-empty").hidden = !noSubmitted;
     document.querySelector("#applications-no-matches").hidden = noSubmitted || total > 0;
