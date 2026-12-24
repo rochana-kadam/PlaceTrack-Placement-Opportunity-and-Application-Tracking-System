@@ -124,3 +124,65 @@ def test_validate_row_enforces_ineligible_when_backlogs_positive() -> None:
     assert err is None
     assert validated is not None
     assert validated["is_eligible"] is False
+
+
+def test_tpo_import_csv_creates_students_and_skips_invalid_rows(client: TestClient) -> None:
+    headers = login_headers(client, "alex.johnson@example.com", "Admin@123")
+    csv_payload = (
+        "student_code,name,email,course,grad_pct,backlogs,skills\n"
+        'PT2026-401,Siddharth Verma,sid.verma@example.com,MCA,81.0,0,"Python; Docker"\n'
+        "PT2026-402,Invalid Pct,badpct@example.com,BCA,150,0,SQL\n"
+        "PT2026-403,Aditi Rao,aditi.rao@example.com,MSc CS,77.5,1,Java\n"
+    )
+    resp = client.post(
+        "/api/v1/tpo/students/import-csv",
+        headers=headers,
+        json={"csv_text": csv_payload},
+    )
+    assert resp.status_code == 200, resp.text
+    body = resp.json()
+    assert body["total_rows"] == 3
+    assert body["created_count"] == 2
+    assert body["error_count"] == 1
+    assert body["created_codes"] == ["PT2026-401", "PT2026-403"]
+    assert body["errors"][0]["row_number"] == 3
+
+    students = client.get("/api/v1/tpo/students", params={"search": "PT2026-403"}, headers=headers)
+    assert students.status_code == 200
+    assert students.json()["items"][0]["is_eligible"] is False
+
+
+def test_tpo_import_template_export_and_recalculate_eligibility(client: TestClient) -> None:
+    headers = login_headers(client, "alex.johnson@example.com", "Admin@123")
+
+    tpl = client.get("/api/v1/tpo/students/import-template", headers=headers)
+    assert tpl.status_code == 200
+    assert "student_code,name,email" in tpl.text
+
+    export_resp = client.get(
+        "/api/v1/tpo/students/export",
+        params={"course": "MCA"},
+        headers=headers,
+    )
+    assert export_resp.status_code == 200
+    assert "text/csv" in export_resp.headers["content-type"]
+    assert "Student Code,Name,Email" in export_resp.text
+
+    sync_resp = client.post("/api/v1/tpo/students/recalculate-eligibility", headers=headers)
+    assert sync_resp.status_code == 200
+    assert sync_resp.json()["evaluated_students"] >= 1
+
+
+def test_student_import_routes_block_non_tpo_roles(client: TestClient) -> None:
+    stu_headers = login_headers(client, "rohan.patel@example.com", "Student@123")
+    coord_headers = login_headers(client, "nisha.patil@example.com", "Admin@123")
+
+    for hdrs in (stu_headers, coord_headers):
+        assert client.get("/api/v1/tpo/students/export", headers=hdrs).status_code == 403
+        assert client.get("/api/v1/tpo/students/import-template", headers=hdrs).status_code == 403
+        assert client.post("/api/v1/tpo/students/recalculate-eligibility", headers=hdrs).status_code == 403
+        assert client.post(
+            "/api/v1/tpo/students/import-csv",
+            headers=hdrs,
+            json={"csv_text": "student_code,name,email,course\nX1,X,x@e.com,MCA"},
+        ).status_code == 403
