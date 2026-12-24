@@ -62,3 +62,8 @@
   justify-content: flex-end;
   gap: 10px;
 }
+
+.tpo-control:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+}
