@@ -138,7 +138,7 @@ def import_students_csv(
     """Validate and insert multiple student accounts and profiles from CSV content."""
     from app.core.security import hash_password
     from app.models.student_profile import StudentProfile
-    from app.models.user import DEFAULT_STUDENT_NOTIFICATION_PREFS, User
+    from app.models.user import DEFAULT_ADMIN_PREFS, DEFAULT_NOTIFICATION_PREFS, User
     from app.services.audit_service import record_audit_log
 
     _, parsed_rows = parse_student_csv_rows(csv_text)
@@ -178,7 +178,8 @@ def import_students_csv(
             contact_number=validated["contact_number"],
             institution="PlaceTrack College",
             is_active=True,
-            notification_preferences=dict(DEFAULT_STUDENT_NOTIFICATION_PREFS),
+            notification_preferences=dict(DEFAULT_NOTIFICATION_PREFS),
+            admin_preferences=dict(DEFAULT_ADMIN_PREFS),
         )
         db.add(user)
         db.flush()
