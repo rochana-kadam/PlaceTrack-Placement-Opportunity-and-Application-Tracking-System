@@ -7,6 +7,7 @@
     search: new URLSearchParams(window.location.search).get("search") || "",
     status: "All",
     job_type: "All",
+    work_mode: "All",
     sort_by: "newest",
     page: 1,
     page_size: 5,
@@ -18,6 +19,7 @@
   const searchInput = document.querySelector("#opp-search");
   const statusSelect = document.querySelector("#opp-status-filter");
   const typeSelect = document.querySelector("#opp-type-filter");
+  const workModeSelect = document.querySelector("#opp-workmode-filter");
   const sortSelect = document.querySelector("#opp-sort");
   const tbody = document.querySelector("#opp-table-body");
   const errorBox = document.querySelector("#opp-error");
@@ -31,6 +33,7 @@
         search: state.search,
         status: state.status,
         job_type: state.job_type,
+        work_mode: state.work_mode,
         sort_by: state.sort_by,
         page: state.page,
         page_size: state.page_size,
@@ -232,6 +235,11 @@
   });
   typeSelect?.addEventListener("change", () => {
     state.job_type = typeSelect.value;
+    state.page = 1;
+    fetchList();
+  });
+  workModeSelect?.addEventListener("change", () => {
+    state.work_mode = workModeSelect.value;
     state.page = 1;
     fetchList();
   });
