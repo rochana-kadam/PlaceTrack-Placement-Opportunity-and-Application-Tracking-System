@@ -98,5 +98,25 @@
     fetchLogs();
   });
 
+  document.querySelector("#export-audit-csv-btn")?.addEventListener("click", async () => {
+    try {
+      const blob = await api.exportAuditLogsCsv({
+        search: state.search,
+        entity_type: state.entity_type || "All",
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tpo_audit_logs.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      api.showToast("Exported audit log CSV.");
+    } catch (err) {
+      api.showToast(err.message || "Unable to export audit logs.", "error");
+    }
+  });
+
   fetchLogs();
 })();
