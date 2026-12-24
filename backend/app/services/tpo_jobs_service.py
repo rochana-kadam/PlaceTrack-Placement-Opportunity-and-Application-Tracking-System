@@ -813,3 +813,62 @@ def delete_company(db: Session, company_id: int, actor: User) -> None:
         details=f"Removed company {name}",
     )
     db.commit()
+
+
+def close_expired_opportunities(db: Session, actor: User) -> dict:
+    """Close all Active opportunities whose application deadline has passed."""
+    from datetime import date
+
+    expired = db.scalars(
+        select(JobOpportunity).where(
+            JobOpportunity.status == "Active",
+            JobOpportunity.deadline < date.today(),
+        )
+    ).all()
+    closed_ids: list[int] = []
+    for job in expired:
+        job.status = "Closed"
+        closed_ids.append(job.id)
+        record_audit_log(
+            db,
+            actor_id=actor.id,
+            action="CLOSE_EXPIRED_OPPORTUNITY",
+            entity_type="job_opportunity",
+            entity_id=job.id,
+            details=f"Closed expired listing '{job.title}' at {job.company_name} (deadline {job.deadline.isoformat()}).",
+        )
+    db.commit()
+    return {"closed_count": len(closed_ids), "closed_ids": closed_ids}
+
+
+def export_opportunities_csv(db: Session, status_filter: str = "All") -> tuple[str, str]:
+    """Export managed job opportunities with eligibility thresholds as CSV."""
+    import csv
+    import io
+
+    stmt = select(JobOpportunity).order_by(JobOpportunity.deadline.asc(), JobOpportunity.id.desc())
+    if status_filter and status_filter != "All":
+        stmt = stmt.where(JobOpportunity.status == status_filter)
+    jobs = db.scalars(stmt).all()
+
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        ["ID", "Company", "Role Title", "Job Type", "Work Mode", "Location", "Package", "Deadline", "Status", "Verified"]
+    )
+    for job in jobs:
+        writer.writerow(
+            [
+                job.id,
+                job.company_name,
+                job.title,
+                job.job_type,
+                job.work_mode or "On-site",
+                job.location,
+                job.salary_package,
+                job.deadline.isoformat(),
+                job.status,
+                "Yes" if job.is_verified else "No",
+            ]
+        )
+    return buf.getvalue(), "tpo_opportunities_export.csv"
