@@ -88,3 +88,16 @@ class ApplicationDetailOut(BaseModel):
 class ApplicationStatusUpdateRequest(BaseModel):
     status: ApplicationStage
     remarks: str = Field(default="", max_length=500)
+
+
+class BulkApplicationStatusRequest(BaseModel):
+    application_ids: list[int] = Field(..., min_length=1, max_length=100)
+    status: ApplicationStage
+    remarks: str = Field(default="", max_length=500)
+
+
+class BulkApplicationStatusResponse(BaseModel):
+    requested_count: int
+    updated_count: int
+    skipped_count: int
+    updated_ids: list[int] = Field(default_factory=list)
