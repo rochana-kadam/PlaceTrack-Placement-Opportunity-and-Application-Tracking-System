@@ -69,9 +69,17 @@
       title
     )}</h2><button type="button" class="interview-modal-close" aria-label="Close dialog">×</button></header>${body}</section>`;
     document.body.append(backdrop);
-    backdrop.querySelector(".interview-modal-close").onclick = () => backdrop.remove();
+    const closeModal = () => {
+      document.removeEventListener("keydown", onEsc);
+      backdrop.remove();
+    };
+    const onEsc = (e) => {
+      if (e.key === "Escape") closeModal();
+    };
+    document.addEventListener("keydown", onEsc);
+    backdrop.querySelector(".interview-modal-close").onclick = closeModal;
     backdrop.addEventListener("click", (event) => {
-      if (event.target === backdrop) backdrop.remove();
+      if (event.target === backdrop) closeModal();
     });
     backdrop.querySelector("input,select,textarea,button:not(.interview-modal-close)")?.focus();
     return backdrop;
