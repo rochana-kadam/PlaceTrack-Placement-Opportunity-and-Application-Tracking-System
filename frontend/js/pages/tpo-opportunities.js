@@ -367,6 +367,33 @@
     }
   });
 
+  document.querySelector("#close-expired-opps-btn")?.addEventListener("click", async () => {
+    try {
+      const res = await api.closeExpiredOpportunities();
+      api.showToast(`Closed ${res.closed_count ?? 0} expired opportunity(ies).`);
+      fetchList();
+    } catch (err) {
+      api.showToast(err.message || "Unable to close expired opportunities.", "error");
+    }
+  });
+
+  document.querySelector("#export-opps-csv-btn")?.addEventListener("click", async () => {
+    try {
+      const blob = await api.exportOpportunitiesCsv({ status: state.status });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tpo_opportunities_export.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      api.showToast("Exported opportunities CSV.");
+    } catch (err) {
+      api.showToast(err.message || "Unable to export opportunities.", "error");
+    }
+  });
+
   api.getSettings()
     .then((settings) => {
       const preferredSize = settings?.admin_preferences?.records_per_page;
