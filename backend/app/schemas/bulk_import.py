@@ -22,3 +22,8 @@ class BatchEligibilityResult(BaseModel):
     eligible_count: int
     ineligible_count: int
     updated_count: int
+
+
+class BulkStudentCsvRequest(BaseModel):
+    csv_text: str = Field(..., min_length=5)
+    default_password: str = Field(default="Student@123", min_length=6, max_length=128)
