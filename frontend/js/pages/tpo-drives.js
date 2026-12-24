@@ -238,5 +238,22 @@
     }
   });
 
+  document.querySelector("#export-drives-csv-btn")?.addEventListener("click", async () => {
+    try {
+      const blob = await api.exportDrivesCsv();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tpo_campus_drives_export.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      api.showToast("Exported campus drives CSV.");
+    } catch (err) {
+      api.showToast(err.message || "Unable to export campus drives.", "error");
+    }
+  });
+
   loadAll();
 })();
