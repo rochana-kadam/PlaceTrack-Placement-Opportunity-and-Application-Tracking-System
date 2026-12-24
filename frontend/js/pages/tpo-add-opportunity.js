@@ -139,6 +139,10 @@
     await submitOpportunity("Active");
   });
 
+  form?.addEventListener("input", () => {
+    if (errorBox && !errorBox.hidden) errorBox.hidden = true;
+  });
+
   // Load companies autocomplete, dynamic courses, and edit data if editing
   api.listCompanies()
     .then((companies) => {
