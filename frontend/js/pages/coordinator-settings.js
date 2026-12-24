@@ -321,11 +321,23 @@
       }
     };
 
-    document.querySelector("#settings-logout").onclick = async () => {
-      if (!window.confirm("Log out of PlaceTrack?")) return;
-      await api.logout();
-      window.PlaceTrackAuth?.signOut?.();
-      window.location.href = "../index.html";
+    document.querySelector("#settings-logout").onclick = () => {
+      const dialog = document.querySelector("#coord-logout-dialog");
+      const cancelBtn = document.querySelector("#coord-logout-cancel");
+      const confirmBtn = document.querySelector("#coord-logout-confirm");
+      if (!dialog) return;
+      dialog.showModal();
+      cancelBtn.onclick = () => dialog.close();
+      dialog.onclick = (event) => {
+        if (event.target === dialog) dialog.close();
+      };
+      confirmBtn.onclick = async () => {
+        confirmBtn.disabled = true;
+        confirmBtn.textContent = "Logging out…";
+        await api.logout();
+        window.PlaceTrackAuth?.signOut?.();
+        window.location.href = "../index.html";
+      };
     };
 
     const deleteDialog = document.querySelector("#delete-dialog");

@@ -19,8 +19,8 @@
 .application-current-status > span { color:var(--muted); font-size:12px; line-height:20px; }
 .application-current-status strong { display:inline-flex; min-width:112px; min-height:32px; align-items:center; justify-content:center; padding:3px 10px; border-radius:6px; background:#edf3fa; color:#315e91; font-size:14px; font-weight:500; line-height:22px; }
 .application-current-status strong[data-status="assessment"], .application-current-status strong[data-status="interview"] { background:#fff5d8; color:#9a6b00; }
-.application-current-status strong[data-status="offer"], .application-current-status strong[data-status="selected"] { background:#e8f5ee; color:#28795f; }
-.application-current-status strong[data-status="rejected"] { background:#fbeff2; color:#a54356; }
+.application-current-status strong[data-status="offer"], .application-current-status strong[data-status="offer-accepted"], .application-current-status strong[data-status="selected"] { background:#e8f5ee; color:#28795f; }
+.application-current-status strong[data-status="rejected"], .application-current-status strong[data-status="offer-declined"] { background:#fbeff2; color:#a54356; }
 .application-current-status strong[data-status="withdrawn"] { background:#edf0f4; color:#64748b; }
 .application-overview-footer { display:flex; min-height:52px; grid-column:1 / -1; align-items:center; justify-content:space-between; gap:12px; margin-top:14px; border-top:1px solid #e2e8f0; color:var(--muted); font-size:13px; line-height:22px; }
 .application-overview-footer strong { color:#64748b; font-weight:400; }

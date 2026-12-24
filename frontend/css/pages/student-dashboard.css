@@ -125,8 +125,8 @@ html { scroll-behavior:smooth; }
 .status-pill--assessment, .status-pill--under-review { background:#fff4e6; color:#a76300; }
 .status-pill--shortlisted { background:#f2effb; color:#735ca8; }
 .status-pill--interview { background:#fff4e6; color:#a76300; }
-.status-pill--offer, .status-pill--selected { background:#e9f5ef; color:#287c51; }
-.status-pill--rejected { background:#fcebed; color:#b94a55; }
+.status-pill--offer, .status-pill--offer-accepted, .status-pill--selected { background:#e9f5ef; color:#287c51; }
+.status-pill--rejected, .status-pill--offer-declined { background:#fcebed; color:#b94a55; }
 .status-pill--withdrawn { background:#edf0f4; color:#64748b; }
 .events-card { min-width:0; min-height:420px; padding:16px 18px 18px; border:1px solid var(--dashboard-line); border-radius:12px; background:#fff; box-shadow:0 3px 10px rgb(23 45 75 / 4%); scroll-margin-top:98px; }
 .events-card .section-heading { margin-bottom:10px; }

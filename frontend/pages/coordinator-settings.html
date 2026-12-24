@@ -26,5 +26,14 @@
       <main class="tpo-content" id="content"></main>
     </div>
   </div>
+  <dialog class="coord-confirm-dialog" id="coord-logout-dialog" aria-labelledby="coord-logout-title">
+    <div class="coord-confirm-dialog__badge" aria-hidden="true">?</div>
+    <h2 id="coord-logout-title">Log out of PlaceTrack?</h2>
+    <p class="coord-confirm-dialog__text">You will need to sign in again to access the coordinator workspace.</p>
+    <div class="coord-confirm-dialog__actions">
+      <button type="button" class="coord-confirm-dialog__cancel" id="coord-logout-cancel">Cancel</button>
+      <button type="button" class="coord-confirm-dialog__confirm" id="coord-logout-confirm">Log out</button>
+    </div>
+  </dialog>
 </body>
 </html>
