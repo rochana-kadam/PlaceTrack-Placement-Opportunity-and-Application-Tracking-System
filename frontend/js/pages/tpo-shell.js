@@ -386,5 +386,24 @@
     });
   }
 
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      if (searchResults) searchResults.hidden = true;
+      if (profileMenu) profileMenu.hidden = true;
+      document.querySelectorAll(".tpo-modal-backdrop").forEach((el) => {
+        if (!el.hidden) el.hidden = true;
+      });
+    } else if (
+      event.key === "/" &&
+      !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName || "")
+    ) {
+      const searchBox = document.querySelector("#tpo-global-search");
+      if (searchBox) {
+        event.preventDefault();
+        searchBox.focus();
+      }
+    }
+  });
+
   window.PlaceTrackTpoShell = { renderPagination };
 })();
