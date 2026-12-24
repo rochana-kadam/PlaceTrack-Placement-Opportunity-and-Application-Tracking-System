@@ -118,6 +118,30 @@
   gap: 4px;
 }
 
+.tpo-analytics-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.tpo-analytics-chip {
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f8fafc;
+  font-size: 12px;
+  color: var(--navy);
+}
+
+@media print {
+  .tpo-sidebar,
+  .tpo-header,
+  .tpo-btn {
+    display: none !important;
+  }
+}
+
 .tpo-course-fill {
   width: 58px;
   border-radius: 6px 6px 0 0;
