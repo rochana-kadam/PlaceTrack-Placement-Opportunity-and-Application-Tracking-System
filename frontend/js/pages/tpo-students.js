@@ -119,10 +119,34 @@
         </td>
         <td><span class="${api.pillClass(st.placement_status)}">${api.escapeHtml(st.placement_status)}</span></td>
         <td>${st.placed_company ? api.escapeHtml(st.placed_company) : "—"}</td>
-        <td>
+        <td style="text-align:right;">
           <div class="tpo-row-actions">
-            <button class="tpo-mini-btn" type="button" data-view-stu="${st.id}">View</button>
-            <button class="tpo-mini-btn" type="button" data-edit-stu="${st.id}">Edit</button>
+            <button
+              class="tpo-stu-act-btn is-view"
+              type="button"
+              data-view-stu="${st.id}"
+              aria-label="View ${api.escapeHtml(st.name)}"
+              title="View profile &amp; applications"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <span>View</span>
+            </button>
+            <button
+              class="tpo-stu-act-btn is-edit"
+              type="button"
+              data-edit-stu="${st.id}"
+              aria-label="Edit ${api.escapeHtml(st.name)}"
+              title="Edit student details"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 20h9"/>
+                <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>
+              </svg>
+              <span>Edit</span>
+            </button>
           </div>
         </td>
       </tr>`
