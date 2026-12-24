@@ -96,7 +96,7 @@
     tbody.innerHTML = items
       .map(
         (app) => `
-      <tr>
+      <tr class="${state.selectedIds.has(app.id) ? "is-selected" : ""}">
         <td><input class="tpo-app-chk" type="checkbox" data-app-select="${app.id}" ${state.selectedIds.has(app.id) ? "checked" : ""} aria-label="Select application ${api.escapeHtml(app.student_name)}" /></td>
         <td>
           <a class="tpo-link" href="tpo-applicant-details.html?id=${app.id}">
@@ -287,6 +287,7 @@
     const checked = event.target.checked;
     document.querySelectorAll("[data-app-select]").forEach((chk) => {
       chk.checked = checked;
+      chk.closest("tr")?.classList.toggle("is-selected", checked);
       const id = Number(chk.dataset.appSelect);
       if (checked) state.selectedIds.add(id);
       else state.selectedIds.delete(id);
@@ -297,6 +298,7 @@
   document.addEventListener("change", (event) => {
     const chk = event.target.closest("[data-app-select]");
     if (!chk) return;
+    chk.closest("tr")?.classList.toggle("is-selected", chk.checked);
     const id = Number(chk.dataset.appSelect);
     if (chk.checked) state.selectedIds.add(id);
     else state.selectedIds.delete(id);
@@ -307,7 +309,10 @@
     state.selectedIds.clear();
     const selAll = document.querySelector("#apps-select-all");
     if (selAll) selAll.checked = false;
-    document.querySelectorAll("[data-app-select]").forEach((c) => (c.checked = false));
+    document.querySelectorAll("[data-app-select]").forEach((c) => {
+      c.checked = false;
+      c.closest("tr")?.classList.remove("is-selected");
+    });
     refreshBulkBar();
   });
 
