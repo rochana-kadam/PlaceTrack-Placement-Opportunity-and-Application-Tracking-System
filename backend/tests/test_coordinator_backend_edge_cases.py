@@ -68,4 +68,4 @@ def test_coordinator_interview_requires_shortlisted_stage(
             "meeting_link": "https://meet.example.com/test",
         },
     )
-    assert resp.status_code == 422
+    assert resp.status_code == 409
