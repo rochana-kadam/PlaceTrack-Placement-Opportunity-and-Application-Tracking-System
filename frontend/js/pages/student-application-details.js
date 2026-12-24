@@ -144,7 +144,7 @@
   const historyEmpty = document.querySelector("#status-history-empty");
   const toneFor = (status) => {
     const value = status.toLocaleLowerCase();
-    if (value.includes("reject")) return "rejected";
+    if (value.includes("reject") || value.includes("declin")) return "rejected";
     if (value.includes("withdraw")) return "withdrawn";
     if (["offer", "selected", "shortlisted"].some((name) => value.includes(name))) return "success";
     if (value.includes("assessment") || value.includes("review")) return "review";
