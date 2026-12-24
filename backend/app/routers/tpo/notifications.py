@@ -49,6 +49,17 @@ def mark_all_read(
     return {"marked_read": updated}
 
 
+@router.post("/scan-deadlines")
+def scan_upcoming_deadlines(
+    days_ahead: int = Query(default=7, ge=1, le=30),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_tpo),
+) -> dict[str, int]:
+    return tpo_notifications_settings_service.generate_deadline_alerts(
+        db, current_user, days_ahead=days_ahead
+    )
+
+
 @router.delete("/{notification_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_notification(
     notification_id: int,
