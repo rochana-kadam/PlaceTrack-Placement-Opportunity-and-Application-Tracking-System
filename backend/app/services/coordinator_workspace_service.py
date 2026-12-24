@@ -31,20 +31,23 @@ from app.schemas.coordinator import (
     StatusBreakdownItem,
 )
 from app.services.audit_service import record_audit_log
+from app.services.tpo_applications_service import sync_student_offer_state
 
 ALLOWED_TRANSITIONS: dict[str, list[str]] = {
-    "Applied": ["Under Review", "Shortlisted", "Assessment", "Interview", "Selected", "Offer", "Rejected", "Withdrawn"],
-    "Under Review": ["Shortlisted", "Assessment", "Interview", "Selected", "Offer", "Rejected", "Withdrawn"],
-    "Assessment": ["Shortlisted", "Interview", "Selected", "Offer", "Rejected", "Withdrawn"],
-    "Shortlisted": ["Assessment", "Interview", "Selected", "Offer", "Rejected", "Withdrawn"],
-    "Interview": ["Selected", "Offer", "Rejected", "Withdrawn"],
-    "Selected": ["Withdrawn"],
-    "Offer": ["Withdrawn"],
+    "Applied": ["Under Review", "Shortlisted", "Assessment", "Interview", "Selected", "Offer", "Offer Accepted", "Offer Declined", "Rejected", "Withdrawn"],
+    "Under Review": ["Shortlisted", "Assessment", "Interview", "Selected", "Offer", "Offer Accepted", "Offer Declined", "Rejected", "Withdrawn"],
+    "Assessment": ["Shortlisted", "Interview", "Selected", "Offer", "Offer Accepted", "Offer Declined", "Rejected", "Withdrawn"],
+    "Shortlisted": ["Assessment", "Interview", "Selected", "Offer", "Offer Accepted", "Offer Declined", "Rejected", "Withdrawn"],
+    "Interview": ["Selected", "Offer", "Offer Accepted", "Offer Declined", "Rejected", "Withdrawn"],
+    "Selected": ["Offer Accepted", "Offer Declined", "Withdrawn"],
+    "Offer": ["Offer Accepted", "Offer Declined", "Withdrawn"],
+    "Offer Accepted": ["Offer Declined", "Withdrawn"],
+    "Offer Declined": [],
     "Rejected": [],
     "Withdrawn": [],
 }
 
-TERMINAL_TRANSITIONS: set[str] = {"Rejected", "Withdrawn"}
+TERMINAL_TRANSITIONS: set[str] = {"Offer Declined", "Rejected", "Withdrawn"}
 
 
 def coordinator_summary(user: User) -> CoordinatorSummaryOut:
@@ -335,27 +338,15 @@ def review_application(
         )
     )
 
-    if target_status == "Selected":
-        app.student.placement_status = "Placed"
-        app.student.placed_company = app.job.company_name
-        app.student.placed_month = datetime.now(timezone.utc).strftime("%b")
-    elif previous_status == "Selected" and target_status != "Selected":
-        other_selected = db.scalar(
-            select(Application)
-            .where(
-                Application.student_id == app.student_id,
-                Application.id != app.id,
-                Application.status == "Selected",
-            )
-            .options(joinedload(Application.job))
-        )
-        if other_selected:
-            app.student.placement_status = "Placed"
-            app.student.placed_company = other_selected.job.company_name
-        else:
-            app.student.placement_status = "Not Placed"
-            app.student.placed_company = None
-            app.student.placed_month = None
+    sync_student_offer_state(
+        db=db,
+        application_id=app.id,
+        student=app.student,
+        job=app.job,
+        previous_status=previous_status,
+        new_status=target_status,
+        month_label=datetime.now(timezone.utc).strftime("%b"),
+    )
 
     # Notify student of status update
     db.add(
