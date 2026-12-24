@@ -695,6 +695,7 @@ body {
 }
 
 .tpo-pill--selected,
+.tpo-pill--offer-accepted,
 .tpo-pill--active,
 .tpo-pill--placed {
   background: var(--success-bg);
@@ -702,6 +703,7 @@ body {
 }
 
 .tpo-pill--rejected,
+.tpo-pill--offer-declined,
 .tpo-pill--closed {
   background: var(--danger-bg);
   color: var(--danger);

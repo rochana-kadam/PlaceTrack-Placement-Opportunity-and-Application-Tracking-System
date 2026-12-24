@@ -12,6 +12,8 @@ CoordinatorAppStatus = Literal[
     "Interview",
     "Offer",
     "Selected",
+    "Offer Accepted",
+    "Offer Declined",
     "Rejected",
     "Withdrawn",
 ]

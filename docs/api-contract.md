@@ -93,7 +93,7 @@ Student endpoints (`/api/v1/student/...`) require a valid JWT and student role, 
 |---|---|---|---|
 | `GET` | `/api/v1/tpo/applications` | TPO | List applications with `search`, `opportunity_id`, `status`, `course`, `sort_by`, `page`, `page_size` and KPI counts |
 | `GET` | `/api/v1/tpo/applications/{id}` | TPO | Get full applicant profile, academic info, skills/resume, and chronological status history |
-| `PATCH` | `/api/v1/tpo/applications/{id}/status` | TPO | Update status, append `ApplicationStatusHistory`, recalculate student placement status when toggled off `Selected`, notify, and record `AuditLog` |
+| `PATCH` | `/api/v1/tpo/applications/{id}/status` | TPO | Update status (including `Offer Accepted` locking `is_eligible=False` and `Offer Declined` restoring eligibility if no accepted offer remains), append `ApplicationStatusHistory`, notify, and record `AuditLog` |
 | `PATCH` | `/api/v1/tpo/applications/bulk-status` | TPO | Batch-update status across up to 100 application IDs with history, notifications, and `AuditLog` |
 | `GET` | `/api/v1/tpo/applications/export` | TPO | Export filtered applications (`search`, `opportunity_id`, `status`, `course`) as CSV |
 | `GET` | `/api/v1/tpo/applications/{id}/resume` | TPO | Download / preview student's uploaded resume PDF |
@@ -151,7 +151,7 @@ All Coordinator routes require `Authorization: Bearer <access_token>` with `role
 | `GET` | `/api/v1/coordinator/applications/export` | Coordinator | Export assignment-scoped applications (`status`, `search`) as CSV |
 | `GET` | `/api/v1/coordinator/applications/pending-scheduling` | Coordinator | List `Shortlisted` applications without an active interview schedule |
 | `GET` | `/api/v1/coordinator/applications/{id}` | Coordinator | Full applicant profile, academics, skills, certifications, resume metadata, and status history |
-| `PATCH` | `/api/v1/coordinator/applications/{id}/status` | Coordinator | Validate transition, map `Offer` → `Selected`, append history, notify student, and record `AuditLog` |
+| `PATCH` | `/api/v1/coordinator/applications/{id}/status` | Coordinator | Validate transition (`Offer` → `Selected`; `Offer Accepted` locks `is_eligible=False`; `Offer Declined` unlocks if `backlogs==0`), append history, notify student, and record `AuditLog` |
 | `GET` | `/api/v1/coordinator/applications/{id}/resume` | Coordinator | View/download student resume PDF (`?download=true`) |
 | `GET` | `/api/v1/coordinator/interviews` | Coordinator | Interview overview metrics, scheduled list, and pending scheduling queue |
 | `GET` | `/api/v1/coordinator/interviews/export` | Coordinator | Export coordinator-scheduled interviews and results as CSV |

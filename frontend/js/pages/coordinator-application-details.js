@@ -15,9 +15,9 @@
       ? "applied"
       : s === "Under Review"
         ? "review"
-        : ["Shortlisted", "Offer", "Selected"].includes(s)
+        : ["Shortlisted", "Offer", "Selected", "Offer Accepted"].includes(s)
           ? "shortlisted"
-          : s === "Rejected"
+          : ["Rejected", "Offer Declined"].includes(s)
             ? "rejected"
             : s === "Withdrawn"
               ? "withdrawn"

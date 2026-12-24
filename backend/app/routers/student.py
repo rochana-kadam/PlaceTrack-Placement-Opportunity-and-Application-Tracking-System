@@ -653,7 +653,7 @@ def dashboard(user:User=Depends(get_current_user),db:Session=Depends(get_db)):
         "total_applications": len(apps),
         "under_review": sum(s=="Assessment" for s in mapped_statuses),
         "interviews": sum(s=="Interview" for s in mapped_statuses),
-        "offers": sum(s=="Offer" for s in mapped_statuses),
+        "offers": sum(s in ("Offer", "Offer Accepted") for s in mapped_statuses),
         "recent_applications": [application_out(a) for a in apps[:5]],
         "recent_notifications": [{"id":n.id,"title":n.title,"message":n.message,"is_read":n.is_read,"created_at":n.created_at} for n in notes],
         "upcoming_deadlines": [opportunity_out(j) for j in upcoming_deadlines],
