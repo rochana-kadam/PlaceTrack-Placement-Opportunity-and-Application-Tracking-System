@@ -16,13 +16,16 @@ from app.schemas.application import ApplicationRowOut
 from app.schemas.opportunity import DriveOut
 from app.schemas.tpo_misc import (
     CompanyPlacementItem,
+    CourseConversionItem,
     CoursePlacementItem,
     DashboardKPIs,
     DashboardResponse,
     MonthlyTrendItem,
+    PlacementAnalyticsBreakdownResponse,
     ReportKPIs,
     ReportsResponse,
     StageCount,
+    WorkModeBreakdownItem,
 )
 
 DASHBOARD_STAGES = ["Applied", "Shortlisted", "Interview", "Selected", "Rejected"]
@@ -266,3 +269,66 @@ def export_report_csv(db: Session, report_type: str, academic_year: str = "2026â
             app.applied_at.strftime("%Y-%m-%d"),
         ])
     return output.getvalue(), "application_status_report.csv"
+
+
+def get_placement_analytics_breakdown(
+    db: Session,
+    academic_year: str = "2026â€“2027",
+) -> PlacementAnalyticsBreakdownResponse:
+    """Compute work-mode distribution, job-type counts, and course conversion ratios."""
+    all_students = db.scalars(select(StudentProfile)).all()
+    if academic_year and academic_year != "All Years":
+        students = [s for s in all_students if s.academic_year == academic_year]
+    else:
+        students = all_students
+
+    course_groups: dict[str, dict[str, int]] = {}
+    for prof in students:
+        bucket = course_groups.setdefault(
+            prof.course, {"total": 0, "eligible": 0, "placed": 0}
+        )
+        bucket["total"] += 1
+        if prof.is_eligible:
+            bucket["eligible"] += 1
+        if prof.placement_status == "Placed":
+            bucket["placed"] += 1
+
+    course_conversion = []
+    for course_name, counts in sorted(course_groups.items()):
+        denom = counts["eligible"] or counts["total"]
+        rate = round((counts["placed"] / denom) * 100, 1) if denom else 0.0
+        course_conversion.append(
+            CourseConversionItem(
+                course=course_name,
+                total_students=counts["total"],
+                eligible_students=counts["eligible"],
+                placed_students=counts["placed"],
+                conversion_rate=rate,
+            )
+        )
+
+    jobs = db.scalars(select(JobOpportunity)).all()
+    apps = db.scalars(select(Application).options(joinedload(Application.job))).all()
+    mode_opps: Counter[str] = Counter((job.work_mode or "On-site") for job in jobs)
+    mode_apps: Counter[str] = Counter(
+        (app.job.work_mode or "On-site") for app in apps if app.job is not None
+    )
+    all_modes = sorted(set(mode_opps.keys()) | {"On-site", "Hybrid", "Remote"})
+    work_mode_breakdown = [
+        WorkModeBreakdownItem(
+            work_mode=mode,
+            opportunities_count=mode_opps.get(mode, 0),
+            applications_count=mode_apps.get(mode, 0),
+        )
+        for mode in all_modes
+    ]
+
+    full_time_count = sum(1 for job in jobs if job.job_type == "Full-time")
+    internship_count = sum(1 for job in jobs if job.job_type == "Internship")
+    return PlacementAnalyticsBreakdownResponse(
+        academic_year=academic_year,
+        work_mode_breakdown=work_mode_breakdown,
+        course_conversion=course_conversion,
+        full_time_count=full_time_count,
+        internship_count=internship_count,
+    )
