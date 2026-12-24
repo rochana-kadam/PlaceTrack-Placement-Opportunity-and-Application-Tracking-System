@@ -853,6 +853,7 @@ def export_coordinator_interviews_csv(db: Session, coordinator: User) -> tuple[s
 
     workspace = get_interview_workspace(db, coordinator)
     buf = io.StringIO()
+    buf.write("\ufeff")
     writer = csv.writer(buf)
     writer.writerow(
         ["Interview ID", "Application Code", "Student", "Company", "Role", "Round", "Date", "Time", "Mode", "Status", "Result"]

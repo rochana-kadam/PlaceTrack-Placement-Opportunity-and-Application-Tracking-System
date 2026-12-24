@@ -401,6 +401,7 @@ def export_applications_csv(
         page_size=5000,
     )
     buf = io.StringIO()
+    buf.write("\ufeff")
     writer = csv.writer(buf)
     writer.writerow(
         ["Application Code", "Student Code", "Student Name", "Course", "Company", "Role", "Status", "Applied Date"]

@@ -214,8 +214,9 @@ def get_placement_reports(db: Session, academic_year: str = "2026–2027") -> Re
 
 
 def export_report_csv(db: Session, report_type: str, academic_year: str = "2026–2027") -> tuple[str, str]:
-    """Generate CSV content and filename for student, company, or application reports."""
+    """Generate UTF-8 BOM CSV content and filename for student, company, or application reports."""
     output = io.StringIO()
+    output.write("\ufeff")
     writer = csv.writer(output)
 
     if report_type == "students":

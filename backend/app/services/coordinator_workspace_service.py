@@ -532,6 +532,7 @@ def export_assigned_applications_csv(
 
     rows = list_applications(db, coordinator, status_filter=status_filter, search=search)
     buf = io.StringIO()
+    buf.write("\ufeff")
     writer = csv.writer(buf)
     writer.writerow(
         ["ID", "Application Code", "Student Code", "Student Name", "Course", "Company", "Role", "Status", "Applied At"]
