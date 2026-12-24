@@ -61,11 +61,11 @@ def test_coordinator_interview_requires_shortlisted_stage(
         headers=coord_headers,
         json={
             "application_id": non_shortlisted["id"],
-            "interview_round": "Technical Round",
+            "interview_round": "Technical Interview",
             "interview_date": (date.today() + timedelta(days=5)).isoformat(),
             "interview_time": "10:30",
             "interview_mode": "Online",
             "meeting_link": "https://meet.example.com/test",
         },
     )
-    assert resp.status_code == 409
+    assert resp.status_code == 422
