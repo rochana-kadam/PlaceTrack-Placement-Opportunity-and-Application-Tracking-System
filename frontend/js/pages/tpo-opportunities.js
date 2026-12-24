@@ -7,6 +7,7 @@
     search: new URLSearchParams(window.location.search).get("search") || "",
     status: "All",
     job_type: "All",
+    work_mode: "All",
     sort_by: "newest",
     page: 1,
     page_size: 5,
@@ -18,6 +19,7 @@
   const searchInput = document.querySelector("#opp-search");
   const statusSelect = document.querySelector("#opp-status-filter");
   const typeSelect = document.querySelector("#opp-type-filter");
+  const workModeSelect = document.querySelector("#opp-workmode-filter");
   const sortSelect = document.querySelector("#opp-sort");
   const tbody = document.querySelector("#opp-table-body");
   const errorBox = document.querySelector("#opp-error");
@@ -31,6 +33,7 @@
         search: state.search,
         status: state.status,
         job_type: state.job_type,
+        work_mode: state.work_mode,
         sort_by: state.sort_by,
         page: state.page,
         page_size: state.page_size,
@@ -235,6 +238,11 @@
     state.page = 1;
     fetchList();
   });
+  workModeSelect?.addEventListener("change", () => {
+    state.work_mode = workModeSelect.value;
+    state.page = 1;
+    fetchList();
+  });
   sortSelect?.addEventListener("change", () => {
     state.sort_by = sortSelect.value;
     state.page = 1;
@@ -364,6 +372,33 @@
       fetchList();
     } catch (err) {
       api.showToast(err.message, "error");
+    }
+  });
+
+  document.querySelector("#close-expired-opps-btn")?.addEventListener("click", async () => {
+    try {
+      const res = await api.closeExpiredOpportunities();
+      api.showToast(`Closed ${res.closed_count ?? 0} expired opportunity(ies).`);
+      fetchList();
+    } catch (err) {
+      api.showToast(err.message || "Unable to close expired opportunities.", "error");
+    }
+  });
+
+  document.querySelector("#export-opps-csv-btn")?.addEventListener("click", async () => {
+    try {
+      const blob = await api.exportOpportunitiesCsv({ status: state.status });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tpo_opportunities_export.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      api.showToast("Exported opportunities CSV.");
+    } catch (err) {
+      api.showToast(err.message || "Unable to export opportunities.", "error");
     }
   });
 

@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -25,4 +25,23 @@ def list_audit_logs(
         entity_type=entity_type,
         page=page,
         page_size=page_size,
+    )
+
+
+@router.get("/export")
+def export_audit_logs(
+    search: str = Query(default=""),
+    entity_type: str = Query(default="All"),
+    db: Session = Depends(get_db),
+    _: User = Depends(require_tpo),
+) -> Response:
+    csv_text, filename = tpo_misc_service.export_audit_logs_csv(
+        db=db,
+        search=search,
+        entity_type=entity_type,
+    )
+    return Response(
+        content=csv_text,
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )

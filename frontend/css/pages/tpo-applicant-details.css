@@ -274,3 +274,18 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media print {
+  .tpo-sidebar,
+  .tpo-header,
+  .tpo-back-link,
+  .tpo-applicant-banner__right .tpo-btn,
+  .tpo-resume-actions {
+    display: none !important;
+  }
+
+  .tpo-app {
+    display: block;
+    background: #fff;
+  }
+}

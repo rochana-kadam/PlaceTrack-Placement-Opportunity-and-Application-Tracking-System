@@ -53,3 +53,29 @@
     grid-template-columns: 1fr;
   }
 }
+
+.tpo-apps-bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  background: #eff6ff;
+}
+
+.tpo-apps-bulk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.tpo-app-chk {
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+}

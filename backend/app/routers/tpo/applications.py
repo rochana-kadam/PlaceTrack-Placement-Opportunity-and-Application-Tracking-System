@@ -8,6 +8,8 @@ from app.schemas.application import (
     ApplicationDetailOut,
     ApplicationListResponse,
     ApplicationStatusUpdateRequest,
+    BulkApplicationStatusRequest,
+    BulkApplicationStatusResponse,
 )
 from app.services import tpo_applications_service
 
@@ -36,6 +38,38 @@ def list_applications(
         page=page,
         page_size=page_size,
     )
+
+
+@router.get("/export")
+def export_applications(
+    search: str = Query(default=""),
+    opportunity_id: int | None = Query(default=None),
+    status_filter: str = Query(default="All", alias="status"),
+    course: str = Query(default="All"),
+    db: Session = Depends(get_db),
+    _: User = Depends(require_tpo),
+) -> Response:
+    csv_text, filename = tpo_applications_service.export_applications_csv(
+        db=db,
+        search=search,
+        opportunity_id=opportunity_id,
+        status_filter=status_filter,
+        course=course,
+    )
+    return Response(
+        content=csv_text,
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.patch("/bulk-status", response_model=BulkApplicationStatusResponse)
+def bulk_update_status(
+    payload: BulkApplicationStatusRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_tpo),
+) -> BulkApplicationStatusResponse:
+    return tpo_applications_service.bulk_update_application_status(db, payload, current_user)
 
 
 @router.get("/{application_id}", response_model=ApplicationDetailOut)

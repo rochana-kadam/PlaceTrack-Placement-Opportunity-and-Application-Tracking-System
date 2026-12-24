@@ -313,6 +313,98 @@
     }
   });
 
+  function triggerBlobDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  const importModal = document.querySelector("#stu-import-modal");
+  const csvFileInput = document.querySelector("#stu-csv-file");
+  const csvResultBox = document.querySelector("#stu-csv-result");
+  const csvErrorsBox = document.querySelector("#stu-csv-errors");
+
+  document.querySelector("#import-csv-btn")?.addEventListener("click", () => {
+    if (csvResultBox) csvResultBox.hidden = true;
+    if (csvErrorsBox) csvErrorsBox.hidden = true;
+    if (csvFileInput) csvFileInput.value = "";
+    if (importModal) importModal.hidden = false;
+  });
+
+  document.querySelector("#close-stu-import")?.addEventListener("click", () => {
+    if (importModal) importModal.hidden = true;
+  });
+
+  document.querySelector("#download-csv-template-btn")?.addEventListener("click", async () => {
+    try {
+      const blob = await api.downloadStudentImportTemplate();
+      triggerBlobDownload(blob, "placetrack_students_template.csv");
+    } catch (err) {
+      api.showToast(err.message || "Unable to download template.", "error");
+    }
+  });
+
+  document.querySelector("#run-csv-import-btn")?.addEventListener("click", async () => {
+    const file = csvFileInput?.files?.[0];
+    if (!file) {
+      api.showToast("Select a CSV file before uploading.", "error");
+      return;
+    }
+    try {
+      const csvText = await file.text();
+      const result = await api.importStudentsCsv({ csv_text: csvText });
+      if (csvResultBox) {
+        csvResultBox.textContent = `Processed ${result.total_rows} rows: ${result.created_count} created, ${result.error_count} skipped.`;
+        csvResultBox.hidden = false;
+      }
+      if (csvErrorsBox) {
+        if (result.errors?.length) {
+          csvErrorsBox.innerHTML = result.errors
+            .map((e) => `<div>Row ${e.row_number}: ${api.escapeHtml(e.reason)}</div>`)
+            .join("");
+          csvErrorsBox.hidden = false;
+        } else {
+          csvErrorsBox.hidden = true;
+        }
+      }
+      api.showToast(`Imported ${result.created_count} student record(s).`);
+      fetchStudents();
+    } catch (err) {
+      api.showToast(err.message || "CSV import failed.", "error");
+    }
+  });
+
+  document.querySelector("#export-students-btn")?.addEventListener("click", async () => {
+    try {
+      const blob = await api.exportStudentsCsv({
+        search: state.search,
+        course: state.course,
+        academic_year: state.academic_year,
+        placement_status: state.placement_status,
+        eligibility: state.eligibility,
+      });
+      triggerBlobDownload(blob, "tpo_students_export.csv");
+      api.showToast("Exported student records CSV.");
+    } catch (err) {
+      api.showToast(err.message || "Failed to export students CSV.", "error");
+    }
+  });
+
+  document.querySelector("#recalc-elig-btn")?.addEventListener("click", async () => {
+    try {
+      const res = await api.recalculateStudentEligibility();
+      api.showToast(`Synced ${res.evaluated_students} students (${res.updated_count} updated).`);
+      fetchStudents();
+    } catch (err) {
+      api.showToast(err.message || "Eligibility sync failed.", "error");
+    }
+  });
+
   api.getSettings()
     .then((settings) => {
       const preferredSize = settings?.admin_preferences?.records_per_page;

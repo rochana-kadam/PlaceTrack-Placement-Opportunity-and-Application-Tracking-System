@@ -121,6 +121,7 @@ def list_opportunities(
     search: str = "",
     status_filter: str = "All",
     job_type: str = "All",
+    work_mode: str = "All",
     sort_by: str = "newest",
     page: int = 1,
     page_size: int = 5,
@@ -148,6 +149,8 @@ def list_opportunities(
         stmt = stmt.where(JobOpportunity.status == status_filter)
     if job_type and job_type != "All":
         stmt = stmt.where(JobOpportunity.job_type == job_type)
+    if work_mode and work_mode != "All":
+        stmt = stmt.where(JobOpportunity.work_mode == work_mode)
 
     if sort_by in ("deadline_asc", "deadline"):
         stmt = stmt.order_by(JobOpportunity.deadline.asc())
@@ -546,8 +549,20 @@ def get_eligible_students_for_opportunity(db: Session, opportunity_id: int) -> l
     return eligible
 
 
-def list_drives(db: Session) -> list[DriveOut]:
-    drives = db.scalars(select(CampusDrive).order_by(CampusDrive.drive_date.asc())).all()
+def list_drives(
+    db: Session,
+    upcoming_only: bool = False,
+    activity_type: str = "All",
+) -> list[DriveOut]:
+    """List scheduled campus placement drives sorted chronologically."""
+    from datetime import date
+
+    stmt = select(CampusDrive).order_by(CampusDrive.drive_date.asc())
+    if upcoming_only:
+        stmt = stmt.where(CampusDrive.drive_date >= date.today())
+    if activity_type and activity_type != "All":
+        stmt = stmt.where(CampusDrive.activity_type == activity_type)
+    drives = db.scalars(stmt).all()
     return [
         DriveOut(
             id=d.id,
@@ -561,6 +576,34 @@ def list_drives(db: Session) -> list[DriveOut]:
         )
         for d in drives
     ]
+
+
+def export_drives_csv(
+    db: Session,
+    upcoming_only: bool = False,
+    activity_type: str = "All",
+) -> tuple[str, str]:
+    """Export campus placement drives schedule as a downloadable CSV."""
+    import csv
+    import io
+
+    rows = list_drives(db, upcoming_only=upcoming_only, activity_type=activity_type)
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["ID", "Company", "Title", "Date", "Time", "Location", "Activity Type"])
+    for d in rows:
+        writer.writerow(
+            [
+                d.id,
+                d.company_name or "",
+                d.title,
+                d.drive_date.isoformat(),
+                d.time_label,
+                d.location,
+                d.activity_type,
+            ]
+        )
+    return buf.getvalue(), "tpo_campus_drives_export.csv"
 
 
 def create_drive(db: Session, payload: DriveCreate, actor: User) -> DriveOut:
@@ -680,9 +723,21 @@ def delete_drive(db: Session, drive_id: int, actor: User) -> None:
     db.commit()
 
 
-def list_companies(db: Session) -> list[CompanyOut]:
+def list_companies(
+    db: Session,
+    search: str = "",
+    industry: str = "All",
+) -> list[CompanyOut]:
     """List all recruiting companies with opportunity, drive, and selection counts."""
-    companies = db.scalars(select(Company).order_by(Company.name.asc())).all()
+    stmt = select(Company).order_by(Company.name.asc())
+    if search.strip():
+        term = f"%{search.strip()}%"
+        stmt = stmt.where(
+            or_(Company.name.ilike(term), Company.industry.ilike(term))
+        )
+    if industry and industry != "All":
+        stmt = stmt.where(Company.industry == industry)
+    companies = db.scalars(stmt).all()
     jobs = db.scalars(select(JobOpportunity)).all()
     drives = db.scalars(select(CampusDrive)).all()
     placed_students = db.scalars(
@@ -813,3 +868,62 @@ def delete_company(db: Session, company_id: int, actor: User) -> None:
         details=f"Removed company {name}",
     )
     db.commit()
+
+
+def close_expired_opportunities(db: Session, actor: User) -> dict:
+    """Close all Active opportunities whose application deadline has passed."""
+    from datetime import date
+
+    expired = db.scalars(
+        select(JobOpportunity).where(
+            JobOpportunity.status == "Active",
+            JobOpportunity.deadline < date.today(),
+        )
+    ).all()
+    closed_ids: list[int] = []
+    for job in expired:
+        job.status = "Closed"
+        closed_ids.append(job.id)
+        record_audit_log(
+            db,
+            actor_id=actor.id,
+            action="CLOSE_EXPIRED_OPPORTUNITY",
+            entity_type="job_opportunity",
+            entity_id=job.id,
+            details=f"Closed expired listing '{job.title}' at {job.company_name} (deadline {job.deadline.isoformat()}).",
+        )
+    db.commit()
+    return {"closed_count": len(closed_ids), "closed_ids": closed_ids}
+
+
+def export_opportunities_csv(db: Session, status_filter: str = "All") -> tuple[str, str]:
+    """Export managed job opportunities with eligibility thresholds as CSV."""
+    import csv
+    import io
+
+    stmt = select(JobOpportunity).order_by(JobOpportunity.deadline.asc(), JobOpportunity.id.desc())
+    if status_filter and status_filter != "All":
+        stmt = stmt.where(JobOpportunity.status == status_filter)
+    jobs = db.scalars(stmt).all()
+
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        ["ID", "Company", "Role Title", "Job Type", "Work Mode", "Location", "Package", "Deadline", "Status", "Verified"]
+    )
+    for job in jobs:
+        writer.writerow(
+            [
+                job.id,
+                job.company_name,
+                job.title,
+                job.job_type,
+                job.work_mode or "On-site",
+                job.location,
+                job.salary_package,
+                job.deadline.isoformat(),
+                job.status,
+                "Yes" if job.is_verified else "No",
+            ]
+        )
+    return buf.getvalue(), "tpo_opportunities_export.csv"

@@ -100,3 +100,35 @@
     grid-template-columns: 1fr;
   }
 }
+
+.tpo-stu-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.tpo-csv-drop {
+  padding: 16px;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 10px;
+  background: #f8fafc;
+  text-align: center;
+}
+
+.tpo-csv-summary {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+  color: #1e3a8a;
+  font-size: 13px;
+}
+
+.tpo-csv-errors {
+  margin-top: 8px;
+  max-height: 150px;
+  overflow-y: auto;
+  font-size: 12px;
+  color: var(--danger);
+}

@@ -304,3 +304,96 @@ def list_student_applications(db: Session, student_id: int) -> list[ApplicationR
         )
         for app in apps
     ]
+
+
+def export_students_csv(
+    db: Session,
+    search: str = "",
+    course: str = "All",
+    academic_year: str = "All Years",
+    placement_status: str = "All",
+    eligibility: str = "All",
+) -> tuple[str, str]:
+    """Export filtered student profiles and academic metrics as a downloadable CSV."""
+    import csv
+    import io
+
+    result = list_students(
+        db=db,
+        search=search,
+        course=course,
+        academic_year=academic_year,
+        placement_status=placement_status,
+        eligibility=eligibility,
+        sort_by="name_asc",
+        page=1,
+        page_size=5000,
+    )
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        [
+            "Student Code",
+            "Name",
+            "Email",
+            "Course",
+            "Academic Year",
+            "Semester",
+            "10th %",
+            "12th %",
+            "Grad %",
+            "Backlogs",
+            "Eligible",
+            "Placement Status",
+            "Placed Company",
+        ]
+    )
+    for item in result.items:
+        writer.writerow(
+            [
+                item.student_code,
+                item.name,
+                item.email,
+                item.course,
+                item.academic_year,
+                item.current_semester,
+                item.tenth_pct,
+                item.twelfth_pct,
+                item.grad_pct,
+                item.backlogs,
+                "Yes" if item.is_eligible else "No",
+                item.placement_status,
+                item.placed_company or "",
+            ]
+        )
+    return buf.getvalue(), "tpo_students_export.csv"
+
+
+def recalculate_all_student_eligibility(db: Session, actor: User) -> dict[str, int]:
+    """Recompute student is_eligible flags consistently from active backlog counts."""
+    profiles = db.scalars(select(StudentProfile).options(joinedload(StudentProfile.user))).all()
+    updated = 0
+    eligible_count = 0
+    for prof in profiles:
+        expected = prof.backlogs == 0
+        if prof.is_eligible != expected:
+            prof.is_eligible = expected
+            updated += 1
+        if expected:
+            eligible_count += 1
+    if updated > 0:
+        record_audit_log(
+            db,
+            actor_id=actor.id,
+            action="RECALCULATE_ELIGIBILITY",
+            entity_type="student_profile",
+            entity_id=None,
+            details=f"Evaluated {len(profiles)} students; updated {updated} eligibility flag(s).",
+        )
+    db.commit()
+    return {
+        "evaluated_students": len(profiles),
+        "eligible_count": eligible_count,
+        "ineligible_count": len(profiles) - eligible_count,
+        "updated_count": updated,
+    }

@@ -34,6 +34,9 @@
               <p>Maintain recruiting partners and schedule campus placement events.</p>
             </div>
             <div class="tpo-drives-actions">
+              <button class="tpo-btn tpo-btn--secondary" id="export-drives-csv-btn" type="button">
+                Export Drives CSV
+              </button>
               <button class="tpo-btn tpo-btn--secondary" id="add-company-btn" type="button">
                 + Add Company
               </button>
@@ -83,12 +86,21 @@
                 Partner Companies <span class="tpo-tab-count" id="tab-companies-count">0</span>
               </button>
             </div>
-            <input
-              id="drives-search"
-              class="tpo-control tpo-drives-search"
-              type="text"
-              placeholder="Search drives or companies..."
-            />
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+              <select id="drives-type-filter" class="tpo-control" style="width:auto;min-width:150px;">
+                <option value="All">All Activity Types</option>
+                <option value="Drive">Campus Drive</option>
+                <option value="Interview">Interview</option>
+                <option value="Assessment">Assessment</option>
+                <option value="Workshop">Workshop</option>
+              </select>
+              <input
+                id="drives-search"
+                class="tpo-control tpo-drives-search"
+                type="text"
+                placeholder="Search drives or companies..."
+              />
+            </div>
           </div>
 
           <!-- Drives Panel -->

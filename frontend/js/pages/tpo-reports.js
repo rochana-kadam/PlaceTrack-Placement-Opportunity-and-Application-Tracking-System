@@ -168,6 +168,24 @@
     });
   }
 
+  function renderAnalyticsSummary(ana) {
+    const host = document.querySelector("#rep-analytics-meta");
+    if (!host || !ana) return;
+    const modeChips = (ana.work_mode_breakdown || []).map(
+      (m) => `<span class="tpo-analytics-chip"><strong>${api.escapeHtml(m.work_mode)}:</strong> ${m.opportunities_count} roles / ${m.applications_count} apps</span>`
+    );
+    const courseChips = (ana.course_conversion || []).map(
+      (c) => `<span class="tpo-analytics-chip"><strong>${api.escapeHtml(c.course)}:</strong> ${c.placed_students}/${c.eligible_students} placed (${c.conversion_rate}%)</span>`
+    );
+    host.innerHTML = [
+      `<span class="tpo-analytics-chip"><strong>Role Mix:</strong> ${ana.full_time_count ?? 0} Full-time · ${ana.internship_count ?? 0} Internship</span>`,
+      ...modeChips,
+      ...courseChips,
+    ].join("");
+  }
+
+  document.querySelector("#print-reports-btn")?.addEventListener("click", () => window.print());
+
   function syncYearOptions(years, current) {
     if (!yearSelect || !Array.isArray(years) || !years.length) return;
     const merged = Array.from(new Set([...years, "All Years"]));
@@ -193,6 +211,9 @@
       renderCourses(res.course_wise || []);
       renderCompanies(res.company_wise || []);
       renderTrends(res.monthly_trends || []);
+      api.getReportAnalytics?.(selectedYear)
+        .then((ana) => renderAnalyticsSummary(ana))
+        .catch(() => {});
     } catch (err) {
       if (errorBox) {
         errorBox.textContent = err.message || "Unable to load placement reports.";

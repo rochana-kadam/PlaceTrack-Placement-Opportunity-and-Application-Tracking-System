@@ -25,6 +25,7 @@ def list_opportunities(
     search: str = Query(default=""),
     status_filter: str = Query(default="All", alias="status"),
     job_type: str = Query(default="All"),
+    work_mode: str = Query(default="All"),
     sort_by: str = Query(default="newest"),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=5, ge=1, le=100),
@@ -36,6 +37,7 @@ def list_opportunities(
         search=search,
         status_filter=status_filter,
         job_type=job_type,
+        work_mode=work_mode,
         sort_by=sort_by,
         page=page,
         page_size=page_size,
@@ -49,6 +51,28 @@ def create_opportunity(
     current_user: User = Depends(require_tpo),
 ) -> OpportunityOut:
     return tpo_jobs_service.create_opportunity(db, payload, current_user)
+
+
+@router.get("/export")
+def export_opportunities(
+    status_filter: str = Query(default="All", alias="status"),
+    db: Session = Depends(get_db),
+    _: User = Depends(require_tpo),
+) -> Response:
+    csv_text, filename = tpo_jobs_service.export_opportunities_csv(db, status_filter=status_filter)
+    return Response(
+        content=csv_text,
+        media_type="text/csv",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
+
+
+@router.post("/close-expired")
+def close_expired_opportunities(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_tpo),
+) -> dict:
+    return tpo_jobs_service.close_expired_opportunities(db, current_user)
 
 
 @router.get("/{opportunity_id}", response_model=OpportunityOut)

@@ -15,6 +15,7 @@ from app.models.student_assets import Certification, Resume
 from app.models.student_profile import StudentProfile
 from app.models.user import User
 from app.schemas.coordinator import (
+    CoordinatorAnalyticsOut,
     CoordinatorApplicationDetailOut,
     CoordinatorApplicationHistoryOut,
     CoordinatorApplicationRowOut,
@@ -27,6 +28,7 @@ from app.schemas.coordinator import (
     CoordinatorOpportunityOut,
     CoordinatorReviewRequest,
     CoordinatorSummaryOut,
+    StatusBreakdownItem,
 )
 from app.services.audit_service import record_audit_log
 
@@ -457,3 +459,95 @@ def get_dashboard(db: Session, coordinator: User) -> CoordinatorDashboardRespons
         recent_activity=recent_notifs,
         unread_notifications=unread_count,
     )
+
+
+def get_coordinator_analytics(db: Session, coordinator: User) -> CoordinatorAnalyticsOut:
+    """Compute assignment-scoped review conversion and interview completion analytics."""
+    from collections import Counter
+    from app.models.coordinator_assets import SupportTicket
+
+    opps = list_assigned_opportunities(db, coordinator)
+    apps = list_applications(db, coordinator)
+    opp_ids = {o.id for o in opps}
+
+    status_counts = Counter(a.status for a in apps)
+    progressed = sum(
+        status_counts.get(stage, 0)
+        for stage in ("Shortlisted", "Assessment", "Interview", "Selected", "Offer")
+    )
+    shortlist_rate = round((progressed / len(apps)) * 100, 1) if apps else 0.0
+
+    interviews = (
+        db.scalars(
+            select(CoordinatorInterview)
+            .join(Application, CoordinatorInterview.application_id == Application.id)
+            .where(
+                CoordinatorInterview.coordinator_id == coordinator.id,
+                Application.job_id.in_(opp_ids) if opp_ids else False,
+            )
+        ).all()
+        if opp_ids
+        else []
+    )
+    completed_iv = sum(1 for iv in interviews if iv.interview_status == "Completed")
+    iv_completion = round((completed_iv / len(interviews)) * 100, 1) if interviews else 0.0
+
+    open_tickets = int(
+        db.scalar(
+            select(func.count(SupportTicket.id)).where(
+                SupportTicket.assigned_coordinator_id == coordinator.id,
+                SupportTicket.status.notin_(["Resolved", "Closed"]),
+            )
+        )
+        or 0
+    )
+
+    opp_counter = Counter(f"{a.company} — {a.role}" for a in apps)
+    return CoordinatorAnalyticsOut(
+        assigned_opportunities=len(opps),
+        total_applications=len(apps),
+        shortlist_rate_pct=shortlist_rate,
+        interview_completion_pct=iv_completion,
+        open_support_tickets=open_tickets,
+        status_breakdown=[
+            StatusBreakdownItem(label=label, count=count)
+            for label, count in sorted(status_counts.items())
+        ],
+        opportunity_breakdown=[
+            StatusBreakdownItem(label=label, count=count)
+            for label, count in opp_counter.most_common(10)
+        ],
+    )
+
+
+def export_assigned_applications_csv(
+    db: Session,
+    coordinator: User,
+    status_filter: str = "All",
+    search: str = "",
+) -> tuple[str, str]:
+    """Export coordinator-scoped applications to CSV without exposing unassigned drives."""
+    import csv
+    import io
+
+    rows = list_applications(db, coordinator, status_filter=status_filter, search=search)
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        ["ID", "Application Code", "Student Code", "Student Name", "Course", "Company", "Role", "Status", "Applied At"]
+    )
+    for item in rows:
+        writer.writerow(
+            [
+                item.id,
+                item.application_code,
+                item.student_code,
+                item.student_name,
+                item.course,
+                item.company,
+                item.role,
+                item.status,
+                item.applied_at.strftime("%Y-%m-%d"),
+            ]
+        )
+    return buf.getvalue(), "coordinator_applications_export.csv"

@@ -197,5 +197,10 @@
     }
   });
 
+  document.querySelector("#refresh-dashboard-btn")?.addEventListener("click", async () => {
+    await loadDashboard();
+    api.showToast("Dashboard metrics refreshed.");
+  });
+
   loadDashboard();
 })();

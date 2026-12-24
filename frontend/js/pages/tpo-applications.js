@@ -14,6 +14,7 @@
     page_size: 5,
     openMenuId: null,
     targetApp: null,
+    selectedIds: new Set(),
   };
 
   const searchInput = document.querySelector("#app-search");
@@ -88,7 +89,7 @@
     if (!tbody) return;
     if (!items.length) {
       tbody.innerHTML =
-        '<tr><td colspan="7" class="tpo-empty-box">No applications match the selected filters.</td></tr>';
+        '<tr><td colspan="8" class="tpo-empty-box">No applications match the selected filters.</td></tr>';
       return;
     }
 
@@ -96,6 +97,7 @@
       .map(
         (app) => `
       <tr>
+        <td><input class="tpo-app-chk" type="checkbox" data-app-select="${app.id}" ${state.selectedIds.has(app.id) ? "checked" : ""} aria-label="Select application ${api.escapeHtml(app.student_name)}" /></td>
         <td>
           <a class="tpo-link" href="tpo-applicant-details.html?id=${app.id}">
             ${api.escapeHtml(app.student_name)}
@@ -272,4 +274,80 @@
     })
     .catch(() => {})
     .finally(() => fetchApplications());
+
+  function refreshBulkBar() {
+    const bulkBar = document.querySelector("#apps-bulk-bar");
+    const countEl = document.querySelector("#apps-bulk-count");
+    const count = state.selectedIds.size;
+    if (bulkBar) bulkBar.hidden = count === 0;
+    if (countEl) countEl.textContent = `${count} application(s) selected`;
+  }
+
+  document.querySelector("#apps-select-all")?.addEventListener("change", (event) => {
+    const checked = event.target.checked;
+    document.querySelectorAll("[data-app-select]").forEach((chk) => {
+      chk.checked = checked;
+      const id = Number(chk.dataset.appSelect);
+      if (checked) state.selectedIds.add(id);
+      else state.selectedIds.delete(id);
+    });
+    refreshBulkBar();
+  });
+
+  document.addEventListener("change", (event) => {
+    const chk = event.target.closest("[data-app-select]");
+    if (!chk) return;
+    const id = Number(chk.dataset.appSelect);
+    if (chk.checked) state.selectedIds.add(id);
+    else state.selectedIds.delete(id);
+    refreshBulkBar();
+  });
+
+  document.querySelector("#apps-bulk-clear-btn")?.addEventListener("click", () => {
+    state.selectedIds.clear();
+    const selAll = document.querySelector("#apps-select-all");
+    if (selAll) selAll.checked = false;
+    document.querySelectorAll("[data-app-select]").forEach((c) => (c.checked = false));
+    refreshBulkBar();
+  });
+
+  document.querySelector("#apps-bulk-apply-btn")?.addEventListener("click", async () => {
+    const ids = Array.from(state.selectedIds);
+    if (!ids.length) return;
+    const targetStatus = document.querySelector("#apps-bulk-status")?.value || "Under Review";
+    try {
+      const res = await api.bulkUpdateApplicationStatus({
+        application_ids: ids,
+        status: targetStatus,
+      });
+      state.selectedIds.clear();
+      refreshBulkBar();
+      api.showToast(`Updated ${res.updated_count} application(s) to ${targetStatus}.`);
+      fetchApplications();
+    } catch (err) {
+      api.showToast(err.message || "Bulk update failed.", "error");
+    }
+  });
+
+  document.querySelector("#export-apps-csv-btn")?.addEventListener("click", async () => {
+    try {
+      const blob = await api.exportApplicationsCsv({
+        search: state.search,
+        opportunity_id: state.opportunity_id || undefined,
+        status: state.status,
+        course: state.course,
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tpo_applications_export.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      api.showToast("Exported applications CSV.");
+    } catch (err) {
+      api.showToast(err.message || "Export failed.", "error");
+    }
+  });
 })();

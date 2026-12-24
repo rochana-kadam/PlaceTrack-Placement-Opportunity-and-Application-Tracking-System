@@ -5,6 +5,7 @@
   const state = {
     tab: "drives",
     search: "",
+    activityType: "All",
     drives: [],
     companies: [],
     editingDriveId: null,
@@ -47,9 +48,13 @@
     drivesPanel.hidden = state.tab !== "drives";
     companiesPanel.hidden = state.tab !== "companies";
 
-    const filteredDrives = state.drives.filter((d) =>
-      `${d.title} ${d.company_name || ""} ${d.location} ${d.activity_type}`.toLowerCase().includes(q)
-    );
+    const filteredDrives = state.drives.filter((d) => {
+      const matchesType = state.activityType === "All" || d.activity_type === state.activityType;
+      const matchesText = `${d.title} ${d.company_name || ""} ${d.location} ${d.activity_type}`
+        .toLowerCase()
+        .includes(q);
+      return matchesType && matchesText;
+    });
     const drivesBody = document.querySelector("#drives-tbody");
     drivesBody.innerHTML = filteredDrives.length
       ? filteredDrives
@@ -112,6 +117,11 @@
 
   document.querySelector("#drives-search")?.addEventListener("input", (e) => {
     state.search = e.target.value;
+    renderActiveView();
+  });
+
+  document.querySelector("#drives-type-filter")?.addEventListener("change", (e) => {
+    state.activityType = e.target.value;
     renderActiveView();
   });
 
@@ -235,6 +245,23 @@
       } catch (err) {
         api.showToast(err.message, "error");
       }
+    }
+  });
+
+  document.querySelector("#export-drives-csv-btn")?.addEventListener("click", async () => {
+    try {
+      const blob = await api.exportDrivesCsv();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tpo_campus_drives_export.csv";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      api.showToast("Exported campus drives CSV.");
+    } catch (err) {
+      api.showToast(err.message || "Unable to export campus drives.", "error");
     }
   });
 

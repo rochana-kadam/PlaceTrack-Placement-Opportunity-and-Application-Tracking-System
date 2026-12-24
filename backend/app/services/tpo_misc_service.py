@@ -168,3 +168,38 @@ def global_search(db: Session, q: str) -> GlobalSearchResponse:
             for a in applications
         ],
     )
+
+
+def export_audit_logs_csv(
+    db: Session,
+    search: str = "",
+    entity_type: str = "All",
+) -> tuple[str, str]:
+    """Export filtered immutable audit logs as a CSV report."""
+    import csv
+    import io
+
+    res = list_audit_logs(
+        db=db,
+        search=search,
+        entity_type=entity_type,
+        page=1,
+        page_size=5000,
+    )
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(["ID", "Timestamp", "Actor", "Actor Email", "Action", "Entity Type", "Entity ID", "Details"])
+    for entry in res.items:
+        writer.writerow(
+            [
+                entry.id,
+                entry.created_at.isoformat(),
+                entry.actor_name,
+                entry.actor_email,
+                entry.action,
+                entry.entity_type,
+                entry.entity_id if entry.entity_id is not None else "",
+                entry.details,
+            ]
+        )
+    return buf.getvalue(), "tpo_audit_logs.csv"

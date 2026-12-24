@@ -844,3 +844,33 @@ def escalate_support_ticket(
     )
     db.commit()
     return get_support_ticket_detail(db, coordinator, str(ticket.id))
+
+
+def export_coordinator_interviews_csv(db: Session, coordinator: User) -> tuple[str, str]:
+    """Export scheduled and completed interviews for assigned opportunities as CSV."""
+    import csv
+    import io
+
+    workspace = get_interview_workspace(db, coordinator)
+    buf = io.StringIO()
+    writer = csv.writer(buf)
+    writer.writerow(
+        ["Interview ID", "Application Code", "Student", "Company", "Role", "Round", "Date", "Time", "Mode", "Status", "Result"]
+    )
+    for item in workspace.interviews:
+        writer.writerow(
+            [
+                item.interview_id,
+                item.application_code,
+                item.student_name,
+                item.company,
+                item.role,
+                item.interview_round,
+                item.interview_date.isoformat(),
+                item.interview_time,
+                item.interview_mode,
+                item.interview_status,
+                item.interview_result,
+            ]
+        )
+    return buf.getvalue(), "coordinator_interviews_export.csv"

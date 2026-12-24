@@ -170,8 +170,8 @@
         <h3 style="margin:0 0 14px;font-family:Poppins,sans-serif;font-size:20px;">Change Password</h3>
         <form id="pw-form" class="tpo-crud-form">
           <div class="field"><label for="pw-cur">Current Password</label><input id="pw-cur" type="password" required /></div>
-          <div class="field"><label for="pw-new">New Password</label><input id="pw-new" type="password" required /></div>
-          <div class="field"><label for="pw-conf">Confirm New Password</label><input id="pw-conf" type="password" required /></div>
+          <div class="field"><label for="pw-new">New Password (min 6 characters)</label><input id="pw-new" type="password" minlength="6" required /></div>
+          <div class="field"><label for="pw-conf">Confirm New Password</label><input id="pw-conf" type="password" minlength="6" required /></div>
           <div class="tpo-modal-actions">
             <button class="tpo-btn tpo-btn--secondary" id="cancel-pw-modal" type="button">Cancel</button>
             <button class="tpo-btn tpo-btn--primary" type="submit">Update Password</button>

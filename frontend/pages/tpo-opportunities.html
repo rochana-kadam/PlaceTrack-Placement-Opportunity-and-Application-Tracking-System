@@ -33,7 +33,11 @@
               <h2>Manage Opportunities</h2>
               <p>Publish, verify, and track campus and off-campus job postings.</p>
             </div>
-            <a class="tpo-btn tpo-btn--primary" href="tpo-add-opportunity.html">+ Add Opportunity</a>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <button class="tpo-btn tpo-btn--secondary" id="close-expired-opps-btn" type="button">Close Expired</button>
+              <button class="tpo-btn tpo-btn--secondary" id="export-opps-csv-btn" type="button">Export CSV</button>
+              <a class="tpo-btn tpo-btn--primary" href="tpo-add-opportunity.html">+ Add Opportunity</a>
+            </div>
           </div>
 
           <div class="tpo-alert-error" id="opp-error" hidden></div>
@@ -114,6 +118,16 @@
                   <option value="All">All Types</option>
                   <option value="Full-time">Full-time</option>
                   <option value="Internship">Internship</option>
+                </select>
+              </div>
+
+              <div class="tpo-filter-field">
+                <label for="opp-workmode-filter">Work Mode</label>
+                <select id="opp-workmode-filter" class="tpo-control">
+                  <option value="All">All Modes</option>
+                  <option value="On-site">On-site</option>
+                  <option value="Hybrid">Hybrid</option>
+                  <option value="Remote">Remote</option>
                 </select>
               </div>
 
