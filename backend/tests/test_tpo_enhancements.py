@@ -63,3 +63,61 @@ def test_applications_export_csv_respects_status_filter(client: TestClient) -> N
     lines = resp.text.strip().splitlines()
     assert lines[0].startswith("Application Code,Student Code,Student Name")
     assert len(lines) >= 2
+
+
+def test_close_expired_opportunities_closes_past_deadline_only(
+    client: TestClient, db_session: Session
+) -> None:
+    headers = login_headers(client, "alex.johnson@example.com", "Admin@123")
+    company_id = db_session.scalars(select(JobOpportunity.company_id)).first()
+    assert company_id is not None
+
+    past_job = JobOpportunity(
+        company_id=company_id,
+        company_name="Expired Test Corp",
+        title="Legacy Drive Role",
+        description="Past deadline test listing",
+        job_type="Full-time",
+        work_mode="On-site",
+        location="Pune",
+        salary_package="5 LPA",
+        deadline=date.today() - timedelta(days=3),
+        status="Active",
+        is_verified=True,
+    )
+    future_job = JobOpportunity(
+        company_id=company_id,
+        company_name="Active Test Corp",
+        title="Future Drive Role",
+        description="Future deadline test listing",
+        job_type="Internship",
+        work_mode="Remote",
+        location="Remote",
+        salary_package="20,000/month",
+        deadline=date.today() + timedelta(days=15),
+        status="Active",
+        is_verified=True,
+    )
+    db_session.add_all([past_job, future_job])
+    db_session.commit()
+
+    resp = client.post("/api/v1/tpo/opportunities/close-expired", headers=headers)
+    assert resp.status_code == 200
+    body = resp.json()
+    assert past_job.id in body["closed_ids"]
+    assert future_job.id not in body["closed_ids"]
+
+    db_session.refresh(past_job)
+    db_session.refresh(future_job)
+    assert past_job.status == "Closed"
+    assert future_job.status == "Active"
+
+
+def test_opportunities_export_csv_includes_work_mode(client: TestClient) -> None:
+    headers = login_headers(client, "alex.johnson@example.com", "Admin@123")
+    resp = client.get("/api/v1/tpo/opportunities/export", headers=headers)
+    assert resp.status_code == 200
+    assert "text/csv" in resp.headers["content-type"]
+    header_row = resp.text.splitlines()[0]
+    assert "Work Mode" in header_row
+    assert "Deadline" in header_row
