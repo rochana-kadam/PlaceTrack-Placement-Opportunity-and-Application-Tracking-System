@@ -141,6 +141,16 @@
     }
   });
 
+  document.querySelector("#scan-deadlines-btn")?.addEventListener("click", async () => {
+    try {
+      const res = await api.scanUpcomingDeadlines(7);
+      api.showToast(`Scanned ${res.checked_active} closing drive(s); added ${res.alerts_created} reminder(s).`);
+      fetchNotifications();
+    } catch (err) {
+      api.showToast(err.message || "Unable to scan deadlines.", "error");
+    }
+  });
+
   document.addEventListener("click", async (event) => {
     const readBtn = event.target.closest("[data-read-id]");
     if (readBtn) {
