@@ -35,7 +35,13 @@
     <span class="coord-user"><b>${esc(firstName)}</b><small>Placement Coordinator</small></span>`;
 
   const statusClass = (s) =>
-    s === "Applied" ? "applied" : s === "Under Review" ? "review" : "shortlisted";
+    s === "Applied"
+      ? "applied"
+      : s === "Under Review"
+        ? "review"
+        : ["Rejected", "Offer Declined"].includes(s)
+          ? "withdrawn"
+          : "shortlisted";
 
   content.innerHTML = '<p style="padding:24px;color:#64748b;">Loading applications...</p>';
 
