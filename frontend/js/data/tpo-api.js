@@ -1,5 +1,6 @@
 (() => {
-  const DEFAULT_API_BASE = "http://127.0.0.1:8000/api/v1";
+  const isLocalHost = ["127.0.0.1", "localhost", ""].includes(window.location.hostname);
+  const DEFAULT_API_BASE = isLocalHost ? "http://127.0.0.1:8000/api/v1" : "/api/v1";
   const TOKEN_KEY = "placetrack_token";
   const USER_KEY = "placetrack_user";
 

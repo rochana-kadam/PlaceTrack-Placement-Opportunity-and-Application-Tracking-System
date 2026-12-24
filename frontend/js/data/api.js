@@ -1,5 +1,6 @@
 (() => {
-  const base = window.PLACETRACK_API_URL || "http://127.0.0.1:8000/api/v1";
+  const isLocalHost = ["127.0.0.1", "localhost", ""].includes(window.location.hostname);
+  const base = window.PLACETRACK_API_URL || (isLocalHost ? "http://127.0.0.1:8000/api/v1" : "/api/v1");
   function auth() { try { return JSON.parse(sessionStorage.getItem("placetrack.auth") || "{}"); } catch { return {}; } }
   function handleUnauthorized(path) {
     if (path === "/auth/login" || path === "/auth/register") return;
