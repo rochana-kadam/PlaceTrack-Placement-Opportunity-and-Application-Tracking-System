@@ -12,7 +12,7 @@ def test_coordinator_support_escalation_updates_ticket_and_notifies_tpo(client: 
     coord_headers = login_headers(client, "coordinator@placetrack.edu", "Coord@123")
     tpo_headers = login_headers(client, "alex.johnson@example.com", "Admin@123")
 
-    tickets = client.get("/api/v1/coordinator/support", headers=coord_headers).json()["tickets"]
+    tickets = client.get("/api/v1/coordinator/support", headers=coord_headers).json()["items"]
     open_ticket = next(t for t in tickets if t["status"] not in {"Resolved", "Closed", "Escalated"})
 
     esc = client.post(
@@ -60,7 +60,7 @@ def test_coordinator_interview_requires_shortlisted_stage(
         "/api/v1/coordinator/interviews",
         headers=coord_headers,
         json={
-            "application_id": non_shortlisted["application_id"],
+            "application_id": non_shortlisted["id"],
             "interview_round": "Technical Round",
             "interview_date": (date.today() + timedelta(days=5)).isoformat(),
             "interview_time": "10:30",
