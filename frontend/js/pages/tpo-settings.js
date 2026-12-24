@@ -120,6 +120,10 @@
     const cur = document.querySelector("#pw-cur").value;
     const nextPw = document.querySelector("#pw-new").value;
     const conf = document.querySelector("#pw-conf").value;
+    if (nextPw.length < 6) {
+      api.showToast("New password must be at least 6 characters.", "error");
+      return;
+    }
     if (nextPw !== conf) {
       api.showToast("New password and confirmation do not match.", "error");
       return;
