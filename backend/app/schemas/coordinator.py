@@ -377,3 +377,18 @@ class CoordinatorDashboardResponse(BaseModel):
     upcoming_interviews: list[CoordinatorInterviewOut]
     recent_activity: list[CoordinatorNotificationOut]
     unread_notifications: int
+
+
+class StatusBreakdownItem(BaseModel):
+    label: str
+    count: int
+
+
+class CoordinatorAnalyticsOut(BaseModel):
+    assigned_opportunities: int
+    total_applications: int
+    shortlist_rate_pct: float
+    interview_completion_pct: float
+    open_support_tickets: int
+    status_breakdown: list[StatusBreakdownItem] = Field(default_factory=list)
+    opportunity_breakdown: list[StatusBreakdownItem] = Field(default_factory=list)
