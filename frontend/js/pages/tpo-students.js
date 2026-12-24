@@ -373,14 +373,22 @@
     }
   });
 
-  document.querySelector("#run-csv-import-btn")?.addEventListener("click", async () => {
+  const importBtn = document.querySelector("#run-csv-import-btn");
+  importBtn?.addEventListener("click", async () => {
     const file = csvFileInput?.files?.[0];
     if (!file) {
       api.showToast("Select a CSV file before uploading.", "error");
       return;
     }
+    importBtn.disabled = true;
+    const prevLabel = importBtn.textContent;
+    importBtn.textContent = "Uploading…";
     try {
       const csvText = await file.text();
+      if (!csvText.trim()) {
+        api.showToast("Selected CSV file is empty.", "error");
+        return;
+      }
       const result = await api.importStudentsCsv({ csv_text: csvText });
       if (csvResultBox) {
         csvResultBox.textContent = `Processed ${result.total_rows} rows: ${result.created_count} created, ${result.error_count} skipped.`;
@@ -400,6 +408,9 @@
       fetchStudents();
     } catch (err) {
       api.showToast(err.message || "CSV import failed.", "error");
+    } finally {
+      importBtn.disabled = false;
+      importBtn.textContent = prevLabel;
     }
   });
 
