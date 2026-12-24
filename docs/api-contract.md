@@ -59,7 +59,7 @@ Student endpoints (`/api/v1/student/...`) require a valid JWT and student role, 
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `GET` | `/api/v1/tpo/opportunities` | TPO | List opportunities with `search`, `status`, `job_type`, `sort_by`, `page`, `page_size` plus summary counts |
+| `GET` | `/api/v1/tpo/opportunities` | TPO | List opportunities with `search`, `status`, `job_type`, `work_mode`, `sort_by`, `page`, `page_size` plus summary counts |
 | `POST` | `/api/v1/tpo/opportunities` | TPO | Create opportunity (validates required fields, 0–100 percentages, `https://` URL) and log audit entry |
 | `GET` | `/api/v1/tpo/opportunities/{id}` | TPO | Fetch single opportunity with applicant count |
 | `PUT` | `/api/v1/tpo/opportunities/{id}` | TPO | Update opportunity details and eligibility |
@@ -77,11 +77,12 @@ Student endpoints (`/api/v1/student/...`) require a valid JWT and student role, 
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `GET` | `/api/v1/tpo/companies` | TPO | List partner companies (`search`) with linked opportunity counts |
+| `GET` | `/api/v1/tpo/companies` | TPO | List partner companies (`search`, `industry`) with linked opportunity counts |
 | `POST` | `/api/v1/tpo/companies` | TPO | Create partner company (`409 Conflict` on duplicate name) |
 | `PUT` | `/api/v1/tpo/companies/{id}` | TPO | Update company details and sync `company_name` on linked opportunities |
 | `DELETE` | `/api/v1/tpo/companies/{id}` | TPO | Delete company (`409 Conflict` if linked job opportunities exist) |
-| `GET` | `/api/v1/tpo/drives` | TPO | List scheduled campus drives / placement activities |
+| `GET` | `/api/v1/tpo/drives` | TPO | List scheduled campus drives / placement activities (`upcoming_only`, `activity_type`) |
+| `GET` | `/api/v1/tpo/drives/export` | TPO | Export scheduled campus drives (`upcoming_only`, `activity_type`) as CSV |
 | `POST` | `/api/v1/tpo/drives` | TPO | Create campus drive (`409 Conflict` on duplicate company + title + drive_date) |
 | `PUT` | `/api/v1/tpo/drives/{id}` | TPO | Update campus drive schedule, location, or activity type |
 | `DELETE` | `/api/v1/tpo/drives/{id}` | TPO | Delete scheduled campus drive and record `AuditLog` |
