@@ -241,6 +241,7 @@
       request("/tpo/applications/bulk-status", { method: "PATCH", body: JSON.stringify(payload) }),
     exportApplicationsCsv: (params = {}) => requestBlob(`/tpo/applications/export${buildQuery(params)}`),
     exportOpportunitiesCsv: (params = {}) => requestBlob(`/tpo/opportunities/export${buildQuery(params)}`),
+    exportDrivesCsv: (params = {}) => requestBlob(`/tpo/drives/export${buildQuery(params)}`),
     closeExpiredOpportunities: () => request("/tpo/opportunities/close-expired", { method: "POST" }),
     getReportAnalytics: (academic_year) => request(`/tpo/reports/analytics${buildQuery({ academic_year })}`),
     scanUpcomingDeadlines: (days_ahead = 7) =>
