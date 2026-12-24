@@ -1,3 +1,8 @@
+from app.models.user import User
+from app.schemas.bulk_import import BulkStudentImportResult, BulkStudentRowError
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
 import csv
 import io
 
@@ -122,3 +127,97 @@ def validate_student_import_row(
 def build_student_csv_template() -> str:
     """Return a ready-to-fill UTF-8 CSV template for TPO bulk student upload."""
     return DEFAULT_IMPORT_TEMPLATE
+
+
+def import_students_csv(
+    db: Session,
+    csv_text: str,
+    actor: User,
+    default_password: str = "Student@123",
+) -> BulkStudentImportResult:
+    """Validate and insert multiple student accounts and profiles from CSV content."""
+    from app.core.security import hash_password
+    from app.models.student_profile import StudentProfile
+    from app.models.user import DEFAULT_STUDENT_NOTIFICATION_PREFS, User
+    from app.services.audit_service import record_audit_log
+
+    _, parsed_rows = parse_student_csv_rows(csv_text)
+    existing_emails = {
+        str(e or "").lower()
+        for e in db.scalars(select(User.email)).all()
+    }
+    existing_codes = {
+        str(c or "").lower()
+        for c in db.scalars(select(StudentProfile.student_code)).all()
+    }
+
+    errors: list[BulkStudentRowError] = []
+    created_codes: list[str] = []
+    pw_hash = hash_password(default_password)
+
+    for row_number, raw_row in parsed_rows:
+        validated, err_msg = validate_student_import_row(
+            row_number, raw_row, existing_emails, existing_codes
+        )
+        if err_msg or validated is None:
+            errors.append(
+                BulkStudentRowError(
+                    row_number=row_number,
+                    student_code=raw_row.get("student_code", ""),
+                    email=raw_row.get("email", ""),
+                    reason=err_msg or "Validation failed.",
+                )
+            )
+            continue
+
+        user = User(
+            name=validated["name"],
+            email=validated["email"],
+            password_hash=pw_hash,
+            role="student",
+            contact_number=validated["contact_number"],
+            institution="PlaceTrack College",
+            is_active=True,
+            notification_preferences=dict(DEFAULT_STUDENT_NOTIFICATION_PREFS),
+        )
+        db.add(user)
+        db.flush()
+
+        profile = StudentProfile(
+            user_id=user.id,
+            student_code=validated["student_code"],
+            course=validated["course"],
+            academic_year=validated["academic_year"],
+            current_semester=validated["current_semester"],
+            tenth_pct=validated["tenth_pct"],
+            twelfth_pct=validated["twelfth_pct"],
+            grad_pct=validated["grad_pct"],
+            backlogs=validated["backlogs"],
+            skills=validated["skills"],
+            is_eligible=validated["is_eligible"],
+            placement_status="Not Placed",
+        )
+        db.add(profile)
+        existing_emails.add(validated["email"])
+        existing_codes.add(validated["student_code"].lower())
+        created_codes.append(validated["student_code"])
+
+    if created_codes:
+        record_audit_log(
+            db,
+            actor_id=actor.id,
+            action="BULK_IMPORT_STUDENTS",
+            entity_type="student_profile",
+            entity_id=None,
+            details=f"Imported {len(created_codes)} students via CSV ({len(errors)} skipped/errors).",
+        )
+    db.commit()
+
+    return BulkStudentImportResult(
+        total_rows=len(parsed_rows),
+        created_count=len(created_codes),
+        skipped_count=len(errors),
+        error_count=len(errors),
+        created_codes=created_codes,
+        errors=errors,
+    )
