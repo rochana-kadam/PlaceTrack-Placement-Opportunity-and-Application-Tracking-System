@@ -6,7 +6,7 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.dependencies.auth import require_tpo
 from app.models.user import User
-from app.schemas.tpo_misc import ReportsResponse
+from app.schemas.tpo_misc import PlacementAnalyticsBreakdownResponse, ReportsResponse
 from app.services import tpo_dashboard_reports_service
 
 router = APIRouter(prefix="/tpo/reports", tags=["TPO Placement Reports"])
@@ -19,6 +19,17 @@ def get_reports(
     _: User = Depends(require_tpo),
 ) -> ReportsResponse:
     return tpo_dashboard_reports_service.get_placement_reports(db, academic_year=academic_year)
+
+
+@router.get("/analytics", response_model=PlacementAnalyticsBreakdownResponse)
+def get_reports_analytics(
+    academic_year: str = Query(default="2026–2027"),
+    db: Session = Depends(get_db),
+    _: User = Depends(require_tpo),
+) -> PlacementAnalyticsBreakdownResponse:
+    return tpo_dashboard_reports_service.get_placement_analytics_breakdown(
+        db, academic_year=academic_year
+    )
 
 
 @router.get("/export/{report_type}")
