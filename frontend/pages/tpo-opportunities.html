@@ -33,7 +33,11 @@
               <h2>Manage Opportunities</h2>
               <p>Publish, verify, and track campus and off-campus job postings.</p>
             </div>
-            <a class="tpo-btn tpo-btn--primary" href="tpo-add-opportunity.html">+ Add Opportunity</a>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+              <button class="tpo-btn tpo-btn--secondary" id="close-expired-opps-btn" type="button">Close Expired</button>
+              <button class="tpo-btn tpo-btn--secondary" id="export-opps-csv-btn" type="button">Export CSV</button>
+              <a class="tpo-btn tpo-btn--primary" href="tpo-add-opportunity.html">+ Add Opportunity</a>
+            </div>
           </div>
 
           <div class="tpo-alert-error" id="opp-error" hidden></div>
