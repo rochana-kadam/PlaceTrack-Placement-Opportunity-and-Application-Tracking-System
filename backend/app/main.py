@@ -1,7 +1,10 @@
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
+from app.core.database import Base, SessionLocal, engine
 from app.routers import auth
 from app.routers import coordinator
 from app.routers import student
@@ -19,11 +22,29 @@ from app.routers.tpo import (
     settings as tpo_settings,
     students,
 )
-app = FastAPI(title=settings.app_name)
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    """Optionally initialize schema and seed demo data in cloud deployments."""
+    if settings.auto_init_db:
+        import app.models  # noqa: F401
+        from app.services.seed_service import seed_initial_data
+
+        Base.metadata.create_all(bind=engine)
+        if settings.auto_seed_demo:
+            with SessionLocal() as db:
+                seed_initial_data(db)
+                db.commit()
+    yield
+
+
+app = FastAPI(title=settings.app_name, lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_origin_list,
+    allow_origin_regex=settings.cors_origin_regex or None,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
