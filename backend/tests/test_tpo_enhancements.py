@@ -65,7 +65,7 @@ def test_applications_export_csv_respects_status_filter(client: TestClient) -> N
     )
     assert resp.status_code == 200
     assert "text/csv" in resp.headers["content-type"]
-    lines = resp.text.strip().splitlines()
+    lines = resp.text.lstrip("\ufeff").strip().splitlines()
     assert lines[0].startswith("Application Code,Student Code,Student Name")
     assert len(lines) >= 2
 

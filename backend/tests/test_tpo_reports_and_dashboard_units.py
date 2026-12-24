@@ -21,6 +21,7 @@ def test_tpo_reports_export_types_and_year_filter(client: TestClient) -> None:
         )
         assert csv_resp.status_code == 200
         assert "text/csv" in csv_resp.headers["content-type"]
+        assert csv_resp.text.startswith("\ufeff")
         assert len(csv_resp.text.strip().splitlines()) >= 1
 
 
