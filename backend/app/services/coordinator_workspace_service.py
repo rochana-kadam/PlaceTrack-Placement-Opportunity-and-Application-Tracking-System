@@ -534,13 +534,14 @@ def export_assigned_applications_csv(
     buf = io.StringIO()
     writer = csv.writer(buf)
     writer.writerow(
-        ["Application ID", "Student ID", "Student Name", "Course", "Company", "Role", "Status", "Applied At"]
+        ["ID", "Application Code", "Student Code", "Student Name", "Course", "Company", "Role", "Status", "Applied At"]
     )
     for item in rows:
         writer.writerow(
             [
-                item.application_id,
-                item.student_id,
+                item.id,
+                item.application_code,
+                item.student_code,
                 item.student_name,
                 item.course,
                 item.company,
