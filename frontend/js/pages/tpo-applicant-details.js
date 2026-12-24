@@ -134,5 +134,7 @@
     }
   });
 
+  document.querySelector("#print-applicant-btn")?.addEventListener("click", () => window.print());
+
   loadDetail();
 })();
