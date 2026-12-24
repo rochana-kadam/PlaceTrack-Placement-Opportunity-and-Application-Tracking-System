@@ -40,7 +40,7 @@ def test_coordinator_applications_export_csv_scoped_and_filtered(client: TestCli
     assert resp.status_code == 200
     assert "text/csv" in resp.headers["content-type"]
     lines = resp.text.strip().splitlines()
-    assert lines[0].startswith("Application ID,Student ID,Student Name")
+    assert lines[0].startswith("ID,Application Code,Student Code")
     assert len(lines) >= 2
 
 
