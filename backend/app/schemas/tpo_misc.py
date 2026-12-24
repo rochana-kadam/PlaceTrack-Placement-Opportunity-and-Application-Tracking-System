@@ -61,6 +61,28 @@ class ReportsResponse(BaseModel):
     monthly_trends: list[MonthlyTrendItem]
 
 
+class WorkModeBreakdownItem(BaseModel):
+    work_mode: str
+    opportunities_count: int
+    applications_count: int
+
+
+class CourseConversionItem(BaseModel):
+    course: str
+    total_students: int
+    eligible_students: int
+    placed_students: int
+    conversion_rate: float
+
+
+class PlacementAnalyticsBreakdownResponse(BaseModel):
+    academic_year: str
+    work_mode_breakdown: list[WorkModeBreakdownItem]
+    course_conversion: list[CourseConversionItem]
+    full_time_count: int
+    internship_count: int
+
+
 class NotificationOut(BaseModel):
     id: int
     title: str
