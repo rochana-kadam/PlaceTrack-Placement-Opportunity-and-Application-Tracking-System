@@ -33,13 +33,23 @@
               <h2>Placement Reports</h2>
               <p>Analyze placement outcomes and export real-time CSV reports.</p>
             </div>
-            <div class="tpo-filter-field" style="width:200px;">
-              <label for="rep-year">Academic Year</label>
-              <select id="rep-year" class="tpo-control">
-                <option value="2026–2027">2026–2027</option>
-                <option value="2025–2026">2025–2026</option>
-                <option value="All Years">All Years</option>
-              </select>
+            <div class="tpo-report-filters">
+              <div class="tpo-filter-field">
+                <label for="rep-year">Academic Year</label>
+                <select id="rep-year" class="tpo-control">
+                  <option value="2026–2027">2026–2027</option>
+                  <option value="2025–2026">2025–2026</option>
+                  <option value="All Years">All Years</option>
+                </select>
+              </div>
+              <div class="tpo-filter-field">
+                <label for="rep-placement-status">Placement Filter</label>
+                <select id="rep-placement-status" class="tpo-control">
+                  <option value="Placed">Placed Students</option>
+                  <option value="Not Placed">Not Placed</option>
+                  <option value="All">All Students</option>
+                </select>
+              </div>
             </div>
           </div>
 
@@ -61,7 +71,7 @@
                 <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" /></svg>
               </span>
             </div>
-            <div class="tpo-kpi-card" style="cursor:default;">
+            <div class="tpo-kpi-card tpo-kpi-card--interactive" id="rep-placed-card" role="button" tabindex="0" title="View placed students list">
               <p class="tpo-kpi-card__value" id="rep-placed-stu">—</p>
               <p class="tpo-kpi-card__label">Students Placed</p>
               <span class="tpo-kpi-card__icon tpo-icon--green">
@@ -123,6 +133,57 @@
               <div id="rep-trend-chart"></div>
             </section>
           </div>
+
+          <!-- Academic Year-wise Summary -->
+          <section class="tpo-card tpo-chart-card" id="rep-year-summary-section">
+            <div class="tpo-chart-head">
+              <h3>Academic Year-wise Placement Summary</h3>
+              <span>Click any academic year row to filter reports</span>
+            </div>
+            <div class="tpo-report-table-wrap">
+              <table class="tpo-table tpo-report-table">
+                <thead>
+                  <tr>
+                    <th>Academic Year</th>
+                    <th>Registered Students</th>
+                    <th>Eligible</th>
+                    <th>Placed</th>
+                    <th>Not Placed</th>
+                    <th>Placement Rate</th>
+                  </tr>
+                </thead>
+                <tbody id="rep-year-summary-body"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Placed / Filtered Students Directory -->
+          <section class="tpo-card tpo-chart-card" id="rep-students-section">
+            <div class="tpo-chart-head">
+              <div>
+                <h3 id="rep-students-title">Placed Students List</h3>
+                <span id="rep-students-count">Loading student placement records…</span>
+              </div>
+              <button class="tpo-btn tpo-btn--secondary" id="rep-export-filtered-btn" type="button">Export Filtered CSV</button>
+            </div>
+            <div class="tpo-report-table-wrap">
+              <table class="tpo-table tpo-report-table">
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Student Name</th>
+                    <th>Course</th>
+                    <th>Academic Year</th>
+                    <th>Grad %</th>
+                    <th>Status</th>
+                    <th>Placed Company</th>
+                    <th>Month</th>
+                  </tr>
+                </thead>
+                <tbody id="rep-students-body"></tbody>
+              </table>
+            </div>
+          </section>
 
           <!-- Export CSV -->
           <section class="tpo-card tpo-chart-card">

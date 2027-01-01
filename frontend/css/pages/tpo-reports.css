@@ -1,3 +1,50 @@
+.tpo-report-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.tpo-report-filters .tpo-filter-field {
+  width: 190px;
+}
+
+.tpo-kpi-card--interactive {
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tpo-kpi-card--interactive:hover {
+  border-color: #9bb5d4;
+  box-shadow: 0 6px 16px rgba(23, 45, 75, 0.08);
+}
+
+.tpo-chart-card + .tpo-chart-card {
+  margin-top: 22px;
+}
+
+.tpo-report-table-wrap {
+  overflow-x: auto;
+}
+
+.tpo-report-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.tpo-year-row {
+  cursor: pointer;
+}
+
+.tpo-year-row:hover td {
+  background: #f8fafd;
+}
+
+.tpo-year-row.is-active td {
+  background: #eef4fb;
+  font-weight: 600;
+}
+
 .tpo-reports-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

@@ -258,9 +258,10 @@
     markNotificationRead: (id) => request(`/tpo/notifications/${id}/read`, { method: "PATCH" }, () => store()?.markNotificationRead(id)),
     markAllNotificationsRead: () => request("/tpo/notifications/read-all", { method: "POST" }, () => store()?.markAllNotificationsRead()),
     deleteNotification: (id) => request(`/tpo/notifications/${id}`, { method: "DELETE" }, () => store()?.deleteNotification(id)),
-    getReports: (academic_year) => request(`/tpo/reports${buildQuery({ academic_year })}`, {}, () => store()?.getReports(academic_year)),
-    exportReportCsv: (reportType, academic_year) =>
-      requestBlob(`/tpo/reports/export/${reportType}${buildQuery({ academic_year })}`, () =>
+    getReports: (academic_year, placement_status) =>
+      request(`/tpo/reports${buildQuery({ academic_year, placement_status })}`, {}, () => store()?.getReports(academic_year)),
+    exportReportCsv: (reportType, academic_year, placement_status) =>
+      requestBlob(`/tpo/reports/export/${reportType}${buildQuery({ academic_year, placement_status })}`, () =>
         makeFallbackCsv(reportType, academic_year)
       ),
     listAuditLogs: (params = {}) => request(`/tpo/audit-logs${buildQuery(params)}`, {}, () => store()?.listAuditLogs(params)),

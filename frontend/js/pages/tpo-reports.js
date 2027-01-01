@@ -15,7 +15,9 @@
   const COURSE_COLORS = ["#315e91", "#4b7bb0", "#769ec7"];
 
   const yearSelect = document.querySelector("#rep-year");
+  const placementSelect = document.querySelector("#rep-placement-status");
   const errorBox = document.querySelector("#reports-error");
+  const placedCard = document.querySelector("#rep-placed-card");
 
   function renderDonut(dist, totalApps) {
     const svg = document.querySelector("#rep-donut-svg");
@@ -195,10 +197,83 @@
     yearSelect.value = merged.includes(current) ? current : merged[0];
   }
 
+  function renderYearSummary(rows, activeYear) {
+    const tbody = document.querySelector("#rep-year-summary-body");
+    if (!tbody) return;
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="6" class="tpo-empty-box">No academic year records found.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows
+      .map(
+        (item) => `
+      <tr class="tpo-year-row ${item.academic_year === activeYear ? "is-active" : ""}" data-year-pick="${api.escapeHtml(item.academic_year)}">
+        <td><strong>${api.escapeHtml(item.academic_year)}</strong></td>
+        <td>${item.total_students}</td>
+        <td>${item.eligible_students}</td>
+        <td><span class="tpo-pill tpo-pill--placed">${item.placed_students}</span></td>
+        <td>${item.not_placed_students}</td>
+        <td><strong>${item.placement_rate}%</strong></td>
+      </tr>`
+      )
+      .join("");
+
+    tbody.querySelectorAll("[data-year-pick]").forEach((row) => {
+      row.addEventListener("click", () => {
+        if (!yearSelect) return;
+        const yr = row.dataset.yearPick;
+        if (![...yearSelect.options].some((o) => o.value === yr)) {
+          yearSelect.insertAdjacentHTML("afterbegin", `<option value="${api.escapeHtml(yr)}">${api.escapeHtml(yr)}</option>`);
+        }
+        yearSelect.value = yr;
+        loadReports();
+      });
+    });
+  }
+
+  function renderPlacedStudentsList(rows, selectedStatus, selectedYear) {
+    const tbody = document.querySelector("#rep-students-body");
+    const titleEl = document.querySelector("#rep-students-title");
+    const countEl = document.querySelector("#rep-students-count");
+    if (!tbody) return;
+    const labelMap = {
+      Placed: "Placed Students List",
+      "Not Placed": "Not Placed Students List",
+      All: "All Students Placement List",
+    };
+    if (titleEl) titleEl.textContent = labelMap[selectedStatus] || "Placed Students List";
+    if (countEl) {
+      countEl.textContent = `${rows.length} student${rows.length === 1 ? "" : "s"} (${selectedStatus} · ${selectedYear})`;
+    }
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="8" class="tpo-empty-box">No students match the selected Academic Year and Placement filter.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows
+      .map(
+        (s) => `
+      <tr>
+        <td><code>${api.escapeHtml(s.student_code)}</code></td>
+        <td>
+          <strong>${api.escapeHtml(s.name)}</strong>
+          <div style="font-size:11px;color:#64748b;">${api.escapeHtml(s.email)}</div>
+        </td>
+        <td>${api.escapeHtml(s.course)}</td>
+        <td>${api.escapeHtml(s.academic_year)}</td>
+        <td>${Number(s.grad_pct || 0).toFixed(1)}%</td>
+        <td><span class="${api.pillClass(s.placement_status === "Placed" ? "Placed" : "Pending")}">${api.escapeHtml(s.placement_status)}</span></td>
+        <td>${api.escapeHtml(s.placed_company || "—")}</td>
+        <td>${api.escapeHtml(s.placed_month || "—")}</td>
+      </tr>`
+      )
+      .join("");
+  }
+
   async function loadReports() {
     try {
       const selectedYear = yearSelect?.value || "2026–2027";
-      const res = await api.getReports(selectedYear);
+      const selectedPlacement = placementSelect?.value || "Placed";
+      const res = await api.getReports(selectedYear, selectedPlacement);
       if (errorBox) errorBox.hidden = true;
       syncYearOptions(res.available_academic_years, res.academic_year || selectedYear);
       const kpis = res.kpis || {};
@@ -211,6 +286,12 @@
       renderCourses(res.course_wise || []);
       renderCompanies(res.company_wise || []);
       renderTrends(res.monthly_trends || []);
+      renderYearSummary(res.academic_year_wise || [], res.academic_year || selectedYear);
+      renderPlacedStudentsList(
+        res.placed_students_list || [],
+        res.placement_status || selectedPlacement,
+        res.academic_year || selectedYear
+      );
       api.getReportAnalytics?.(selectedYear)
         .then((ana) => renderAnalyticsSummary(ana))
         .catch(() => {});
@@ -223,25 +304,51 @@
   }
 
   yearSelect?.addEventListener("change", loadReports);
+  placementSelect?.addEventListener("change", loadReports);
+
+  const jumpToPlacedList = () => {
+    if (placementSelect && placementSelect.value !== "Placed") {
+      placementSelect.value = "Placed";
+      loadReports();
+    }
+    document.querySelector("#rep-students-section")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  placedCard?.addEventListener("click", jumpToPlacedList);
+  placedCard?.addEventListener("keydown", (event) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      jumpToPlacedList();
+    }
+  });
+
+  async function triggerExport(type, btn, placementFilter) {
+    if (btn) btn.disabled = true;
+    try {
+      const yr = yearSelect?.value || "2026–2027";
+      const blob = await api.exportReportCsv(type, yr, placementFilter);
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `${type}_placement_report.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      api.showToast(`Exported ${type} CSV report.`);
+    } catch {
+      api.showToast("Unable to export report CSV.", "error");
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  document.querySelector("#rep-export-filtered-btn")?.addEventListener("click", (e) => {
+    triggerExport("students", e.currentTarget, placementSelect?.value || "Placed");
+  });
 
   document.querySelectorAll("[data-export]").forEach((btn) => {
-    btn.addEventListener("click", async () => {
+    btn.addEventListener("click", () => {
       const type = btn.dataset.export;
-      btn.disabled = true;
-      try {
-        const blob = await api.exportReportCsv(type, yearSelect?.value || "2026–2027");
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${type}_placement_report.csv`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-        api.showToast(`Exported ${type} CSV report.`);
-      } catch {
-        api.showToast("Unable to export report CSV.", "error");
-      } finally {
-        btn.disabled = false;
-      }
+      const pStatus = type === "students" ? (placementSelect?.value || "All") : "All";
+      triggerExport(type, btn, pStatus);
     });
   });
 
