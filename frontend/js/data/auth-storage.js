@@ -47,11 +47,13 @@
       return false;
     }
     if (session.role && session.role !== "student") {
-      const target = session.role === "coordinator"
-        ? "coordinator-dashboard.html"
-        : session.role === "tpo"
-          ? "tpo-dashboard.html"
-          : loginPath;
+      const target = session.role === "admin"
+        ? "admin-dashboard.html"
+        : session.role === "coordinator"
+          ? "coordinator-dashboard.html"
+          : session.role === "tpo"
+            ? "tpo-dashboard.html"
+            : loginPath;
       window.location.replace(target);
       return false;
     }
