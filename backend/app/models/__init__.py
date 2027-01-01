@@ -1,3 +1,4 @@
+from app.models.admin_assets import RoleInvite, StaffProfile
 from app.models.application import Application, ApplicationStatusHistory
 from app.models.audit_log import AuditLog
 from app.models.company import Company
@@ -33,7 +34,9 @@ __all__ = [
     "SupportTicketHistory",
     "SupportTicketMessage",
     "Resume",
+    "RoleInvite",
     "Certification",
+    "StaffProfile",
     "StudentAcademicDetails",
     "StudentProject",
     "SavedOpportunity",
