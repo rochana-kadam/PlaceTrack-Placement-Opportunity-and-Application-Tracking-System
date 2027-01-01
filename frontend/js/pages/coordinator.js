@@ -7,7 +7,9 @@
   const isCoordinator = session.role === "coordinator";
 
   if (!session.authenticated || !session.token || !isCoordinator) {
-    if (session.authenticated && session.role === "tpo") {
+    if (session.authenticated && session.role === "admin") {
+      window.location.replace("admin-dashboard.html");
+    } else if (session.authenticated && session.role === "tpo") {
       window.location.replace("tpo-dashboard.html");
     } else if (session.authenticated && session.role === "student") {
       window.location.replace("student-dashboard.html");
