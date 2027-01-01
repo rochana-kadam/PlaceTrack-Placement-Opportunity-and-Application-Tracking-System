@@ -15,10 +15,13 @@ router = APIRouter(prefix="/tpo/reports", tags=["TPO Placement Reports"])
 @router.get("", response_model=ReportsResponse)
 def get_reports(
     academic_year: str = Query(default="2026–2027"),
+    placement_status: Literal["All", "Placed", "Not Placed"] = Query(default="Placed"),
     db: Session = Depends(get_db),
     _: User = Depends(require_tpo),
 ) -> ReportsResponse:
-    return tpo_dashboard_reports_service.get_placement_reports(db, academic_year=academic_year)
+    return tpo_dashboard_reports_service.get_placement_reports(
+        db, academic_year=academic_year, placement_status=placement_status
+    )
 
 
 @router.get("/analytics", response_model=PlacementAnalyticsBreakdownResponse)
@@ -36,11 +39,15 @@ def get_reports_analytics(
 def export_report(
     report_type: Literal["students", "companies", "applications"],
     academic_year: str = Query(default="2026–2027"),
+    placement_status: Literal["All", "Placed", "Not Placed"] = Query(default="All"),
     db: Session = Depends(get_db),
     _: User = Depends(require_tpo),
 ) -> Response:
     csv_text, filename = tpo_dashboard_reports_service.export_report_csv(
-        db, report_type=report_type, academic_year=academic_year
+        db,
+        report_type=report_type,
+        academic_year=academic_year,
+        placement_status=placement_status,
     )
     return Response(
         content=csv_text,

@@ -15,12 +15,14 @@ from app.models.user import User
 from app.schemas.application import ApplicationRowOut
 from app.schemas.opportunity import DriveOut
 from app.schemas.tpo_misc import (
+    AcademicYearSummaryItem,
     CompanyPlacementItem,
     CourseConversionItem,
     CoursePlacementItem,
     DashboardKPIs,
     DashboardResponse,
     MonthlyTrendItem,
+    PlacedStudentReportItem,
     PlacementAnalyticsBreakdownResponse,
     ReportKPIs,
     ReportsResponse,
@@ -140,9 +142,23 @@ def get_dashboard_summary(db: Session, current_user: User) -> DashboardResponse:
     )
 
 
-def get_placement_reports(db: Session, academic_year: str = "2026–2027") -> ReportsResponse:
-    """Compute placement KPIs and chart breakdowns for the selected academic year."""
-    all_students = db.scalars(select(StudentProfile)).all()
+def _matches_placement_filter(profile: StudentProfile, placement_status: str) -> bool:
+    if placement_status == "Placed":
+        return profile.placement_status == "Placed"
+    if placement_status == "Not Placed":
+        return profile.placement_status != "Placed"
+    return True
+
+
+def get_placement_reports(
+    db: Session,
+    academic_year: str = "2026–2027",
+    placement_status: str = "Placed",
+) -> ReportsResponse:
+    """Compute placement KPIs, chart breakdowns, placed student list, and year-wise summary."""
+    all_students = db.scalars(
+        select(StudentProfile).options(joinedload(StudentProfile.user))
+    ).all()
     available_years = sorted(
         {s.academic_year for s in all_students if s.academic_year},
         reverse=True,
@@ -159,6 +175,47 @@ def get_placement_reports(db: Session, academic_year: str = "2026–2027") -> Re
     placed_students = [s for s in students if s.placement_status == "Placed"]
     placed_count = len(placed_students)
     placement_rate = round((placed_count / eligible_students) * 100, 1) if eligible_students else 0.0
+
+    filtered_list_students = sorted(
+        [s for s in students if _matches_placement_filter(s, placement_status)],
+        key=lambda s: (0 if s.placement_status == "Placed" else 1, s.user.name.lower()),
+    )
+    placed_students_list = [
+        PlacedStudentReportItem(
+            id=s.id,
+            student_code=s.student_code,
+            name=s.user.name,
+            email=s.user.email,
+            course=s.course,
+            academic_year=s.academic_year,
+            grad_pct=s.grad_pct,
+            placement_status=s.placement_status,
+            placed_company=s.placed_company or "—",
+            placed_month=s.placed_month or "—",
+        )
+        for s in filtered_list_students
+    ]
+
+    year_buckets: dict[str, list[StudentProfile]] = {}
+    for prof in all_students:
+        yr = prof.academic_year or "Unspecified"
+        year_buckets.setdefault(yr, []).append(prof)
+    academic_year_wise: list[AcademicYearSummaryItem] = []
+    for yr in sorted(year_buckets.keys(), reverse=True):
+        yr_students = year_buckets[yr]
+        yr_elig = sum(1 for s in yr_students if s.is_eligible)
+        yr_placed = sum(1 for s in yr_students if s.placement_status == "Placed")
+        yr_rate = round((yr_placed / yr_elig) * 100, 1) if yr_elig else 0.0
+        academic_year_wise.append(
+            AcademicYearSummaryItem(
+                academic_year=yr,
+                total_students=len(yr_students),
+                eligible_students=yr_elig,
+                placed_students=yr_placed,
+                not_placed_students=len(yr_students) - yr_placed,
+                placement_rate=yr_rate,
+            )
+        )
 
     student_ids = {s.id for s in students}
     apps = db.scalars(
@@ -198,6 +255,7 @@ def get_placement_reports(db: Session, academic_year: str = "2026–2027") -> Re
 
     return ReportsResponse(
         academic_year=academic_year,
+        placement_status=placement_status,
         available_academic_years=available_years,
         kpis=ReportKPIs(
             total_registered_students=total_registered,
@@ -210,10 +268,17 @@ def get_placement_reports(db: Session, academic_year: str = "2026–2027") -> Re
         course_wise=course_wise,
         company_wise=company_wise,
         monthly_trends=monthly_trends,
+        placed_students_list=placed_students_list,
+        academic_year_wise=academic_year_wise,
     )
 
 
-def export_report_csv(db: Session, report_type: str, academic_year: str = "2026–2027") -> tuple[str, str]:
+def export_report_csv(
+    db: Session,
+    report_type: str,
+    academic_year: str = "2026–2027",
+    placement_status: str = "All",
+) -> tuple[str, str]:
     """Generate UTF-8 BOM CSV content and filename for student, company, or application reports."""
     output = io.StringIO()
     output.write("\ufeff")
@@ -224,7 +289,7 @@ def export_report_csv(db: Session, report_type: str, academic_year: str = "2026�
         stmt = select(StudentProfile).options(joinedload(StudentProfile.user))
         if academic_year and academic_year != "All Years":
             stmt = stmt.where(StudentProfile.academic_year == academic_year)
-        rows = db.scalars(stmt).all()
+        rows = [prof for prof in db.scalars(stmt).all() if _matches_placement_filter(prof, placement_status)]
         for prof in rows:
             writer.writerow([
                 prof.student_code,

@@ -50,8 +50,31 @@ class MonthlyTrendItem(BaseModel):
     placed_count: int
 
 
+class PlacedStudentReportItem(BaseModel):
+    id: int
+    student_code: str
+    name: str
+    email: str
+    course: str
+    academic_year: str
+    grad_pct: float
+    placement_status: str
+    placed_company: str
+    placed_month: str
+
+
+class AcademicYearSummaryItem(BaseModel):
+    academic_year: str
+    total_students: int
+    eligible_students: int
+    placed_students: int
+    not_placed_students: int
+    placement_rate: float
+
+
 class ReportsResponse(BaseModel):
     academic_year: str
+    placement_status: str = "Placed"
     available_academic_years: list[str] = Field(default_factory=list)
     kpis: ReportKPIs
     status_distribution: list[StageCount]
@@ -59,6 +82,8 @@ class ReportsResponse(BaseModel):
     course_wise: list[CoursePlacementItem]
     company_wise: list[CompanyPlacementItem]
     monthly_trends: list[MonthlyTrendItem]
+    placed_students_list: list[PlacedStudentReportItem] = Field(default_factory=list)
+    academic_year_wise: list[AcademicYearSummaryItem] = Field(default_factory=list)
 
 
 class WorkModeBreakdownItem(BaseModel):
