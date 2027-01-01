@@ -114,6 +114,7 @@
         await api.markNotificationRead(item.notification_id);
         item.is_read = true;
         unreadCount = Math.max(0, unreadCount - 1);
+        window.dispatchEvent(new CustomEvent("placetrack:coordinator-notifications-changed", { detail: { unread: unreadCount } }));
       }
       const target = relatedTarget(item);
       if (target) {
@@ -156,6 +157,7 @@
       await api.markAllNotificationsRead();
       items.forEach((n) => (n.is_read = true));
       unreadCount = 0;
+      window.dispatchEvent(new CustomEvent("placetrack:coordinator-notifications-changed", { detail: { unread: 0 } }));
       drawHeader();
       renderRows(document.querySelector("#notification-search")?.value || "");
       toast("All notifications marked as read.");
@@ -168,6 +170,7 @@
     .then((res) => {
       items = res.items || [];
       unreadCount = res.unread_count ?? 0;
+      window.dispatchEvent(new CustomEvent("placetrack:coordinator-notifications-changed", { detail: { unread: unreadCount } }));
       drawHeader();
       renderRows("");
     })

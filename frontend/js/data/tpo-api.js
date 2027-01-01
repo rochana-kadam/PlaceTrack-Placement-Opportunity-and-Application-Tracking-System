@@ -1,4 +1,34 @@
 (() => {
+  if (!window.PlaceTrackLoader && typeof document !== "undefined") {
+    let active = 0;
+    let overlay = null;
+    const ensure = () => {
+      if (overlay || !document.body) return overlay;
+      overlay = document.createElement("div");
+      overlay.className = "pt-loader-overlay";
+      overlay.setAttribute("role", "status");
+      overlay.setAttribute("aria-live", "polite");
+      overlay.innerHTML = '<div class="pt-loader-card"><span class="pt-loader-spinner" aria-hidden="true"></span><p class="pt-loader-text">Loading, please wait…</p></div>';
+      document.body.appendChild(overlay);
+      return overlay;
+    };
+    const show = (message) => {
+      active += 1;
+      const el = ensure();
+      if (!el) return;
+      if (message) {
+        const text = el.querySelector(".pt-loader-text");
+        if (text) text.textContent = message;
+      }
+      el.classList.add("is-visible");
+    };
+    const hide = () => {
+      active = Math.max(0, active - 1);
+      if (active === 0 && overlay) overlay.classList.remove("is-visible");
+    };
+    window.PlaceTrackLoader = { show, hide };
+  }
+  const shouldShowLoader = (path, options) => !options?.silent && !/\/search(?:$|\?)|\/auth\/me(?:$|\?)/.test(String(path || ""));
   const isLocalHost = ["127.0.0.1", "localhost", ""].includes(window.location.hostname);
   const DEFAULT_API_BASE = isLocalHost ? "http://127.0.0.1:8000/api/v1" : "/api/v1";
   const TOKEN_KEY = "placetrack_token";
@@ -57,6 +87,8 @@
     };
     if (token) headers.Authorization = `Bearer ${token}`;
 
+    const useLoader = shouldShowLoader(path, options) && !/tab=unread&page_size=1/.test(String(path || ""));
+    if (useLoader) window.PlaceTrackLoader?.show("Loading, please wait…");
     try {
       const res = await fetch(`${getApiBase()}${path}`, { ...options, headers });
       if (res.status === 401) {
@@ -85,12 +117,15 @@
         throw new Error("Cannot reach FastAPI backend on port 8000. Changes were NOT saved to MySQL.");
       }
       throw err;
+    } finally {
+      if (useLoader) window.PlaceTrackLoader?.hide();
     }
   }
 
   async function requestBlob(path, fallbackCsvFn) {
     const token = getToken();
     if (!token && fallbackCsvFn) return fallbackCsvFn();
+    window.PlaceTrackLoader?.show("Loading file…");
     try {
       const res = await fetch(`${getApiBase()}${path}`, {
         headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -102,6 +137,8 @@
         return fallbackCsvFn();
       }
       throw err;
+    } finally {
+      window.PlaceTrackLoader?.hide();
     }
   }
 
