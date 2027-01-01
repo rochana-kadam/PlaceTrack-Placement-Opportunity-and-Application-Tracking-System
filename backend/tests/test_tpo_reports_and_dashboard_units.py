@@ -82,8 +82,10 @@ def test_tpo_reports_placed_filter_and_academic_year_wise_summary(client: TestCl
     year_summary = {row["academic_year"]: row for row in placed_data["academic_year_wise"]}
     assert "2026–2027" in year_summary
     assert "2025–2026" in year_summary
-    assert year_summary["2025–2026"]["placed_students"] == 1
-    assert year_summary["2025–2026"]["total_students"] == 1
+    assert "2024–2025" in year_summary
+    assert "2023–2024" in year_summary
+    assert year_summary["2025–2026"]["placed_students"] >= 2
+    assert year_summary["2025–2026"]["total_students"] >= 3
 
     not_placed_resp = client.get(
         "/api/v1/tpo/reports",

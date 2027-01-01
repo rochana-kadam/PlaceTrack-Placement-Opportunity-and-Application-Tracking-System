@@ -142,6 +142,9 @@ def get_dashboard_summary(db: Session, current_user: User) -> DashboardResponse:
     )
 
 
+DEFAULT_REPORT_YEARS = {"2026–2027", "2025–2026", "2024–2025", "2023–2024"}
+
+
 def _matches_placement_filter(profile: StudentProfile, placement_status: str) -> bool:
     if placement_status == "Placed":
         return profile.placement_status == "Placed"
@@ -160,7 +163,7 @@ def get_placement_reports(
         select(StudentProfile).options(joinedload(StudentProfile.user))
     ).all()
     available_years = sorted(
-        {s.academic_year for s in all_students if s.academic_year},
+        DEFAULT_REPORT_YEARS | {s.academic_year for s in all_students if s.academic_year},
         reverse=True,
     )
     all_courses = sorted({s.course for s in all_students if s.course})

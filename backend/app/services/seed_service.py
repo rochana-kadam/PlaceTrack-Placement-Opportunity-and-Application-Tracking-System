@@ -57,22 +57,29 @@ def seed_initial_data(db: Session) -> None:
     db.flush()
 
     student_specs = [
-        ("Rahul Sharma", "rahul.sharma@example.com", "STU2026001", "MCA", 85.0, 78.0, 82.0, 0, ["Python", "Java", "SQL", "HTML", "CSS", "JavaScript"], "Not Placed", None, None, True),
-        ("Priya Patil", "priya.patil@example.com", "STU2026002", "MCA", 90.0, 86.0, 88.0, 0, ["Python", "SQL", "Power BI"], "Placed", "ABC Technologies", "Nov", True),
-        ("Arjun Mehta", "arjun.mehta@example.com", "STU2026003", "BCA", 79.0, 74.0, 76.0, 0, ["React", "JavaScript", "Tailwind CSS"], "—", None, None, True),
-        ("Neha Joshi", "neha.joshi@example.com", "STU2026004", "MCA", 88.0, 82.0, 84.0, 0, ["Java", "Spring Boot", "MySQL"], "Placed", "Infosys", "Dec", True),
-        ("Sneha Kulkarni", "sneha.kulkarni@example.com", "STU2026005", "BBA(CA)", 81.0, 77.0, 79.0, 0, ["Python", "Django", "PostgreSQL"], "Not Placed", None, None, True),
-        ("Rohan Deshmukh", "rohan.deshmukh@example.com", "STU2026006", "MCA", 83.0, 80.0, 81.0, 0, ["Python", "FastAPI", "React"], "Placed", "TechNova Solutions", "Oct", True),
-        ("Ananya Nair", "ananya.nair@example.com", "STU2026007", "BCA", 86.0, 84.0, 85.0, 0, ["JavaScript", "Node.js", "MongoDB"], "Placed", "CloudWorks", "Sep", True),
-        ("Karan Verma", "karan.verma@example.com", "STU2026008", "BBA(CA)", 72.0, 68.0, 71.0, 1, ["HTML", "CSS", "SQL"], "Placed", "NextGen Labs", "Aug", False),
-        ("Meera Iyer", "meera.iyer@example.com", "STU2026009", "MCA", 91.0, 89.0, 87.0, 0, ["Python", "Data Science", "SQL"], "Placed", "TechNova Solutions", "Nov", True),
-        ("Vikram Rao", "vikram.rao@example.com", "STU2026010", "BCA", 77.0, 75.0, 78.0, 0, ["Java", "SQL", "REST APIs"], "Not Placed", None, None, True),
+        ("Rahul Sharma", "rahul.sharma@example.com", "STU2026001", "MCA", 85.0, 78.0, 82.0, 0, ["Python", "Java", "SQL", "HTML", "CSS", "JavaScript"], "Not Placed", None, None, True, "2026–2027"),
+        ("Priya Patil", "priya.patil@example.com", "STU2026002", "MCA", 90.0, 86.0, 88.0, 0, ["Python", "SQL", "Power BI"], "Placed", "ABC Technologies", "Nov", True, "2026–2027"),
+        ("Arjun Mehta", "arjun.mehta@example.com", "STU2026003", "BCA", 79.0, 74.0, 76.0, 0, ["React", "JavaScript", "Tailwind CSS"], "—", None, None, True, "2026–2027"),
+        ("Neha Joshi", "neha.joshi@example.com", "STU2026004", "MCA", 88.0, 82.0, 84.0, 0, ["Java", "Spring Boot", "MySQL"], "Placed", "Infosys", "Dec", True, "2026–2027"),
+        ("Sneha Kulkarni", "sneha.kulkarni@example.com", "STU2026005", "BBA(CA)", 81.0, 77.0, 79.0, 0, ["Python", "Django", "PostgreSQL"], "Not Placed", None, None, True, "2026–2027"),
+        ("Rohan Deshmukh", "rohan.deshmukh@example.com", "STU2026006", "MCA", 83.0, 80.0, 81.0, 0, ["Python", "FastAPI", "React"], "Placed", "TechNova Solutions", "Oct", True, "2026–2027"),
+        ("Ananya Nair", "ananya.nair@example.com", "STU2026007", "BCA", 86.0, 84.0, 85.0, 0, ["JavaScript", "Node.js", "MongoDB"], "Placed", "CloudWorks", "Sep", True, "2026–2027"),
+        ("Karan Verma", "karan.verma@example.com", "STU2026008", "BBA(CA)", 72.0, 68.0, 71.0, 1, ["HTML", "CSS", "SQL"], "Placed", "NextGen Labs", "Aug", False, "2026–2027"),
+        ("Meera Iyer", "meera.iyer@example.com", "STU2026009", "MCA", 91.0, 89.0, 87.0, 0, ["Python", "Data Science", "SQL"], "Placed", "TechNova Solutions", "Nov", True, "2026–2027"),
+        ("Vikram Rao", "vikram.rao@example.com", "STU2026010", "BCA", 77.0, 75.0, 78.0, 0, ["Java", "SQL", "REST APIs"], "Not Placed", None, None, True, "2026–2027"),
+        ("Siddharth Kale", "siddharth.kale@example.com", "STU2025001", "MCA", 87.0, 83.0, 86.0, 0, ["Java", "Spring Boot", "SQL"], "Placed", "Infosys", "Dec", True, "2025–2026"),
+        ("Pooja Sawant", "pooja.sawant@example.com", "STU2025002", "BCA", 84.0, 80.0, 82.0, 0, ["Python", "React", "SQL"], "Placed", "TechNova Solutions", "Nov", True, "2025–2026"),
+        ("Omkar Shinde", "omkar.shinde@example.com", "STU2025003", "BBA(CA)", 75.0, 71.0, 73.0, 0, ["HTML", "CSS", "SQL"], "Not Placed", None, None, True, "2025–2026"),
+        ("Tanvi Gokhale", "tanvi.gokhale@example.com", "STU2024001", "MCA", 89.0, 85.0, 87.0, 0, ["Python", "Django", "SQL"], "Placed", "CloudWorks", "Oct", True, "2024–2025"),
+        ("Aditya Kulkarni", "aditya.kulkarni@example.com", "STU2024002", "BCA", 82.0, 79.0, 80.0, 0, ["JavaScript", "Node.js", "SQL"], "Placed", "ABC Technologies", "Nov", True, "2024–2025"),
+        ("Riya Chavan", "riya.chavan@example.com", "STU2023001", "MCA", 88.0, 84.0, 85.0, 0, ["Python", "Selenium", "SQL"], "Placed", "FinEdge Systems", "Sep", True, "2023–2024"),
+        ("Harshvardhan More", "harsh.more@example.com", "STU2023002", "BCA", 81.0, 76.0, 79.0, 0, ["Java", "SQL", "HTML"], "Placed", "Infosys", "Dec", True, "2023–2024"),
     ]
 
     student_profiles: list[StudentProfile] = []
     student_pw = hash_password("Student@123")
     for idx, spec in enumerate(student_specs, start=1):
-        name, email, code, course, p10, p12, pgrad, backlogs, skills, pstatus, pcomp, pmonth, eligible = spec
+        name, email, code, course, p10, p12, pgrad, backlogs, skills, pstatus, pcomp, pmonth, eligible, ac_year = spec
         u = User(
             name=name,
             email=email,
@@ -87,7 +94,7 @@ def seed_initial_data(db: Session) -> None:
             user_id=u.id,
             student_code=code,
             course=course,
-            academic_year="2026–2027",
+            academic_year=ac_year,
             current_semester="Semester 1",
             tenth_school="ABC School",
             tenth_pct=p10,
