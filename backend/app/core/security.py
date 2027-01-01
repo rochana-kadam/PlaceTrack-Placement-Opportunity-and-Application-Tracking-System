@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta, timezone
 import hashlib
+import secrets
 from typing import Any
 
 import jwt
@@ -70,3 +71,13 @@ def decode_password_reset_token(token: str) -> dict[str, Any]:
     if payload.get("purpose") != "password_reset" or "pwd_fp" not in payload:
         raise jwt.InvalidTokenError("Invalid password reset token.")
     return payload
+
+
+def generate_invite_token() -> str:
+    """Generate a cryptographically secure random invitation token."""
+    return secrets.token_urlsafe(32)
+
+
+def hash_invite_token(raw_token: str) -> str:
+    """Return the SHA-256 hex digest of an invitation token."""
+    return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
