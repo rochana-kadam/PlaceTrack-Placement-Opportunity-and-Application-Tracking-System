@@ -539,7 +539,7 @@
       return store.applications.filter((a) => a.student_id === Number(id)).map((a) => enrichApplication(store, a));
     },
 
-    getReports(academic_year) {
+    getReports(academic_year, placement_status = "Placed") {
       const store = readStore();
       const students =
         academic_year && academic_year !== "All Years"
@@ -557,8 +557,21 @@
           byCompany[s.placed_company] = (byCompany[s.placed_company] || 0) + 1;
         });
 
+      const filteredList = students.filter((s) => {
+        if (placement_status === "Placed") return s.placement_status === "Placed";
+        if (placement_status === "Not Placed") return s.placement_status !== "Placed";
+        return true;
+      });
+      const yearBuckets = {};
+      store.students.forEach((s) => {
+        const yr = s.academic_year || "Unspecified";
+        if (!yearBuckets[yr]) yearBuckets[yr] = [];
+        yearBuckets[yr].push(s);
+      });
+
       return {
         academic_year,
+        placement_status,
         available_academic_years,
         kpis: {
           total_registered_students: students.length,
@@ -580,6 +593,34 @@
           month,
           placed_count: students.filter((s) => s.placed_month === month).length,
         })),
+        placed_students_list: filteredList.map((s) => ({
+          id: s.id,
+          student_code: s.student_code,
+          name: s.name,
+          email: s.email,
+          course: s.course,
+          academic_year: s.academic_year || "2026–2027",
+          grad_pct: s.grad_pct || 0,
+          placement_status: s.placement_status,
+          placed_company: s.placed_company || "—",
+          placed_month: s.placed_month || "—",
+        })),
+        academic_year_wise: Object.keys(yearBuckets)
+          .sort()
+          .reverse()
+          .map((yr) => {
+            const list = yearBuckets[yr];
+            const yrElig = list.filter((x) => x.is_eligible).length;
+            const yrPlaced = list.filter((x) => x.placement_status === "Placed").length;
+            return {
+              academic_year: yr,
+              total_students: list.length,
+              eligible_students: yrElig,
+              placed_students: yrPlaced,
+              not_placed_students: list.length - yrPlaced,
+              placement_rate: yrElig > 0 ? Math.round((yrPlaced / yrElig) * 1000) / 10 : 0,
+            };
+          }),
       };
     },
 

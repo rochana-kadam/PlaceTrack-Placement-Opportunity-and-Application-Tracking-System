@@ -259,7 +259,7 @@
     markAllNotificationsRead: () => request("/tpo/notifications/read-all", { method: "POST" }, () => store()?.markAllNotificationsRead()),
     deleteNotification: (id) => request(`/tpo/notifications/${id}`, { method: "DELETE" }, () => store()?.deleteNotification(id)),
     getReports: (academic_year, placement_status) =>
-      request(`/tpo/reports${buildQuery({ academic_year, placement_status })}`, {}, () => store()?.getReports(academic_year)),
+      request(`/tpo/reports${buildQuery({ academic_year, placement_status })}`, {}, () => store()?.getReports(academic_year, placement_status)),
     exportReportCsv: (reportType, academic_year, placement_status) =>
       requestBlob(`/tpo/reports/export/${reportType}${buildQuery({ academic_year, placement_status })}`, () =>
         makeFallbackCsv(reportType, academic_year)

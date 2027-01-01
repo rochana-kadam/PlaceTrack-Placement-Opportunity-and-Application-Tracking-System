@@ -330,7 +330,10 @@
       const a = document.createElement("a");
       a.href = url;
       a.download = `${type}_placement_report.csv`;
+      a.style.display = "none";
+      document.body.appendChild(a);
       a.click();
+      a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       api.showToast(`Exported ${type} CSV report.`);
     } catch {
