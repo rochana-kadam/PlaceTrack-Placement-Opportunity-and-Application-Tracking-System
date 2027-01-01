@@ -4,11 +4,13 @@
 
   const sharedSession = window.PlaceTrackAuth?.read?.() || {};
   if (sharedSession.authenticated && sharedSession.role && sharedSession.role !== "tpo") {
-    const target = sharedSession.role === "coordinator"
-      ? "coordinator-dashboard.html"
-      : sharedSession.role === "student"
-        ? "student-dashboard.html"
-        : "../index.html";
+    const target = sharedSession.role === "admin"
+      ? "admin-dashboard.html"
+      : sharedSession.role === "coordinator"
+        ? "coordinator-dashboard.html"
+        : sharedSession.role === "student"
+          ? "student-dashboard.html"
+          : "../index.html";
     window.location.replace(target);
     return;
   }
@@ -19,11 +21,13 @@
     role: "tpo",
   };
   if (api.getToken() && user.role && user.role !== "tpo") {
-    const target = user.role === "coordinator"
-      ? "coordinator-dashboard.html"
-      : user.role === "student"
-        ? "student-dashboard.html"
-        : "../index.html";
+    const target = user.role === "admin"
+      ? "admin-dashboard.html"
+      : user.role === "coordinator"
+        ? "coordinator-dashboard.html"
+        : user.role === "student"
+          ? "student-dashboard.html"
+          : "../index.html";
     window.location.replace(target);
     return;
   }

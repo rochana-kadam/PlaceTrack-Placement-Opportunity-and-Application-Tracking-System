@@ -56,3 +56,13 @@ def require_coordinator(current_user: User = Depends(get_current_user)) -> User:
             detail="Placement Coordinator privileges are required for this action.",
         )
     return current_user
+
+
+def require_admin(current_user: User = Depends(get_current_user)) -> User:
+    """Ensure the authenticated user holds the Admin role."""
+    if current_user.role != "admin":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin privileges are required for this action.",
+        )
+    return current_user

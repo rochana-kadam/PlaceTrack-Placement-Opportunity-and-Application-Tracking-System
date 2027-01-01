@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.core.database import Base, SessionLocal, engine
+from app.routers import admin
 from app.routers import auth
 from app.routers import coordinator
 from app.routers import student
@@ -51,6 +52,8 @@ app.add_middleware(
 )
 
 prefix = settings.api_v1_prefix
+app.include_router(admin.router, prefix=prefix)
+app.include_router(admin.public_invites_router, prefix=prefix)
 app.include_router(auth.router, prefix=prefix)
 app.include_router(coordinator.router, prefix=prefix)
 app.include_router(student.router, prefix=prefix)

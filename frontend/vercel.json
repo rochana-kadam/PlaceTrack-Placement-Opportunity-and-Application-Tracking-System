@@ -2,6 +2,10 @@
   "cleanUrls": false,
   "rewrites": [
     {
+      "source": "/accept-invite",
+      "destination": "/pages/accept-invite.html"
+    },
+    {
       "source": "/api/:path*",
       "destination": "https://placetrack-api-ycog.onrender.com/api/:path*"
     }

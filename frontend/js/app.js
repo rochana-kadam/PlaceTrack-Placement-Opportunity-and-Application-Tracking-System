@@ -13,7 +13,14 @@ signInForm.addEventListener("submit", async (event) => {
     const role = result.user.role;
     window.PlaceTrackAuth.signIn(email, role, result.access_token, result.user);
   window.PlaceTrackAuth.setRole(role);
-  window.location.href = role === "coordinator" ? "pages/coordinator-dashboard.html" : role === "tpo" ? "pages/tpo-dashboard.html" : "pages/student-dashboard.html";
+  window.location.href =
+    role === "admin"
+      ? "pages/admin-dashboard.html"
+      : role === "coordinator"
+        ? "pages/coordinator-dashboard.html"
+        : role === "tpo"
+          ? "pages/tpo-dashboard.html"
+          : "pages/student-dashboard.html";
   } catch (error) {
     let message = document.querySelector("#login-error");
     if (!message) { message = document.createElement("p"); message.id = "login-error"; message.setAttribute("role", "alert"); signInForm.append(message); }
