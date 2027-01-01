@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172d4b" />
+    <title>Admin Notifications | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <link rel="stylesheet" href="../css/tpo-shared.css" />
+    <link rel="stylesheet" href="../css/pages/admin.css" />
+    <script src="../js/data/auth-storage.js" defer></script>
+    <script src="../js/data/admin-api.js" defer></script>
+    <script src="../js/pages/admin-shell.js" defer></script>
+    <script src="../js/pages/admin-notifications.js" defer></script>
+  </head>
+  <body>
+    <div class="tpo-app" data-page="notifications" data-title="Notifications">
+      <aside class="tpo-sidebar" id="admin-sidebar"></aside>
+      <div class="tpo-main">
+        <header class="tpo-header" id="admin-header"></header>
+        <main class="tpo-content">
+          <div class="tpo-page-head">
+            <div>
+              <h2>Notifications</h2>
+              <p>Updates on staff invitations and onboarding activity.</p>
+            </div>
+            <button class="tpo-btn tpo-btn--secondary" id="admin-mark-all-btn" type="button">Mark All Read</button>
+          </div>
+          <div class="admin-notice" id="admin-notif-notice" hidden></div>
+          <section class="tpo-card">
+            <div class="admin-notif-list" id="admin-notif-list"></div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
