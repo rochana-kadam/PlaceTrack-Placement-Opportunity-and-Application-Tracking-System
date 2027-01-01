@@ -50,7 +50,9 @@
           ([k, l, icon]) =>
             `<a class="tpo-nav__link ${current === k ? "is-active" : ""}" href="${
               k === "applicants" ? "coordinator-applications.html?view=applicants" : `coordinator-${k}.html`
-            }"><img src="../assets/icons/${icon}" alt="" width="20" height="20"><span>${l}</span></a>`
+            }"><img src="../assets/icons/${icon}" alt="" width="20" height="20"><span>${l}</span>${
+              k === "notifications" ? '<span class="tpo-nav__badge" id="coord-nav-unread" hidden>0</span>' : ""
+            }</a>`
         )
         .join("")}
     </nav>
@@ -162,12 +164,24 @@
     }
   });
 
-  // Sync live unread notification indicator across all coordinator pages
+  function applyUnreadBadge(count) {
+    const unread = Number(count) || 0;
+    const badge = document.querySelector("#coord-nav-unread");
+    if (badge) {
+      badge.textContent = String(unread);
+      badge.hidden = unread <= 0;
+    }
+    const dot = document.querySelector("#header .coord-detail-notification i, #header .coord-bell i");
+    if (dot) dot.hidden = unread <= 0;
+  }
+
+  window.addEventListener("placetrack:coordinator-notifications-changed", (event) => {
+    applyUnreadBadge(event.detail?.unread ?? 0);
+  });
+
+  // Sync live unread notification badge and bell indicator across all coordinator pages
   api?.unreadCount?.()
-    .then((res) => {
-      const dot = document.querySelector("#header .coord-detail-notification i, #header .coord-bell i");
-      if (dot) dot.hidden = !(res?.unread_count > 0);
-    })
+    .then((res) => applyUnreadBadge(res?.unread_count ?? 0))
     .catch(() => {});
 
   window.addEventListener("placetrack:coordinator-profile-changed", (event) => {
