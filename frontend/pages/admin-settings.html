@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172d4b" />
+    <title>Admin Settings | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <link rel="stylesheet" href="../css/tpo-shared.css" />
+    <link rel="stylesheet" href="../css/pages/admin.css" />
+    <script src="../js/data/auth-storage.js" defer></script>
+    <script src="../js/data/admin-api.js" defer></script>
+    <script src="../js/pages/admin-shell.js" defer></script>
+    <script src="../js/pages/admin-settings.js" defer></script>
+  </head>
+  <body>
+    <div class="tpo-app" data-page="settings" data-title="Settings">
+      <aside class="tpo-sidebar" id="admin-sidebar"></aside>
+      <div class="tpo-main">
+        <header class="tpo-header" id="admin-header"></header>
+        <main class="tpo-content">
+          <div class="admin-settings-wrap">
+            <div class="tpo-page-head admin-settings-head">
+              <div>
+                <h2>Admin Settings</h2>
+                <p>Manage your administrator profile, institutional details, and password security.</p>
+              </div>
+            </div>
+
+            <div class="admin-notice admin-notice--dismissible" id="admin-settings-notice" role="status" aria-live="polite" hidden>
+              <span id="admin-settings-notice-text"></span>
+              <button class="admin-notice__close" id="admin-notice-close" type="button" aria-label="Dismiss message">×</button>
+            </div>
+
+            <!-- Account Summary Banner -->
+            <section class="admin-settings-hero" aria-label="Administrator account summary">
+              <div class="admin-settings-hero__identity">
+                <div class="admin-settings-avatar" id="admin-settings-avatar" aria-hidden="true">AD</div>
+                <div class="admin-settings-hero__meta">
+                  <h3 id="admin-hero-name">PlaceTrack Admin</h3>
+                  <p id="admin-hero-email">—</p>
+                </div>
+              </div>
+              <div class="admin-settings-hero__badges">
+                <span class="admin-role-chip" id="admin-hero-role">System Administrator</span>
+                <span class="admin-status-badge admin-status-badge--active">Active Account</span>
+              </div>
+            </section>
+
+            <!-- Profile Details Card -->
+            <section class="admin-settings-card" aria-labelledby="profile-details-heading">
+              <div class="admin-settings-card__head">
+                <div>
+                  <h3 id="profile-details-heading">Profile Details</h3>
+                  <p>Update how your name, phone number, and institution appear across the platform.</p>
+                </div>
+              </div>
+              <form id="admin-profile-form" novalidate>
+                <div class="admin-settings-card__body">
+                  <div class="admin-settings-grid">
+                    <div class="admin-field">
+                      <label for="admin-name">Full Name</label>
+                      <input id="admin-name" class="admin-input" type="text" placeholder="Enter your full name" autocomplete="name" required />
+                    </div>
+                    <div class="admin-field">
+                      <div class="admin-field__label-row">
+                        <label for="admin-email">Email Address</label>
+                        <span class="admin-readonly-pill">Read-only</span>
+                      </div>
+                      <input id="admin-email" class="admin-input admin-input--readonly" type="email" readonly aria-readonly="true" />
+                    </div>
+                    <div class="admin-field">
+                      <label for="admin-phone">Contact Number</label>
+                      <input id="admin-phone" class="admin-input" type="tel" placeholder="e.g. +91 98765 43210" autocomplete="tel" />
+                    </div>
+                    <div class="admin-field">
+                      <label for="admin-institution">Institution</label>
+                      <input id="admin-institution" class="admin-input" type="text" placeholder="e.g. MES-IMCC Pune" autocomplete="organization" />
+                    </div>
+                  </div>
+                </div>
+                <div class="admin-settings-card__foot">
+                  <span class="admin-settings-hint">Email and administrator role can only be changed at the database level.</span>
+                  <button class="tpo-btn tpo-btn--primary admin-settings-btn" id="admin-save-profile-btn" type="submit">Save Profile</button>
+                </div>
+              </form>
+            </section>
+
+            <!-- Change Password Card -->
+            <section class="admin-settings-card" aria-labelledby="change-password-heading">
+              <div class="admin-settings-card__head">
+                <div>
+                  <h3 id="change-password-heading">Change Password</h3>
+                  <p>Use a strong, unique password to keep your administrator access protected.</p>
+                </div>
+              </div>
+              <form id="admin-password-form" novalidate>
+                <div class="admin-settings-card__body">
+                  <div class="admin-settings-grid">
+                    <div class="admin-field admin-field--full">
+                      <label for="admin-current-pw">Current Password</label>
+                      <div class="admin-pw-wrap">
+                        <input id="admin-current-pw" class="admin-input" type="password" placeholder="Enter your current password" autocomplete="current-password" required />
+                        <button class="admin-pw-toggle" type="button" data-target="admin-current-pw" aria-label="Show password">Show</button>
+                      </div>
+                    </div>
+                    <div class="admin-field">
+                      <label for="admin-new-pw">New Password</label>
+                      <div class="admin-pw-wrap">
+                        <input id="admin-new-pw" class="admin-input" type="password" minlength="8" placeholder="At least 8 characters" autocomplete="new-password" required />
+                        <button class="admin-pw-toggle" type="button" data-target="admin-new-pw" aria-label="Show password">Show</button>
+                      </div>
+                      <small class="admin-field__help">Minimum 8 characters. Avoid reusing old passwords.</small>
+                    </div>
+                    <div class="admin-field">
+                      <label for="admin-confirm-pw">Confirm New Password</label>
+                      <div class="admin-pw-wrap">
+                        <input id="admin-confirm-pw" class="admin-input" type="password" minlength="8" placeholder="Re-enter your new password" autocomplete="new-password" required />
+                        <button class="admin-pw-toggle" type="button" data-target="admin-confirm-pw" aria-label="Show password">Show</button>
+                      </div>
+                      <small class="admin-field__help">Must match the new password exactly.</small>
+                    </div>
+                  </div>
+                </div>
+                <div class="admin-settings-card__foot">
+                  <span class="admin-settings-hint">Your password is stored securely using salted cryptographic hashing.</span>
+                  <button class="tpo-btn tpo-btn--primary admin-settings-btn" id="admin-update-pw-btn" type="submit">Update Password</button>
+                </div>
+              </form>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
