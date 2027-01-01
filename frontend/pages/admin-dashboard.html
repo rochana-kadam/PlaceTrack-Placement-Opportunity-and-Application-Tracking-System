@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172d4b" />
+    <title>Admin Dashboard | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <link rel="stylesheet" href="../css/tpo-shared.css" />
+    <link rel="stylesheet" href="../css/pages/admin.css" />
+    <script src="../js/data/auth-storage.js" defer></script>
+    <script src="../js/data/admin-api.js" defer></script>
+    <script src="../js/pages/admin-shell.js" defer></script>
+    <script src="../js/pages/admin-dashboard.js" defer></script>
+  </head>
+  <body>
+    <div class="tpo-app" data-page="dashboard" data-title="Admin Dashboard">
+      <aside class="tpo-sidebar" id="admin-sidebar"></aside>
+      <div class="tpo-main">
+        <header class="tpo-header" id="admin-header"></header>
+        <main class="tpo-content">
+          <div class="tpo-page-head">
+            <div>
+              <h2>Platform Overview</h2>
+              <p>Monitor registered users and manage TPO and Placement Coordinator onboarding.</p>
+            </div>
+          </div>
+
+          <div class="admin-notice is-error" id="admin-dash-error" hidden></div>
+
+          <section class="admin-kpi-grid" aria-label="Platform metrics">
+            <div class="admin-kpi-card"><p class="admin-kpi-card__value" id="kpi-students">—</p><p class="admin-kpi-card__label">Total Students</p></div>
+            <div class="admin-kpi-card"><p class="admin-kpi-card__value" id="kpi-tpos">—</p><p class="admin-kpi-card__label">Total TPOs</p></div>
+            <div class="admin-kpi-card"><p class="admin-kpi-card__value" id="kpi-coordinators">—</p><p class="admin-kpi-card__label">Total Coordinators</p></div>
+            <div class="admin-kpi-card"><p class="admin-kpi-card__value" id="kpi-invites-total">—</p><p class="admin-kpi-card__label">Total Invitations</p></div>
+            <div class="admin-kpi-card"><p class="admin-kpi-card__value" id="kpi-invites-pending">—</p><p class="admin-kpi-card__label">Pending Invitations</p></div>
+            <div class="admin-kpi-card"><p class="admin-kpi-card__value" id="kpi-invites-accepted">—</p><p class="admin-kpi-card__label">Accepted Invitations</p></div>
+            <div class="admin-kpi-card"><p class="admin-kpi-card__value" id="kpi-invites-expired">—</p><p class="admin-kpi-card__label">Expired Invitations</p></div>
+            <div class="admin-kpi-card"><p class="admin-kpi-card__value" id="kpi-invites-revoked">—</p><p class="admin-kpi-card__label">Revoked Invitations</p></div>
+          </section>
+
+          <section class="tpo-card">
+            <div class="tpo-card__head">
+              <h3>Recent Staff Invitations</h3>
+              <a class="tpo-btn tpo-btn--secondary" href="admin-invites.html">View All</a>
+            </div>
+            <div class="tpo-table-wrap">
+              <table class="tpo-table">
+                <thead>
+                  <tr>
+                    <th>Email</th>
+                    <th>Invited Role</th>
+                    <th>Department</th>
+                    <th>Created</th>
+                    <th>Expires</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-invites-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+  </body>
+</html>
