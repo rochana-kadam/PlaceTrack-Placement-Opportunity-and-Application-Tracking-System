@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172d4b" />
+    <title>Staff Invitations | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <link rel="stylesheet" href="../css/tpo-shared.css" />
+    <link rel="stylesheet" href="../css/pages/admin.css" />
+    <script src="../js/data/auth-storage.js" defer></script>
+    <script src="../js/data/admin-api.js" defer></script>
+    <script src="../js/pages/admin-shell.js" defer></script>
+    <script src="../js/pages/admin-invites.js" defer></script>
+  </head>
+  <body>
+    <div class="tpo-app" data-page="invites" data-title="Staff Invitations">
+      <aside class="tpo-sidebar" id="admin-sidebar"></aside>
+      <div class="tpo-main">
+        <header class="tpo-header" id="admin-header"></header>
+        <main class="tpo-content">
+          <div class="admin-invites-wrap">
+            <div class="tpo-page-head admin-invites-head">
+              <div>
+                <h2>Staff Invitations</h2>
+                <p>Send, track, resend, or revoke onboarding links for TPOs and Placement Coordinators.</p>
+              </div>
+              <button class="tpo-btn tpo-btn--primary admin-settings-btn" id="open-invite-modal-btn" type="button">+ Send Invitation</button>
+            </div>
+
+            <div class="admin-notice admin-notice--dismissible" id="invites-notice" role="status" aria-live="polite" hidden>
+              <span id="invites-notice-text"></span>
+              <button class="admin-notice__close" id="invites-notice-close" type="button" aria-label="Dismiss message">×</button>
+            </div>
+
+            <!-- Status Summary / Quick Filter Strip -->
+            <div class="admin-stat-tabs" role="tablist" aria-label="Filter invitations by status">
+              <button class="admin-stat-tab is-active" type="button" role="tab" aria-selected="true" data-status-tab="ALL">
+                <span class="admin-stat-tab__label">All</span>
+                <span class="admin-stat-tab__count" id="count-all">0</span>
+              </button>
+              <button class="admin-stat-tab" type="button" role="tab" aria-selected="false" data-status-tab="PENDING">
+                <span class="admin-stat-tab__label">Pending</span>
+                <span class="admin-stat-tab__count" id="count-pending">0</span>
+              </button>
+              <button class="admin-stat-tab" type="button" role="tab" aria-selected="false" data-status-tab="ACCEPTED">
+                <span class="admin-stat-tab__label">Accepted</span>
+                <span class="admin-stat-tab__count" id="count-accepted">0</span>
+              </button>
+              <button class="admin-stat-tab" type="button" role="tab" aria-selected="false" data-status-tab="EXPIRED">
+                <span class="admin-stat-tab__label">Expired</span>
+                <span class="admin-stat-tab__count" id="count-expired">0</span>
+              </button>
+              <button class="admin-stat-tab" type="button" role="tab" aria-selected="false" data-status-tab="REVOKED">
+                <span class="admin-stat-tab__label">Revoked</span>
+                <span class="admin-stat-tab__count" id="count-revoked">0</span>
+              </button>
+            </div>
+
+            <!-- Main Invitations Card -->
+            <section class="admin-invites-card" aria-label="Staff invitations directory">
+              <div class="admin-invites-toolbar">
+                <div class="admin-field admin-invites-search">
+                  <label for="invite-search">Search by Email</label>
+                  <input id="invite-search" class="admin-input" type="search" placeholder="Search invited email…" autocomplete="off" />
+                </div>
+                <div class="admin-field admin-invites-select">
+                  <label for="invite-role-filter">Invited Role</label>
+                  <select id="invite-role-filter" class="admin-input">
+                    <option value="ALL">All Roles</option>
+                    <option value="TPO">TPO</option>
+                    <option value="PLACEMENT_COORDINATOR">Placement Coordinator</option>
+                  </select>
+                </div>
+                <div class="admin-field admin-invites-select">
+                  <label for="invite-status-filter">Status</label>
+                  <select id="invite-status-filter" class="admin-input">
+                    <option value="ALL">All Statuses</option>
+                    <option value="PENDING">Pending</option>
+                    <option value="ACCEPTED">Accepted</option>
+                    <option value="EXPIRED">Expired</option>
+                    <option value="REVOKED">Revoked</option>
+                  </select>
+                </div>
+                <button class="tpo-btn tpo-btn--secondary admin-clear-btn" id="invites-clear-filters" type="button" hidden>Clear Filters</button>
+              </div>
+
+              <div class="admin-table-meta">
+                <span id="invites-result-count">Loading invitations…</span>
+                <span class="admin-table-meta__hint">Links expire 48 hours after creation</span>
+              </div>
+
+              <div class="tpo-table-wrap">
+                <table class="tpo-table admin-invites-table">
+                  <thead>
+                    <tr>
+                      <th class="col-id">ID</th>
+                      <th>Invited Email</th>
+                      <th>Role</th>
+                      <th>Department</th>
+                      <th class="col-date">Created</th>
+                      <th class="col-date">Expires</th>
+                      <th class="col-status">Status</th>
+                      <th class="col-actions">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="invites-table-body"></tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <!-- Invite Staff Member Dialog -->
+    <dialog class="admin-confirm-dialog admin-dialog" id="invite-create-dialog" aria-labelledby="invite-create-title">
+      <div class="admin-dialog__head">
+        <div>
+          <h3 id="invite-create-title">Invite Staff Member</h3>
+          <p>Send a 48-hour single-use onboarding link via email.</p>
+        </div>
+        <button class="admin-dialog__close" id="invite-close-btn" type="button" aria-label="Close dialog">×</button>
+      </div>
+      <form id="invite-create-form">
+        <div class="admin-dialog__body">
+          <div class="admin-notice is-error" id="invite-form-error" role="alert" hidden></div>
+          <div class="admin-field">
+            <label for="invite-email">Staff Email *</label>
+            <input id="invite-email" class="admin-input" type="email" placeholder="name@college.edu" autocomplete="email" required />
+          </div>
+          <div class="admin-field">
+            <label for="invite-role">Target Role *</label>
+            <select id="invite-role" class="admin-input" required>
+              <option value="TPO">Training &amp; Placement Officer (TPO)</option>
+              <option value="PLACEMENT_COORDINATOR">Placement Coordinator</option>
+            </select>
+          </div>
+          <div class="admin-field">
+            <label for="invite-department">Department <span class="admin-optional-tag">(optional)</span></label>
+            <input id="invite-department" class="admin-input" type="text" maxlength="160" placeholder="e.g. MCA Placement Cell" />
+          </div>
+        </div>
+        <div class="admin-dialog__foot">
+          <button type="button" class="tpo-btn tpo-btn--secondary" id="invite-cancel-btn">Cancel</button>
+          <button type="submit" class="tpo-btn tpo-btn--primary admin-settings-btn" id="invite-submit-btn">Send Invitation</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Revoke Invitation Dialog -->
+    <dialog class="admin-confirm-dialog admin-dialog admin-dialog--compact" id="invite-revoke-dialog" aria-labelledby="invite-revoke-title">
+      <div class="admin-dialog__head">
+        <div>
+          <h3 id="invite-revoke-title">Revoke Invitation?</h3>
+          <p>This action immediately invalidates the link.</p>
+        </div>
+        <button class="admin-dialog__close" id="revoke-close-btn" type="button" aria-label="Close dialog">×</button>
+      </div>
+      <div class="admin-dialog__body">
+        <p class="admin-revoke-copy">
+          Are you sure you want to revoke the pending invitation for
+          <strong id="revoke-target-email"></strong>? You can always resend a new link later.
+        </p>
+      </div>
+      <div class="admin-dialog__foot">
+        <button type="button" class="tpo-btn tpo-btn--secondary" id="revoke-cancel-btn">Keep Active</button>
+        <button type="button" class="tpo-btn admin-btn--danger" id="revoke-confirm-btn">Revoke Invitation</button>
+      </div>
+    </dialog>
+  </body>
+</html>
