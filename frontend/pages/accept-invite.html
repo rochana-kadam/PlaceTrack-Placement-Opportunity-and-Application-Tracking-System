@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172d4b" />
+    <title>Accept Staff Invitation | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <link rel="stylesheet" href="../css/tpo-shared.css" />
+    <link rel="stylesheet" href="../css/pages/admin.css" />
+    <script src="../js/data/auth-storage.js" defer></script>
+    <script src="../js/data/admin-api.js" defer></script>
+    <script src="../js/pages/accept-invite.js" defer></script>
+  </head>
+  <body>
+    <main class="invite-accept-layout">
+      <section class="invite-accept-card" aria-labelledby="accept-invite-heading">
+        <a class="invite-accept-brand" href="../index.html">
+          <img src="../assets/icons/graduation-cap.svg" alt="" width="26" height="26" />
+          <span>PlaceTrack</span>
+        </a>
+        <h1 id="accept-invite-heading">Staff Invitation</h1>
+        <p id="invite-subtitle">Verifying your invitation link…</p>
+
+        <div class="admin-notice" id="invite-accept-notice" hidden></div>
+
+        <div class="invite-readonly-meta" id="invite-meta" hidden>
+          <div><small>Invited Email</small><strong id="meta-email">—</strong></div>
+          <div><small>Assigned Role</small><strong id="meta-role">—</strong></div>
+          <div><small>Department</small><strong id="meta-department">—</strong></div>
+          <div><small>Expires At</small><strong id="meta-expires">—</strong></div>
+        </div>
+
+        <form id="accept-invite-form" class="invite-form-stack" hidden>
+          <div class="field">
+            <label for="accept-email">Confirm Invited Email *</label>
+            <input id="accept-email" type="email" autocomplete="email" placeholder="Re-enter the invited email address" required />
+          </div>
+          <div class="field">
+            <label for="accept-name">Full Name *</label>
+            <input id="accept-name" type="text" minlength="2" maxlength="120" autocomplete="name" placeholder="Enter your full name" required />
+          </div>
+          <div class="field">
+            <label for="accept-phone">Contact Number</label>
+            <input id="accept-phone" type="tel" maxlength="40" autocomplete="tel" placeholder="+91 98765 43210" />
+          </div>
+          <div class="field">
+            <label for="accept-institution">Institution / Office</label>
+            <input id="accept-institution" type="text" maxlength="180" placeholder="e.g. IMCC Placement Cell" />
+          </div>
+          <div class="field">
+            <label for="accept-password">Password (min 8 characters) *</label>
+            <input id="accept-password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required />
+          </div>
+          <div class="field">
+            <label for="accept-confirm-password">Confirm Password *</label>
+            <input id="accept-confirm-password" type="password" minlength="8" maxlength="128" autocomplete="new-password" required />
+          </div>
+          <button class="submit-button" id="accept-submit-btn" type="submit">Create Account &amp; Continue</button>
+        </form>
+
+        <p id="invite-back-link" style="margin:18px 0 0;text-align:center;font-size:13px;">
+          <a href="../index.html" style="color:#315e91;text-decoration:none;font-weight:500;">← Back to Sign In</a>
+        </p>
+      </section>
+    </main>
+  </body>
+</html>
