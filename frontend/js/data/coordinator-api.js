@@ -1,4 +1,34 @@
 (() => {
+  if (!window.PlaceTrackLoader && typeof document !== "undefined") {
+    let active = 0;
+    let overlay = null;
+    const ensure = () => {
+      if (overlay || !document.body) return overlay;
+      overlay = document.createElement("div");
+      overlay.className = "pt-loader-overlay";
+      overlay.setAttribute("role", "status");
+      overlay.setAttribute("aria-live", "polite");
+      overlay.innerHTML = '<div class="pt-loader-card"><span class="pt-loader-spinner" aria-hidden="true"></span><p class="pt-loader-text">Loading, please wait…</p></div>';
+      document.body.appendChild(overlay);
+      return overlay;
+    };
+    const show = (message) => {
+      active += 1;
+      const el = ensure();
+      if (!el) return;
+      if (message) {
+        const text = el.querySelector(".pt-loader-text");
+        if (text) text.textContent = message;
+      }
+      el.classList.add("is-visible");
+    };
+    const hide = () => {
+      active = Math.max(0, active - 1);
+      if (active === 0 && overlay) overlay.classList.remove("is-visible");
+    };
+    window.PlaceTrackLoader = { show, hide };
+  }
+  const shouldShowLoader = (path, options) => !options?.silent && !/\/unread-count(?:$|\?)|\/search(?:$|\?)/.test(String(path || ""));
   const isLocalHost = ["127.0.0.1", "localhost", ""].includes(window.location.hostname);
   const DEFAULT_API_BASE = window.PLACETRACK_API_URL || (isLocalHost ? "http://127.0.0.1:8000/api/v1" : "/api/v1");
 
@@ -22,39 +52,50 @@
       headers.set("Content-Type", "application/json");
     }
 
-    const res = await fetch(`${DEFAULT_API_BASE}${path}`, { ...options, headers });
-    if (res.status === 401) {
-      clearAndRedirect();
-      throw new Error("Session expired. Please sign in again.");
-    }
-    if (res.status === 204) return null;
+    const useLoader = shouldShowLoader(path, options);
+    if (useLoader) window.PlaceTrackLoader?.show("Loading, please wait…");
+    try {
+      const res = await fetch(`${DEFAULT_API_BASE}${path}`, { ...options, headers });
+      if (res.status === 401) {
+        clearAndRedirect();
+        throw new Error("Session expired. Please sign in again.");
+      }
+      if (res.status === 204) return null;
 
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) {
-      const detail = data?.detail;
-      const message = Array.isArray(detail)
-        ? detail.map((d) => d.msg || "Invalid input").join(" ")
-        : typeof detail === "string"
-          ? detail
-          : `Request failed (${res.status})`;
-      const err = new Error(message);
-      err.status = res.status;
-      throw err;
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        const detail = data?.detail;
+        const message = Array.isArray(detail)
+          ? detail.map((d) => d.msg || "Invalid input").join(" ")
+          : typeof detail === "string"
+            ? detail
+            : `Request failed (${res.status})`;
+        const err = new Error(message);
+        err.status = res.status;
+        throw err;
+      }
+      return data;
+    } finally {
+      if (useLoader) window.PlaceTrackLoader?.hide();
     }
-    return data;
   }
 
   async function fetchBlob(path) {
     const session = readSession();
     const headers = {};
     if (session.token) headers.Authorization = `Bearer ${session.token}`;
-    const res = await fetch(`${DEFAULT_API_BASE}${path}`, { headers });
-    if (res.status === 401) {
-      clearAndRedirect();
-      throw new Error("Session expired.");
+    window.PlaceTrackLoader?.show("Loading file…");
+    try {
+      const res = await fetch(`${DEFAULT_API_BASE}${path}`, { headers });
+      if (res.status === 401) {
+        clearAndRedirect();
+        throw new Error("Session expired.");
+      }
+      if (!res.ok) throw new Error("Unable to load resume file.");
+      return res.blob();
+    } finally {
+      window.PlaceTrackLoader?.hide();
     }
-    if (!res.ok) throw new Error("Unable to load resume file.");
-    return res.blob();
   }
 
   const json = (method, body) => ({ method, body: JSON.stringify(body) });
