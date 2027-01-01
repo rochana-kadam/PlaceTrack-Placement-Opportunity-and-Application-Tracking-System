@@ -190,7 +190,7 @@
 
   function syncYearOptions(years, current) {
     if (!yearSelect || !Array.isArray(years) || !years.length) return;
-    const merged = Array.from(new Set([...years, "All Years"]));
+    const merged = Array.from(new Set(years.filter((yr) => yr && yr !== "All Years")));
     yearSelect.innerHTML = merged
       .map((yr) => `<option value="${api.escapeHtml(yr)}">${api.escapeHtml(yr)}</option>`)
       .join("");
