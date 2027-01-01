@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#172d4b" />
+    <title>Staff Management | PlaceTrack</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="../css/shared.css" />
+    <link rel="stylesheet" href="../css/tpo-shared.css" />
+    <link rel="stylesheet" href="../css/pages/admin.css" />
+    <script src="../js/data/auth-storage.js" defer></script>
+    <script src="../js/data/admin-api.js" defer></script>
+    <script src="../js/pages/admin-shell.js" defer></script>
+    <script src="../js/pages/admin-staff.js" defer></script>
+  </head>
+  <body>
+    <div class="tpo-app" data-page="staff" data-title="Staff Management">
+      <aside class="tpo-sidebar" id="admin-sidebar"></aside>
+      <div class="tpo-main">
+        <header class="tpo-header" id="admin-header"></header>
+        <main class="tpo-content">
+          <div class="tpo-page-head">
+            <div>
+              <h2>Staff Management</h2>
+              <p>View onboarded TPOs and Placement Coordinators and manage account access.</p>
+            </div>
+            <a class="tpo-btn tpo-btn--primary" href="admin-invites.html">+ Invite Staff</a>
+          </div>
+
+          <div class="admin-notice" id="staff-notice" hidden></div>
+
+          <section class="tpo-card">
+            <div class="tpo-table-wrap">
+              <table class="tpo-table">
+                <thead>
+                  <tr>
+                    <th>Staff Code</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                    <th>Department</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="staff-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <dialog class="admin-confirm-dialog" id="staff-status-dialog" aria-labelledby="staff-status-title">
+      <h3 id="staff-status-title">Update Staff Access</h3>
+      <p id="staff-status-message"></p>
+      <div class="admin-dialog-actions">
+        <button type="button" class="tpo-btn tpo-btn--secondary" id="staff-cancel-btn">Cancel</button>
+        <button type="button" class="tpo-btn tpo-btn--primary" id="staff-confirm-btn">Confirm</button>
+      </div>
+    </dialog>
+  </body>
+</html>
