@@ -26,8 +26,21 @@ DEFAULT_ADMIN_PREFS = {
 }
 
 
+ROLE_STUDENT = "student"
+ROLE_TPO = "tpo"
+ROLE_COORDINATOR = "coordinator"
+ROLE_ADMIN = "admin"
+ALL_ROLES = (ROLE_STUDENT, ROLE_TPO, ROLE_COORDINATOR, ROLE_ADMIN)
+
+# Canonical invitation target_role values mapped to stored users.role values.
+INVITE_ROLE_TO_USER_ROLE = {
+    "TPO": ROLE_TPO,
+    "PLACEMENT_COORDINATOR": ROLE_COORDINATOR,
+}
+
+
 class User(Base):
-    """Account record for students and TPO/Placement Cell officers."""
+    """Account record for students, TPOs, Placement Coordinators, and Admins."""
 
     __tablename__ = "users"
 
