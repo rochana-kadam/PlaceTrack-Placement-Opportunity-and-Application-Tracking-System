@@ -220,7 +220,7 @@ def create_invite(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail=(
                 "Invitation record was saved as pending, but email delivery failed "
-                "(SMTP is unavailable or not configured). Configure SMTP and click Resend."
+                "(email provider is unavailable or not configured). Configure Brevo/Resend API or SMTP and click Resend."
             ),
         )
 
@@ -314,7 +314,7 @@ def resend_invite(db: Session, admin: User, invite_id: int) -> InviteOut:
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail=(
                 "A new invitation token was generated, but email delivery failed "
-                "(SMTP is unavailable or not configured). Configure SMTP and retry."
+                "(email provider is unavailable or not configured). Configure Brevo/Resend API or SMTP and retry."
             ),
         )
 
