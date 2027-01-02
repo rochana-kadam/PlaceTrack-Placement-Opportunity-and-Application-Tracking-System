@@ -24,3 +24,9 @@ services:
         value: "https://.*\\.vercel\\.app"
       - key: FRONTEND_BASE_URL
         sync: false
+      - key: BREVO_API_KEY
+        sync: false
+      - key: SMTP_FROM_EMAIL
+        sync: false
+      - key: EMAIL_FROM_NAME
+        value: "PlaceTrack"
